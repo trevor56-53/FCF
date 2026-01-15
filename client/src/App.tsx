@@ -8,7 +8,7 @@ import Home from "@/pages/home";
 import Trail from "@/pages/trail";
 import Resources from "@/pages/resources";
 import TribesmanTrail from "@/pages/tribesman-trail";
-
+import Leadership from "@/pages/leadership";
 import ChaptersPage from "@/pages/chapters";
 
 function Router() {
