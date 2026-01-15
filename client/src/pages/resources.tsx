@@ -91,16 +91,6 @@ export default function Resources() {
                           <div className="p-3 bg-secondary/30 rounded text-primary">
                             <FileText className="w-6 h-6" />
                           </div>
-                          <a 
-                            href={item.file} 
-                            download 
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-2 hover:bg-white/5 rounded-full text-gray-400 hover:text-white transition-colors"
-                            title="Download PDF"
-                          >
-                            <Download className="w-5 h-5" />
-                          </a>
                         </div>
                         <h4 className="text-xl font-display font-bold text-white mb-2 group-hover:text-primary transition-colors">
                           {item.title}
@@ -108,14 +98,6 @@ export default function Resources() {
                         <p className="text-sm text-gray-400 font-serif mb-6 flex-grow">
                           {item.description}
                         </p>
-                        <a 
-                          href={item.file}
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center text-sm font-bold uppercase tracking-wider text-white/60 hover:text-primary transition-colors mt-auto"
-                        >
-                          View Document <ArrowRight className="w-4 h-4 ml-2" />
-                        </a>
                       </Card>
                     </motion.div>
                   ))}
