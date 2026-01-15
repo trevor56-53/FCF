@@ -1,11 +1,4 @@
-import { useState } from "react";
-import Layout from "@/components/layout";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Search, Download, FileText, ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
-import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
+import { Link } from "wouter";
 
 export default function Resources() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -29,7 +22,7 @@ export default function Resources() {
         { title: "Frontier Soldier", description: "Requirements for the Frontier Soldier merit.", file: "/attached_assets/FrontierSoldier-REQ_1768496336732.pdf" },
         { title: "Frontier Tradesman", description: "Requirements for the Frontier Tradesman merit.", file: "/attached_assets/FrontierTradesman-REQ_(1)_1768496336731.pdf" },
         { title: "Frontier Trekker", description: "Requirements for the Frontier Trekker merit.", file: "/attached_assets/FrontierTrekker-REQ_1768496336731.pdf" },
-        { title: "Frontier Tribesman", description: "Requirements for the Frontier Tribesman merit.", file: "/attached_assets/FrontierTribesman-REQ_1768496336731.pdf" },
+        { title: "Frontier Tribesman", description: "Requirements for the Frontier Tribesman merit.", file: "/attached_assets/FrontierTribesman-REQ_1768496336731.pdf", isSpecial: true },
       ]
     }
   ];
@@ -86,19 +79,44 @@ export default function Resources() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: itemIdx * 0.05 }}
                     >
-                      <Card className="bg-card border-white/5 p-6 hover:border-primary/50 transition-all group h-full flex flex-col">
-                        <div className="flex items-start justify-between mb-4">
-                          <div className="p-3 bg-secondary/30 rounded text-primary">
-                            <FileText className="w-6 h-6" />
-                          </div>
-                        </div>
-                        <h4 className="text-xl font-display font-bold text-white mb-2 group-hover:text-primary transition-colors">
-                          {item.title}
-                        </h4>
-                        <p className="text-sm text-gray-400 font-serif mb-6 flex-grow">
-                          {item.description}
-                        </p>
-                      </Card>
+                      {/* @ts-ignore */}
+                      {item.isSpecial ? (
+                        <Link href="/tribesman-trail">
+                           <Card className="bg-card border-white/5 p-6 hover:border-primary/50 transition-all group h-full flex flex-col cursor-pointer relative overflow-hidden">
+                            <div className="absolute top-0 right-0 p-2 bg-primary/20 rounded-bl-lg text-xs font-bold text-primary uppercase tracking-wider">
+                               Interactive
+                            </div>
+                            <div className="flex items-start justify-between mb-4">
+                              <div className="p-3 bg-secondary/30 rounded text-primary animate-pulse">
+                                <FileText className="w-6 h-6" />
+                              </div>
+                            </div>
+                            <h4 className="text-xl font-display font-bold text-white mb-2 group-hover:text-primary transition-colors">
+                              {item.title}
+                            </h4>
+                            <p className="text-sm text-gray-400 font-serif mb-6 flex-grow">
+                              {item.description}
+                            </p>
+                            <div className="mt-auto text-primary text-sm font-bold uppercase tracking-wider flex items-center gap-2 group-hover:gap-3 transition-all">
+                              Start Trail <ArrowRight className="w-4 h-4" />
+                            </div>
+                          </Card>
+                        </Link>
+                      ) : (
+                          <Card className="bg-card border-white/5 p-6 hover:border-primary/50 transition-all group h-full flex flex-col">
+                            <div className="flex items-start justify-between mb-4">
+                              <div className="p-3 bg-secondary/30 rounded text-primary">
+                                <FileText className="w-6 h-6" />
+                              </div>
+                            </div>
+                            <h4 className="text-xl font-display font-bold text-white mb-2 group-hover:text-primary transition-colors">
+                              {item.title}
+                            </h4>
+                            <p className="text-sm text-gray-400 font-serif mb-6 flex-grow">
+                              {item.description}
+                            </p>
+                          </Card>
+                      )}
                     </motion.div>
                   ))}
                 </div>

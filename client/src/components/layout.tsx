@@ -19,7 +19,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/trail", label: "Trail of the Grizzly" },
-    { href: "/tribesman-trail", label: "Tribesman Trail" },
     { href: "/resources", label: "Resources" },
     { href: "/#events", label: "Events" },
     { href: "/#about", label: "About FCF" },
