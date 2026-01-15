@@ -277,28 +277,241 @@ export default function TribesmanTrail() {
   }, [isComplete]);
 
   const handleDownloadSummary = () => {
-    const completedItems = tribesmanRequirements.filter(r => progress[r.id] === 'completed');
-    const text = `
-FRONTIER TRIBESMAN TRAIL - ACHIEVEMENT SUMMARY
-Generated on: ${new Date().toLocaleDateString()}
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) return;
 
-Total Points Earned: ${pointsEarned} / ${TARGET_POINTS}
-Status: ${isComplete ? 'TRAIL COMPLETE' : 'IN PROGRESS'}
+    const htmlContent = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Frontier Tribesman Trail Record</title>
+          <style>
+            @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@400;600&display=swap');
+            
+            body { 
+              font-family: 'Inter', sans-serif; 
+              padding: 40px; 
+              max-width: 800px; 
+              margin: 0 auto; 
+              color: #1a1a1a;
+              line-height: 1.5;
+            }
+            .header { 
+              text-align: center; 
+              border-bottom: 2px solid #1a1a1a; 
+              padding-bottom: 20px; 
+              margin-bottom: 40px; 
+            }
+            .logo { 
+              font-family: 'Cinzel', serif; 
+              font-size: 24px; 
+              font-weight: 700; 
+              text-transform: uppercase; 
+              letter-spacing: 2px; 
+              color: #ea580c;
+            }
+            .sub-logo { 
+              font-size: 12px; 
+              text-transform: uppercase; 
+              letter-spacing: 4px; 
+              margin-top: 5px; 
+              font-weight: 600;
+              color: #555;
+            }
+            .title { 
+              font-family: 'Cinzel', serif;
+              font-size: 32px; 
+              font-weight: 700; 
+              margin: 0 0 10px; 
+              text-align: center; 
+            }
+            .subtitle {
+              text-align: center;
+              font-size: 16px;
+              color: #666;
+              margin-bottom: 40px;
+            }
+            .summary-box {
+              background: #f9f9f9;
+              border: 1px solid #eee;
+              border-radius: 8px;
+              padding: 20px;
+              margin-bottom: 40px;
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            }
+            .summary-stat {
+              text-align: center;
+            }
+            .stat-value {
+              font-size: 24px;
+              font-weight: 700;
+              color: #ea580c;
+              font-family: 'Cinzel', serif;
+            }
+            .stat-label {
+              font-size: 12px;
+              text-transform: uppercase;
+              letter-spacing: 1px;
+              color: #666;
+            }
+            .section { margin-bottom: 30px; }
+            .section-title { 
+              font-size: 14px; 
+              font-weight: 700; 
+              text-transform: uppercase; 
+              letter-spacing: 1px;
+              border-bottom: 1px solid #e5e5e5; 
+              padding-bottom: 10px; 
+              margin-bottom: 20px; 
+              color: #333;
+            }
+            .grid {
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 15px;
+            }
+            .item { 
+              display: flex; 
+              align-items: flex-start; 
+              padding: 10px;
+              border: 1px solid #eee;
+              border-radius: 4px;
+              background: #fff;
+              page-break-inside: avoid;
+            }
+            .item.completed {
+              background: #fff7ed;
+              border-color: #fdba74;
+            }
+            .checkbox { 
+              width: 20px; 
+              height: 20px; 
+              border: 2px solid #ddd;
+              border-radius: 4px; 
+              margin-right: 12px; 
+              display: flex; 
+              align-items: center; 
+              justify-content: center; 
+              font-size: 14px;
+              flex-shrink: 0;
+              margin-top: 2px;
+            }
+            .item.completed .checkbox {
+              background: #ea580c;
+              border-color: #ea580c;
+              color: white;
+            }
+            .item-content { flex: 1; }
+            .item-title { 
+              font-weight: 600; 
+              font-size: 14px;
+              margin-bottom: 2px;
+            }
+            .item-meta { 
+              font-size: 11px; 
+              color: #666; 
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+            }
+            .points-badge { 
+              font-size: 10px; 
+              font-weight: 700; 
+              background: #f3f4f6; 
+              padding: 2px 6px; 
+              border-radius: 4px; 
+              margin-left: 8px; 
+              color: #4b5563;
+            }
+            .signatures { 
+              margin-top: 60px; 
+              display: grid; 
+              grid-template-columns: 1fr 1fr; 
+              gap: 60px; 
+              page-break-inside: avoid; 
+            }
+            .sig-line { 
+              border-top: 1px solid #000; 
+              padding-top: 10px; 
+              font-size: 12px; 
+              text-transform: uppercase;
+              letter-spacing: 1px;
+              text-align: center;
+              color: #666;
+            }
+            @media print {
+              body { padding: 0; margin: 2cm; }
+              .no-print { display: none; }
+              .item { break-inside: avoid; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div class="logo">Frontiersmen Camping Fellowship</div>
+            <div class="sub-logo">Ad Dare Servire</div>
+          </div>
 
-COMPLETED REQUIREMENTS:
-${completedItems.map(item => `[x] ${item.title} (${item.points} pts) - ${item.category}`).join('\n')}
+          <h1 class="title">Frontier Tribesman Trail Record</h1>
+          <p class="subtitle">Official Progress Report & Application</p>
 
-PENDING REQUIREMENTS:
-${tribesmanRequirements.filter(r => progress[r.id] !== 'completed').map(item => `[ ] ${item.title} (${item.points} pts)`).join('\n')}
-    `.trim();
+          <div class="summary-box">
+            <div class="summary-stat">
+              <div class="stat-value">${new Date().toLocaleDateString()}</div>
+              <div class="stat-label">Date Generated</div>
+            </div>
+            <div class="summary-stat">
+              <div class="stat-value">${pointsEarned} / ${TARGET_POINTS}</div>
+              <div class="stat-label">Total Points</div>
+            </div>
+            <div class="summary-stat">
+              <div class="stat-value" style="color: ${isComplete ? '#16a34a' : '#ea580c'}">
+                ${isComplete ? 'COMPLETE' : 'IN PROGRESS'}
+              </div>
+              <div class="stat-label">Status</div>
+            </div>
+          </div>
 
-    const element = document.createElement("a");
-    const file = new Blob([text], {type: 'text/plain'});
-    element.href = URL.createObjectURL(file);
-    element.download = "Frontier_Tribesman_Summary.txt";
-    document.body.appendChild(element); // Required for this to work in FireFox
-    element.click();
-    document.body.removeChild(element);
+          <div class="section">
+            <div class="section-title">Requirements Checklist</div>
+            <div class="grid">
+              ${tribesmanRequirements.map(req => {
+                const isDone = progress[req.id] === 'completed';
+                return `
+                  <div class="item ${isDone ? 'completed' : ''}">
+                    <div class="checkbox">${isDone ? '✓' : ''}</div>
+                    <div class="item-content">
+                      <div class="item-title">
+                        ${req.title}
+                        <span class="points-badge">${req.points} PTS</span>
+                      </div>
+                      <div class="item-meta">${req.category}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="signatures">
+            <div class="sig-block">
+              <div class="sig-line">Applicant Signature & Date</div>
+            </div>
+            <div class="sig-block">
+              <div class="sig-line">Chapter Officer Signature & Date</div>
+            </div>
+          </div>
+          
+          <script>
+            window.onload = () => { setTimeout(() => window.print(), 500); }
+          </script>
+        </body>
+      </html>
+    `;
+
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
   };
 
   return (

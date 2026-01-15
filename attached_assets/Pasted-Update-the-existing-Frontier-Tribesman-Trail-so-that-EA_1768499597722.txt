@@ -1,0 +1,107 @@
+Update the existing Frontier Tribesman Trail so that EACH requirement bubble
+includes a very simple “Materials You Need” section.
+
+DO NOT add new screens, paths, or features.
+ONLY add materials lists to the existing requirement detail view.
+
+GOAL
+Make it extremely simple so a kid or parent can quickly see:
+- What items are needed
+- Nothing else complicated
+
+UI CHANGE (MINIMAL)
+Inside the existing requirement modal/card, add a section at the TOP:
+
+--------------------------------
+MATERIALS YOU NEED:
+• item
+• item
+• item
+--------------------------------
+
+Keep it short.
+No paragraphs.
+Bullets only.
+
+DATA CHANGE
+For each requirement object, add:
+- materials: string[]
+
+Do NOT change existing logic.
+Do NOT add steps, descriptions, or new progress systems.
+
+MATERIALS LIST (USE EXACTLY THESE)
+
+1) Tribal Research
+Materials:
+- Notebook or paper
+- Pen or pencil
+- Book or trusted website
+
+2) Tribal Outfit
+Materials:
+- Shirt or tunic
+- Pants or leggings
+- Headwear
+- Footwear (moccasins or boots)
+
+3) Tool or Weapon
+Materials:
+- Period-appropriate tool or weapon
+- Safety gear (if required)
+Notes:
+- Leader approval required
+
+4) Tribal Accessory
+Materials:
+- Leather, cloth, beads, or cord
+- Basic hand tools
+
+5) Stone Tool Skill
+Materials:
+- Natural stone
+- Safety glasses
+
+6) Missionary Research
+Materials:
+- Bible
+- Notebook or paper
+- Pen or pencil
+
+7) Missions Participation
+Materials:
+- Approved missions trip info
+
+8) Service Role
+Materials:
+- Tribal outfit
+
+9) Traditional Meal
+Materials:
+- Food ingredients
+- Cooking tools
+
+10) Devotion
+Materials:
+- Bible
+- Notes
+
+11) Brotherhood Activity
+Materials:
+- Matching outfit items
+
+12) Shelter Overnight
+Materials:
+- Shelter materials
+- Sleeping gear
+
+IMPORTANT RULES
+- Do NOT add extra explanations
+- Do NOT add point logic
+- Do NOT copy handbook text
+- Materials list only
+- Keep it kid + parent friendly
+
+DELIVER
+- Existing trail works the same
+- Each requirement now shows a clear materials list
