@@ -1,0 +1,596 @@
+Update my existing Frontier Trails app the same way we did “Frontier Tribesman”:
+ONLY add a simple “MATERIALS YOU NEED” section to each requirement bubble detail view.
+
+DO NOT create new UI pages.
+DO NOT redesign the trail.
+DO NOT add new logic.
+ONLY:
+1) Add `materials: string[]` to each requirement object
+2) Render it at the top of the requirement modal/card as bullet points
+
+UI CHANGE (MINIMAL)
+Inside each requirement detail view add:
+
+--------------------------------
+MATERIALS YOU NEED:
+• item
+• item
+• item
+--------------------------------
+
+DATA CHANGE
+For every merit file (Scrivener, Rifleman, Preacher, Trekker, Tradesman, Soldier, Skinner):
+- Add a `materials` array to each requirement (1–12)
+
+IMPORTANT
+- Keep materials short
+- Bullets only
+- No paragraphs
+- Add “Leader approval required” note where needed
+- Keep it kid + parent friendly
+- Don’t copy official handbook paragraphs; materials only
+
+========================
+FRONTIER SCRIVENER (Materials)
+========================
+
+1) Leather-bound Journal + pre-1840 writing tools
+Materials:
+- Leather or heavy cover material
+- Paper pages
+- Needle + thread or binding cord
+- Quill/ink OR mechanical pencil OR similar writing tool
+
+2) Satchel / Folding lap desk / Parfleche
+Materials:
+- Leather, canvas, or hide-like material
+- Cutting tools
+- Punch/awl + cord or thread
+- Buckles/ties (optional)
+
+3) Make 20 sheets of paper (pre-1840 style)
+Materials:
+- Pulp material (cotton/linen scraps or paper pulp)
+- Frame/screen (mold & deckle style)
+- Tub/bin of water
+- Pressing/flattening surface
+
+4) Write your RR/FCF history in journal
+Materials:
+- Journal
+- Pen/ink/pencil
+- Dates/records (from leader or notes)
+
+5) Write an original article for newsletter/publication
+Materials:
+- Computer or paper
+- Notes/photos (optional)
+- Leader contact for submission
+
+6) Develop & conduct an original devotion; list main points
+Materials:
+- Bible
+- Notes
+- Journal
+
+7) Assemble a complete newsletter/publication and distribute
+Materials:
+- Computer (or paper copies)
+- Printer (optional)
+- Email list / mailing list (leader-provided)
+- Guidance from leadership
+
+8) Interview a long-standing member; record notes
+Materials:
+- Notebook
+- Pen
+- Recorder/phone (optional)
+- Interview questions list
+
+9) Construct an ID staff w/ red rings
+Materials:
+- Wooden staff/dowel
+- Red rings or red paint/tape
+- Knife/sandpaper
+- Pen/journal for drawing
+
+10) Work with chapter historian to reconstruct a year of history
+Materials:
+- Journal
+- Notes access (leader-provided)
+- Calendar/records (if available)
+
+11) Document history of your local outpost
+Materials:
+- Notebook/journal
+- Pen
+- Outpost charter date/history info (leader-provided)
+
+12) Transcribe a Bible chapter using quill/ink (15+ verses)
+Materials:
+- Journal
+- Quill + ink (or approved equivalent)
+- Bible
+
+========================
+FRONTIER RIFLEMAN (Materials)
+========================
+
+1) Basic black powder certification course
+Materials:
+- Course registration info
+- Instructor approval
+- Safety gear required by course
+
+2) Build functional muzzle-loading rifle (kit or scratch)
+Materials:
+- Rifle kit OR parts/materials (advanced)
+- Basic gunsmithing tools
+- Workbench space
+Notes:
+- Leader approval required
+- Follow all laws/range rules
+
+3) Pour & mold 100 round balls
+Materials:
+- Lead
+- Bullet mold (correct caliber)
+- Melting pot/heat source (safe setup)
+- Safety gear (gloves/eye protection)
+
+4) Stake shooting @ 50 yards (2-inch stakes)
+Materials:
+- Safe range access
+- Targets/stakes
+- Measuring tape
+- Eye/ear protection
+
+5) Stake shooting @ 25 yards (2-inch stakes)
+Materials:
+- Safe range access
+- Targets/stakes
+- Measuring tape
+- Eye/ear protection
+
+6) NRA B-19 target scoring @ 25 yards
+Materials:
+- B-19 targets (or comparable)
+- Safe range access
+- Stapler/tape for targets
+- Eye/ear protection
+
+7) NRA B-19 target scoring @ 50 yards
+Materials:
+- B-19 targets (or comparable)
+- Safe range access
+- Stapler/tape for targets
+- Eye/ear protection
+
+8) Serve as range officer at event
+Materials:
+- Leader assignment/approval
+- Range safety plan
+- Whistle/timer (optional)
+
+9) Develop a black powder trail walk (5 stations)
+Materials:
+- Safe property/range setup
+- Targets for stations
+- Markers/signs
+- Safety plan + supervision
+
+10) Gather shooting accessories/accoutrements
+Materials:
+- Pouch/bag
+- Powder horn/flask + measure
+- Patches/patch lube + cleaning patches
+- Short starter/ramrod tools
+- Caps/flint supplies (as needed)
+- Eye/ear protection
+- Cleaning jag/worm/ball puller/tools
+
+11) Construct an authentic powder horn
+Materials:
+- Raw horn
+- Scraper/sandpaper
+- Drill/awl
+- Strap material + stopper
+
+12) Certified black powder instructor
+Materials:
+- Instructor course registration
+- Required safety gear/materials
+- Documentation for certification
+
+========================
+FRONTIER PREACHER (Materials)
+========================
+
+1) Research two circuit riders; write 300 words each
+Materials:
+- Notebook/computer
+- Research sources (book/trusted sites)
+- Pen/pencil
+
+2) Assemble circuit rider outfit; wear at event
+Materials:
+- Period-style clothing items
+- Hat/coat (as needed)
+- Satchel/Bible (optional)
+
+3) Assist outpost chaplain for 6 months
+Materials:
+- Schedule/plan with chaplain
+- Notebook for notes (optional)
+
+4) Age-specific devotions for each age group
+Materials:
+- Bible
+- Notes
+- Simple lesson outlines
+
+5) Highlight salvation Scriptures and demonstrate
+Materials:
+- Bible/New Testament
+- Highlighter/markers
+- Scripture plan/notes
+
+6) Document doctrines with references
+Materials:
+- Bible
+- Notebook
+- Pen/pencil
+
+7) Conduct a devotion at chapter event
+Materials:
+- Bible
+- Notes
+
+8) Publish a series of six devotions
+Materials:
+- Computer or paper
+- Bible
+- Leader submission method
+
+9) Serve as altar worker at event
+Materials:
+- Leader approval/assignment
+- Bible (optional)
+
+10) Memorize and recite 3 Scripture passages
+Materials:
+- Bible
+- Note cards (optional)
+
+11) Frontier-themed devotion
+Materials:
+- Bible
+- Notes
+- Frontier theme ideas
+
+12) Assist the speaker at an event
+Materials:
+- Leader assignment
+- Notes (optional)
+
+========================
+FRONTIER TREKKER (Materials)
+========================
+
+1) Make a period-appropriate outfit
+Materials:
+- Fabric/leather/wool (or similar)
+- Sewing supplies (needle/thread)
+- Footwear materials
+- Headgear materials
+
+2) Make a pack (haversack/blanket roll/basket)
+Materials:
+- Canvas/leather/blanket
+- Cord/straps
+- Needle/thread or ties
+
+3) 3-day/2-night trek (5+ miles) with outfit & pack
+Materials:
+- Map/route plan
+- Water containers
+- Food for trip
+- Basic first aid
+- Weather-appropriate gear
+
+4) Catch/trap/shoot game or catch fish and prepare
+Materials:
+- Legal permit info (if needed)
+- Fishing gear OR approved trapping/hunting tools
+- Knife + prep tools
+Notes:
+- Follow laws + leader approval
+
+5) Fire-starting kit (3 primitive starters)
+Materials:
+- Flint/steel or ferro alternative (if allowed)
+- Char cloth/tinder
+- Extra tinder materials
+- Container/pouch
+
+6) Draw map + journal + submit summary
+Materials:
+- Notebook/journal
+- Pen/pencil
+- Map/compass (optional)
+
+7) Build snowshoes + use on winter trek
+Materials:
+- Wood frame materials
+- Cord/rawhide/lacing
+- Cutting tools
+
+8) 3-day/2-night trek above 4000 ft
+Materials:
+- Route plan
+- Altitude-appropriate clothing
+- Food/water
+- Safety plan
+
+9) Trek w/ horses/canoe/pack mules
+Materials:
+- Approved transport access
+- Safety gear (PFD for canoe)
+- Gear straps/ties
+- Route plan
+
+10) Demonstrate trek foods (jerky/hardtack etc.)
+Materials:
+- Ingredients
+- Prep tools
+- Storage containers
+
+11) Water safety + pre-1840 purification demo
+Materials:
+- Containers
+- Cloth filter (optional)
+- Boiling setup OR pre-1840 method materials
+
+12) Describe 3 land navigation methods (pre-1840)
+Materials:
+- Notebook
+- Map (optional)
+- Compass (optional)
+
+========================
+FRONTIER TRADESMAN (Materials)
+========================
+
+1) High-quality trade item: beadwork/quillwork/weaving
+Materials:
+- Beads OR quills OR weaving fibers
+- Needle/thread or loom tools
+
+2) Trade item: glass/tin/copper/basket/pottery methods
+Materials:
+- Materials for chosen trade (tin/copper/etc.)
+- Basic hand tools
+- Safety gear (if needed)
+
+3) Trade item: blacksmith/carpenter/cooper methods
+Materials:
+- Wood or metal for chosen item
+- Basic hand tools
+- Safety gear (if needed)
+
+4) Make possibles bag/haversack/parfleche
+Materials:
+- Leather/canvas/hide-like material
+- Needle/thread or lacing cord
+- Cutting tools
+
+5) Construct frontier footwear
+Materials:
+- Leather or heavy fabric
+- Awl/needle + thread
+- Patterns/templates (optional)
+
+6) Candle or lantern item + provide primitive lighting
+Materials:
+- Wax + wick OR lantern materials
+- Matches/lighter for lighting (event-approved)
+- Safe holder/stand
+
+7) Create an FCF outfit item (hatter/tailor/tanner style)
+Materials:
+- Fabric/leather/fur (depending)
+- Sewing supplies
+- Patterns (optional)
+
+8) Instruction sheet + mentor someone building it
+Materials:
+- Paper/computer
+- Photos (optional)
+- Materials for the trade item
+
+9) Build 5 items in a trade + display + demo
+Materials:
+- Materials for chosen trade
+- Table/display setup
+- Tools for demo
+
+10) Make a functional leather item
+Materials:
+- Leather
+- Cutting tools
+- Punch/awl
+- Thread/lacing
+
+11) Teach a trade/skill in class setting
+Materials:
+- Supplies for students
+- Demo tools
+- Handouts (optional)
+
+12) Devotion: “Trades in the Bible”
+Materials:
+- Bible
+- Notes
+
+========================
+FRONTIER SOLDIER (Materials)
+========================
+
+1) Research a historical military unit (pre-1840)
+Materials:
+- Notebook/computer
+- Research sources
+- Pen/pencil
+
+2) Assemble complete uniform + field accessories
+Materials:
+- Coat/shirt/pants/hat/footwear
+- Belt/canteen/bags/blanket (as appropriate)
+Notes:
+- Leader approval recommended
+
+3) Replica weapon for the unit
+Materials:
+- Replica weapon (unit-appropriate)
+- Storage/safety plan
+Notes:
+- Follow all laws + leader approval
+
+4) Prepare 2 days’ food staples for soldier
+Materials:
+- Ingredients for period-style staples
+- Storage containers
+- Cooking tools
+
+5) Make a historically accurate flag/banner
+Materials:
+- Fabric
+- Paint/dye or sewing supplies
+- Pole/staff (optional)
+
+6) Cadence using instrument (drum/bugle/whistle)
+Materials:
+- Instrument
+- Practice time
+
+7) Devotion: uniform vs Armor of God
+Materials:
+- Bible
+- Notes
+
+8) Clean and care for equipment + spiritual comparison
+Materials:
+- Cleaning supplies (appropriate to gear)
+- Cloth/oil (if needed)
+- Notes/Bible
+
+9) Demonstrate 5 manual-of-arms instructions
+Materials:
+- Replica weapon (safe)
+- Leader-approved practice space
+
+10) Devotion: armies in the Bible
+Materials:
+- Bible
+- Notes
+
+11) Diorama of a historical maneuver
+Materials:
+- Box/base board
+- Mini figures/clay/paper pieces
+- Paint/glue
+
+12) Sleep in unit-style shelter for 2 nights + full field setup
+Materials:
+- Shelter materials (tent/blanket setup)
+- Sleeping gear
+- Uniform + accessories
+- Food from requirement 4
+- Flag from requirement 5
+Notes:
+- Weather plan + leader approval
+
+========================
+FRONTIER SKINNER (Materials)
+========================
+
+1) Obtain trapping permit + trap small animal
+Materials:
+- Permit info (as required)
+- Approved steel trap
+- Bait (if needed)
+Notes:
+- Follow all laws + supervision
+
+2) Tan 3 hides using 3 methods
+Materials:
+- Three hides (legal sources)
+- Tanning supplies (method-dependent)
+- Gloves/eye protection
+
+3) Describe dry-scrape/wet-scrape + hair removal
+Materials:
+- Notebook
+- Reference material
+- Pen/pencil
+
+4) Spring traps types + baiting process
+Materials:
+- Notebook
+- Reference material
+
+5) Make a useful item from tanned hide
+Materials:
+- Tanned hide
+- Cutting tools
+- Needle/awl + thread/lacing
+
+6) Field dress game animal
+Materials:
+- Knife
+- Gloves
+- Clean surface
+- Disposal plan
+
+7) Identify 3 tanning tools
+Materials:
+- Notebook
+- Photos/examples (optional)
+
+8) Uses for animal parts + make an item/tool
+Materials:
+- Animal part (legal source)
+- Tools for shaping/cleaning
+- Adhesive/cord (optional)
+
+9) Identify 10 animal tracks
+Materials:
+- Track guide book/app
+- Notebook
+- Camera (optional)
+
+10) Demonstrate hide tanning at an event
+Materials:
+- Hide
+- Method supplies
+- Container/bucket
+- PPE (gloves/eye protection)
+
+11) Complete state-sponsored hunt + preserve parts
+Materials:
+- License/permit
+- Safety gear
+- Field dressing kit
+- Storage/cooler
+
+12) Devotion: benefits of God’s creation
+Materials:
+- Bible
+- Notes
+
+DELIVERABLE
+After updates:
+- Each requirement modal shows “Materials You Need” at the top
+- All trails function exactly the same as before
+- No new screens
+- No redesign

@@ -1,6 +1,14 @@
 import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import Layout from "@/components/layout";
 import { Requirement, RequirementStatus, tribesmanRequirements } from "@/data/frontierTribesman";
+import { scrivenerRequirements } from "@/data/frontierScrivener";
+import { riflemanRequirements } from "@/data/frontierRifleman";
+import { preacherRequirements } from "@/data/frontierPreacher";
+import { trekkerRequirements } from "@/data/frontierTrekker";
+import { tradesmanRequirements } from "@/data/frontierTradesman";
+import { soldierRequirements } from "@/data/frontierSoldier";
+import { skinnerRequirements } from "@/data/frontierSkinner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -8,6 +16,17 @@ import { CheckCircle2, Circle, Clock, Flame, Info, Lock, Map, RefreshCw, Trophy,
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
+
+const TRAIL_DATA: Record<string, { title: string; requirements: Requirement[]; target: number }> = {
+  "tribesman-trail": { title: "Frontier Tribesman Trail", requirements: tribesmanRequirements, target: 15 },
+  "scrivener-trail": { title: "Frontier Scrivener Trail", requirements: scrivenerRequirements, target: 15 },
+  "rifleman-trail": { title: "Frontier Rifleman Trail", requirements: riflemanRequirements, target: 15 },
+  "preacher-trail": { title: "Frontier Preacher Trail", requirements: preacherRequirements, target: 15 },
+  "trekker-trail": { title: "Frontier Trekker Trail", requirements: trekkerRequirements, target: 15 },
+  "tradesman-trail": { title: "Frontier Tradesman Trail", requirements: tradesmanRequirements, target: 15 },
+  "soldier-trail": { title: "Frontier Soldier Trail", requirements: soldierRequirements, target: 15 },
+  "skinner-trail": { title: "Frontier Skinner Trail", requirements: skinnerRequirements, target: 15 },
+};
 
 // --- Components ---
 
@@ -234,48 +253,59 @@ const RequirementModal = ({
 // --- Main Page ---
 
 export default function TribesmanTrail() {
+  const [location] = useLocation();
+  // Extract trail type from URL or default to tribesman
+  const trailKey = location.startsWith('/') ? location.substring(1) : location;
+  const currentTrail = TRAIL_DATA[trailKey] || TRAIL_DATA["tribesman-trail"];
+  
   const [progress, setProgress] = useState<Record<string, RequirementStatus>>({});
   const [selectedReq, setSelectedReq] = useState<Requirement | null>(null);
   const [showSummary, setShowSummary] = useState(false);
 
-  // Load progress from localStorage on mount
+  // Load progress from localStorage on mount (unique per trail)
   useEffect(() => {
-    const saved = localStorage.getItem("frontierTribesmanProgress");
+    const saved = localStorage.getItem(`frontierProgress_${trailKey}`);
     if (saved) {
       try {
         setProgress(JSON.parse(saved));
       } catch (e) {
         console.error("Failed to parse progress", e);
       }
+    } else {
+      // Fallback for tribesman legacy key
+      if (trailKey === "tribesman-trail") {
+        const legacy = localStorage.getItem("frontierTribesmanProgress");
+        if (legacy) setProgress(JSON.parse(legacy));
+      } else {
+        setProgress({});
+      }
     }
-  }, []);
+  }, [trailKey]);
 
   // Save progress
   const updateProgress = (id: string, status: RequirementStatus) => {
     const newProgress = { ...progress, [id]: status };
     setProgress(newProgress);
-    localStorage.setItem("frontierTribesmanProgress", JSON.stringify(newProgress));
-    
-    // Close modal after brief delay if completing? No, let user verify.
-    // if (status === 'completed') setSelectedReq(null);
+    localStorage.setItem(`frontierProgress_${trailKey}`, JSON.stringify(newProgress));
   };
 
   const handleReset = () => {
     if (confirm("Are you sure you want to reset all progress? This cannot be undone.")) {
       setProgress({});
-      localStorage.removeItem("frontierTribesmanProgress");
+      localStorage.removeItem(`frontierProgress_${trailKey}`);
+      if (trailKey === "tribesman-trail") localStorage.removeItem("frontierTribesmanProgress");
     }
   };
 
   // Calculate points
-  const pointsEarned = tribesmanRequirements.reduce((acc, req) => {
+  const pointsEarned = currentTrail.requirements.reduce((acc, req) => {
     if (progress[req.id] === "completed") {
       return acc + req.points;
     }
     return acc;
   }, 0);
 
-  const TARGET_POINTS = 15;
+  const TARGET_POINTS = currentTrail.target;
   const isComplete = pointsEarned >= TARGET_POINTS;
 
   // Trigger celebration when complete
@@ -297,7 +327,7 @@ export default function TribesmanTrail() {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Frontier Tribesman Trail Record</title>
+          <title>${currentTrail.title} Record</title>
           <style>
             @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@400;600&display=swap');
             
@@ -466,7 +496,7 @@ export default function TribesmanTrail() {
             <div class="sub-logo">Ad Dare Servire</div>
           </div>
 
-          <h1 class="title">Frontier Tribesman Trail Record</h1>
+          <h1 class="title">${currentTrail.title} Record</h1>
           <p class="subtitle">Official Progress Report & Application</p>
 
           <div class="summary-box">
@@ -489,7 +519,7 @@ export default function TribesmanTrail() {
           <div class="section">
             <div class="section-title">Requirements Checklist</div>
             <div class="grid">
-              ${tribesmanRequirements.map(req => {
+              ${currentTrail.requirements.map(req => {
                 const isDone = progress[req.id] === 'completed';
                 return `
                   <div class="item ${isDone ? 'completed' : ''}">
@@ -544,7 +574,7 @@ export default function TribesmanTrail() {
               animate={{ opacity: 1, y: 0 }}
             >
               <h1 className="text-4xl md:text-6xl font-display font-bold text-white mb-4 drop-shadow-lg">
-                Frontier Tribesman Trail
+                {currentTrail.title}
               </h1>
               <p className="text-xl text-gray-400 font-serif mb-8 max-w-2xl mx-auto">
                 Earn points by completing challenges. Reach {TARGET_POINTS} points to finish the trail.
@@ -571,14 +601,14 @@ export default function TribesmanTrail() {
             {/* This is a simple vertical line for mobile, simplified path for desktop */}
             
             <div className="space-y-4">
-              {tribesmanRequirements.map((req, index) => (
+              {currentTrail.requirements.map((req, index) => (
                 <RequirementNode 
                   key={req.id}
                   req={req}
                   status={progress[req.id] || "not_started"}
                   onClick={() => setSelectedReq(req)}
                   index={index}
-                  total={tribesmanRequirements.length}
+                  total={currentTrail.requirements.length}
                 />
               ))}
             </div>

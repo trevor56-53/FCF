@@ -23,14 +23,14 @@ export default function Resources() {
         { title: "Frontier Hunter", description: "Requirements for the Frontier Hunter merit.", file: "/attached_assets/FrontierHunter-REQ_1768496336735.pdf" },
         { title: "Frontier Knifeman", description: "Requirements for the Frontier Knifeman merit.", file: "/attached_assets/FrontierKnifeman-REQ_1768496336734.pdf" },
         { title: "Frontier Musician", description: "Requirements for the Frontier Musician merit.", file: "/attached_assets/FrontierMusician-REQ_1768496336734.pdf" },
-        { title: "Frontier Preacher", description: "Requirements for the Frontier Preacher merit.", file: "/attached_assets/FrontierPreacher-REQ_1768496336733.pdf" },
-        { title: "Frontier Rifleman", description: "Requirements for the Frontier Rifleman merit.", file: "/attached_assets/FrontierRifleman-REQ_1768496336733.pdf" },
-        { title: "Frontier Scrivener", description: "Requirements for the Frontier Scrivener merit.", file: "/attached_assets/FrontierScrivener-REQ_1768496336732.pdf" },
-        { title: "Frontier Skinner", description: "Requirements for the Frontier Skinner merit.", file: "/attached_assets/FrontierSkinner-REQ_1768496336732.pdf" },
-        { title: "Frontier Soldier", description: "Requirements for the Frontier Soldier merit.", file: "/attached_assets/FrontierSoldier-REQ_1768496336732.pdf" },
-        { title: "Frontier Tradesman", description: "Requirements for the Frontier Tradesman merit.", file: "/attached_assets/FrontierTradesman-REQ_(1)_1768496336731.pdf" },
-        { title: "Frontier Trekker", description: "Requirements for the Frontier Trekker merit.", file: "/attached_assets/FrontierTrekker-REQ_1768496336731.pdf" },
-        { title: "Frontier Tribesman", description: "Requirements for the Frontier Tribesman merit.", file: "/attached_assets/FrontierTribesman-REQ_1768496336731.pdf", isSpecial: true },
+        { title: "Frontier Preacher", description: "Requirements for the Frontier Preacher merit.", file: "/attached_assets/FrontierPreacher-REQ_1768496336733.pdf", link: "/preacher-trail", isSpecial: true },
+        { title: "Frontier Rifleman", description: "Requirements for the Frontier Rifleman merit.", file: "/attached_assets/FrontierRifleman-REQ_1768496336733.pdf", link: "/rifleman-trail", isSpecial: true },
+        { title: "Frontier Scrivener", description: "Requirements for the Frontier Scrivener merit.", file: "/attached_assets/FrontierScrivener-REQ_1768496336732.pdf", link: "/scrivener-trail", isSpecial: true },
+        { title: "Frontier Skinner", description: "Requirements for the Frontier Skinner merit.", file: "/attached_assets/FrontierSkinner-REQ_1768496336732.pdf", link: "/skinner-trail", isSpecial: true },
+        { title: "Frontier Soldier", description: "Requirements for the Frontier Soldier merit.", file: "/attached_assets/FrontierSoldier-REQ_1768496336732.pdf", link: "/soldier-trail", isSpecial: true },
+        { title: "Frontier Tradesman", description: "Requirements for the Frontier Tradesman merit.", file: "/attached_assets/FrontierTradesman-REQ_(1)_1768496336731.pdf", link: "/tradesman-trail", isSpecial: true },
+        { title: "Frontier Trekker", description: "Requirements for the Frontier Trekker merit.", file: "/attached_assets/FrontierTrekker-REQ_1768496336731.pdf", link: "/trekker-trail", isSpecial: true },
+        { title: "Frontier Tribesman", description: "Requirements for the Frontier Tribesman merit.", file: "/attached_assets/FrontierTribesman-REQ_1768496336731.pdf", link: "/tribesman-trail", isSpecial: true },
       ]
     }
   ];
@@ -89,7 +89,7 @@ export default function Resources() {
                     >
                       {/* @ts-ignore */}
                       {item.isSpecial ? (
-                        <Link href="/tribesman-trail">
+                        <Link href={item.link || "/tribesman-trail"}>
                            <Card className="bg-card border-white/5 p-6 hover:border-primary/50 transition-all group h-full flex flex-col cursor-pointer relative overflow-hidden">
                             <div className="absolute top-0 right-0 p-2 bg-primary/20 rounded-bl-lg text-xs font-bold text-primary uppercase tracking-wider">
                                Interactive

@@ -16,6 +16,13 @@ function Router() {
       <Route path="/trail" component={Trail} />
       <Route path="/resources" component={Resources} />
       <Route path="/tribesman-trail" component={TribesmanTrail} />
+      <Route path="/scrivener-trail" component={TribesmanTrail} />
+      <Route path="/rifleman-trail" component={TribesmanTrail} />
+      <Route path="/preacher-trail" component={TribesmanTrail} />
+      <Route path="/trekker-trail" component={TribesmanTrail} />
+      <Route path="/tradesman-trail" component={TribesmanTrail} />
+      <Route path="/soldier-trail" component={TribesmanTrail} />
+      <Route path="/skinner-trail" component={TribesmanTrail} />
       <Route component={NotFound} />
     </Switch>
   );
