@@ -7,10 +7,14 @@ import {
   TERRITORY_META, 
   getTerritoryByState, 
   STATE_TO_TERRITORY,
-  TerritoryMeta
+  TerritoryMeta,
+  getTerritoryData
 } from "@/data/fcfMapData";
-import { Map as MapIcon, Info, X } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Map as MapIcon, Info, X, ChevronRight, Tent, Users, Mail, Phone, User } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 const US_ATLAS_URL = "https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json";
 
@@ -24,6 +28,7 @@ export default function DetailedTerritoryMap() {
   const [loading, setLoading] = useState(true);
   const [hoveredState, setHoveredState] = useState<any>(null);
   const [selectedTerritory, setSelectedTerritory] = useState<TerritoryMeta | null>(null);
+  const [selectedChapter, setSelectedChapter] = useState<any>(null);
 
   // Fetch TopoJSON
   useEffect(() => {
@@ -43,16 +48,10 @@ export default function DetailedTerritoryMap() {
   const { states, territoryOutlines, stateMesh } = useMemo(() => {
     if (!mapData) return { states: [], territoryOutlines: [], stateMesh: null };
 
-    // 1. Get all states as GeoJSON features
     // @ts-ignore - topojson types can be finicky
     const allStates = topojson.feature(mapData, mapData.objects.states).features;
-
-    // 2. Add properties (like state code) if missing or normalize them
-    // The us-atlas file usually has "name" (e.g., "Texas"). We need to map names to codes if codes aren't there.
-    // Actually, us-atlas uses FIPS codes or names. Let's create a lookup if needed.
-    // For simplicity in this mockup, I'll use a name-to-code map since I defined data by Code.
     
-    // Mapping State Name -> Code (Partial list for the territories defined)
+    // Mapping State Name -> Code 
     const nameToCode: Record<string, string> = {
       "Alabama": "AL", "Alaska": "AK", "Arizona": "AZ", "Arkansas": "AR", "California": "CA",
       "Colorado": "CO", "Connecticut": "CT", "Delaware": "DE", "Florida": "FL", "Georgia": "GA",
@@ -76,32 +75,27 @@ export default function DetailedTerritoryMap() {
       };
     });
 
-    // 3. Create Territory Outlines (Merges)
-    // We group geometries by territory ID
+    // Create Territory Outlines (Merges)
     const territoryGeoms: Record<string, any[]> = {};
     
     processedStates.forEach((feature: any) => {
       const code = feature.properties.code;
       if (code) {
-        const tId = STATE_TO_TERRITORY[code];
-        if (tId) {
-          if (!territoryGeoms[tId]) territoryGeoms[tId] = [];
-          territoryGeoms[tId].push(feature);
+        // Default to unassigned if not found
+        const tId = STATE_TO_TERRITORY[code] || "unassigned";
+        if (tId !== "unassigned") {
+           if (!territoryGeoms[tId]) territoryGeoms[tId] = [];
+           territoryGeoms[tId].push(feature);
         }
       }
     });
 
     const outlines = Object.entries(territoryGeoms).map(([tId, features]) => {
-      // Create a geometry collection for merge
-      const collection = { type: "GeometryCollection", geometries: features.map(f => f.geometry) };
       // @ts-ignore
       const merged = topojson.merge(mapData, mapData.objects.states.geometries.filter((g: any) => {
-        // We need to match the geometry to the feature we found.
-        // topojson.merge expects raw topology geometries, not GeoJSON features.
-        // This is tricky. simpler approach: 
-        // Iterate raw geometries, find their name, check if it belongs to this territory.
         const name = g.properties.name;
         const code = nameToCode[name];
+        // Only merge if explicitly assigned to this territory
         return STATE_TO_TERRITORY[code] === tId;
       }));
       
@@ -112,7 +106,6 @@ export default function DetailedTerritoryMap() {
       };
     });
 
-    // 4. State Mesh (all inner borders)
     // @ts-ignore
     const mesh = topojson.mesh(mapData, mapData.objects.states, (a, b) => a !== b);
 
@@ -132,13 +125,13 @@ export default function DetailedTerritoryMap() {
   };
 
   return (
-    <div className="relative w-full max-w-6xl mx-auto bg-[#2a1e16] rounded-xl overflow-hidden shadow-2xl border-4 border-[#5c4033] flex flex-col md:flex-row">
+    <div className="relative w-full max-w-6xl mx-auto bg-[#2a1e16] rounded-xl overflow-hidden shadow-2xl border-4 border-[#5c4033] flex flex-col md:flex-row min-h-[700px]">
       
       {/* Texture Background */}
       <div className="absolute inset-0 bg-[url('@assets/generated_images/dark_rustic_wood_texture.png')] opacity-20 pointer-events-none z-0" />
 
-      {/* Main Map Area */}
-      <div className="relative flex-grow h-[600px] bg-[#E6D2B5] overflow-hidden">
+      {/* Main Content Area (Map or List) */}
+      <div className="relative flex-grow bg-[#E6D2B5] overflow-hidden flex flex-col">
         {/* Paper Texture */}
         <div 
           className="absolute inset-0 pointer-events-none opacity-40 mix-blend-multiply z-10"
@@ -148,7 +141,7 @@ export default function DetailedTerritoryMap() {
         />
 
         {/* Tab Controls */}
-        <div className="absolute top-4 left-4 z-30 flex gap-2">
+        <div className="relative z-30 flex gap-2 p-4 bg-[#3a2718]/10 border-b border-[#5c4033]/20">
            <button
             onClick={() => setActiveTab("territories")}
             className={`px-4 py-2 rounded font-display font-bold uppercase text-sm tracking-wider transition-all border-2 ${
@@ -157,7 +150,7 @@ export default function DetailedTerritoryMap() {
                 : "bg-[#2a1e16] text-[#8c735a] border-[#5c4033] hover:text-[#d4b483]"
             }`}
           >
-            Territories
+            Territories Map
           </button>
           <button
             onClick={() => setActiveTab("chapters")}
@@ -167,83 +160,105 @@ export default function DetailedTerritoryMap() {
                 : "bg-[#2a1e16] text-[#8c735a] border-[#5c4033] hover:text-[#d4b483]"
             }`}
           >
-            Chapters
+            All Chapters
           </button>
         </div>
 
-        {loading ? (
-          <div className="w-full h-full flex items-center justify-center">
-             <div className="text-[#5c4033] font-display animate-pulse">Loading Cartography...</div>
-          </div>
-        ) : (
-          <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full h-full relative z-20">
-            {activeTab === "territories" && (
-              <g>
-                {/* 1. Base States (Colored) */}
-                {states.map((feature: any) => {
-                  const code = feature.properties.code;
-                  const territory = getTerritoryByState(code);
-                  const isHovered = hoveredState === code;
-                  
-                  return (
+        {/* Content */}
+        <div className="relative flex-grow overflow-hidden">
+          {activeTab === "territories" ? (
+             loading ? (
+              <div className="w-full h-full flex items-center justify-center">
+                 <div className="text-[#5c4033] font-display animate-pulse">Loading Cartography...</div>
+              </div>
+            ) : (
+              <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full h-full relative z-20">
+                <g>
+                  {/* 1. Base States (Colored) */}
+                  {states.map((feature: any) => {
+                    const code = feature.properties.code;
+                    const territory = getTerritoryByState(code);
+                    const isHovered = hoveredState === code;
+                    
+                    return (
+                      <path
+                        key={`state-${feature.id || code}`}
+                        d={pathGenerator(feature) || ""}
+                        fill={territory ? territory.color : "#D3D3D3"}
+                        stroke="none"
+                        className="transition-opacity duration-200 cursor-pointer"
+                        style={{ opacity: isHovered ? 0.8 : 1 }}
+                        onMouseEnter={() => setHoveredState(code)}
+                        onMouseLeave={() => setHoveredState(null)}
+                        onClick={() => handleStateClick(feature)}
+                      />
+                    );
+                  })}
+
+                  {/* 2. State Borders (Thin) */}
+                  {stateMesh && (
                     <path
-                      key={`state-${feature.id || code}`}
-                      d={pathGenerator(feature) || ""}
-                      fill={territory ? territory.color : "#D3D3D3"}
-                      stroke="none"
-                      className="transition-opacity duration-200 cursor-pointer"
-                      style={{ opacity: isHovered ? 0.8 : 1 }}
-                      onMouseEnter={() => setHoveredState(code)}
-                      onMouseLeave={() => setHoveredState(null)}
-                      onClick={() => handleStateClick(feature)}
-                    />
-                  );
-                })}
-
-                {/* 2. State Borders (Thin) */}
-                {stateMesh && (
-                  <path
-                    d={pathGenerator(stateMesh) || ""}
-                    fill="none"
-                    stroke="rgba(255,255,255,0.3)"
-                    strokeWidth="0.5"
-                    pointerEvents="none"
-                  />
-                )}
-
-                {/* 3. Territory Outlines (Thick) */}
-                {territoryOutlines.map((feature: any, i) => (
-                  <path
-                    key={`outline-${i}`}
-                    d={pathGenerator(feature.geometry) || ""}
-                    fill="none"
-                    stroke="#3a2718"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    pointerEvents="none"
-                  />
-                ))}
-              </g>
-            )}
-
-            {activeTab === "chapters" && (
-               <g>
-                 {/* Gray Background States */}
-                 {states.map((feature: any) => (
-                    <path
-                      key={`state-gray-${feature.id}`}
-                      d={pathGenerator(feature) || ""}
-                      fill="#D3D3D3"
-                      stroke="#fff"
+                      d={pathGenerator(stateMesh) || ""}
+                      fill="none"
+                      stroke="rgba(255,255,255,0.3)"
                       strokeWidth="0.5"
-                      className="opacity-50"
+                      pointerEvents="none"
+                    />
+                  )}
+
+                  {/* 3. Territory Outlines (Thick) */}
+                  {territoryOutlines.map((feature: any, i) => (
+                    <path
+                      key={`outline-${i}`}
+                      d={pathGenerator(feature.geometry) || ""}
+                      fill="none"
+                      stroke="#3a2718"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      pointerEvents="none"
                     />
                   ))}
-               </g>
-            )}
-          </svg>
-        )}
+                </g>
+              </svg>
+            )
+          ) : (
+            <ScrollArea className="h-[600px] w-full p-6 relative z-20">
+               <div className="grid gap-6">
+                 {Object.values(TERRITORY_META)
+                   .filter(t => t.id !== 'unassigned')
+                   .map(territory => (
+                   <div key={territory.id} className="mb-6">
+                      <h3 className="text-xl font-display font-bold text-[#5c4033] mb-4 border-b border-[#5c4033]/20 pb-2 flex items-center gap-2">
+                        <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: territory.color }}></span>
+                        {territory.name}
+                      </h3>
+                      
+                      {territory.chapters.length > 0 ? (
+                        <div className="grid md:grid-cols-2 gap-4">
+                          {territory.chapters.map((chapter, idx) => (
+                             <Card key={idx} className="bg-white/50 border-[#5c4033]/20 hover:border-[#5c4033] transition-colors cursor-pointer group" onClick={() => setSelectedChapter(chapter)}>
+                               <CardHeader className="p-4">
+                                 <CardTitle className="text-base font-bold text-[#3a2718] flex justify-between items-center">
+                                   {chapter.name}
+                                   <ChevronRight className="w-4 h-4 text-[#5c4033] opacity-0 group-hover:opacity-100 transition-opacity" />
+                                 </CardTitle>
+                                 {chapter.location && (
+                                   <p className="text-sm text-[#5c4033]/70 font-serif italic">{chapter.location}</p>
+                                 )}
+                               </CardHeader>
+                             </Card>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-[#5c4033]/60 italic font-serif text-sm">No chapters listed yet.</p>
+                      )}
+                   </div>
+                 ))}
+               </div>
+            </ScrollArea>
+          )}
+        </div>
 
         {/* Hover Tooltip */}
         <AnimatePresence>
@@ -261,20 +276,10 @@ export default function DetailedTerritoryMap() {
              </motion.div>
           )}
         </AnimatePresence>
-
-        {activeTab === "chapters" && (
-           <div className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
-              <div className="bg-[#3a2718]/90 p-6 rounded border-2 border-[#d4b483] backdrop-blur-sm text-center">
-                 <MapIcon className="w-12 h-12 text-[#d4b483] mx-auto mb-2" />
-                 <h3 className="text-xl font-bold text-white">Chapters Map</h3>
-                 <p className="text-[#d4b483]">Coming Soon</p>
-              </div>
-           </div>
-        )}
       </div>
 
       {/* Right Sidebar Info Panel */}
-      <div className="w-full md:w-80 bg-[#E6D2B5] border-t md:border-t-0 md:border-l border-[#5c4033] relative flex flex-col shadow-[inset_10px_0_20px_rgba(0,0,0,0.1)]">
+      <div className="w-full md:w-96 bg-[#E6D2B5] border-t md:border-t-0 md:border-l border-[#5c4033] relative flex flex-col shadow-[inset_10px_0_20px_rgba(0,0,0,0.1)] h-[600px] md:h-auto overflow-hidden">
         {/* Paper Texture Overlay */}
          <div 
           className="absolute inset-0 pointer-events-none opacity-40 mix-blend-multiply z-10"
@@ -283,83 +288,163 @@ export default function DetailedTerritoryMap() {
           }}
         />
 
-        <div className="p-6 relative z-20 flex-grow">
-          {selectedTerritory ? (
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              key={selectedTerritory.id}
-            >
-              <div className="flex justify-between items-start mb-6">
-                <div>
-                   <h2 className="text-3xl font-display font-bold text-[#3a2718] leading-none mb-1">
-                     {selectedTerritory.name}
-                   </h2>
-                   <div className="h-1 w-20" style={{ backgroundColor: selectedTerritory.color }}></div>
+        <ScrollArea className="flex-grow relative z-20">
+          <div className="p-6">
+            {selectedChapter ? (
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                key={`chapter-${selectedChapter.name}`}
+              >
+                 <div className="flex justify-between items-start mb-6">
+                  <div>
+                     <button 
+                       onClick={() => setSelectedChapter(null)}
+                       className="text-[#5c4033] hover:underline text-xs uppercase tracking-widest mb-2 flex items-center gap-1"
+                     >
+                       ← Back
+                     </button>
+                     <h2 className="text-2xl font-display font-bold text-[#3a2718] leading-tight">
+                       {selectedChapter.name}
+                     </h2>
+                  </div>
+                  <button 
+                    onClick={() => setSelectedChapter(null)}
+                    className="text-[#3a2718]/50 hover:text-[#3a2718]"
+                  >
+                    <X className="w-6 h-6" />
+                  </button>
                 </div>
-                <button 
-                  onClick={() => setSelectedTerritory(null)}
-                  className="text-[#3a2718]/50 hover:text-[#3a2718]"
-                >
-                  <X className="w-6 h-6" />
-                </button>
-              </div>
 
-              <div className="space-y-6">
-                <div className="bg-white/50 p-4 rounded border border-[#5c4033]/20">
-                  <h3 className="text-sm font-bold uppercase tracking-widest text-[#5c4033] mb-3 flex items-center gap-2">
-                    <Info className="w-4 h-4" /> Native Wildlife
-                  </h3>
-                  <div className="grid grid-cols-2 gap-3">
-                    {selectedTerritory.animals.map((animal, i) => (
-                      <div key={i} className="flex items-center gap-2 text-[#3a2718]">
-                        <span className="text-2xl" role="img" aria-label={animal.name}>{animal.icon}</span>
-                        <span className="font-serif font-bold text-sm">{animal.name}</span>
+                <div className="bg-white/50 p-4 rounded border border-[#5c4033]/20 space-y-3">
+                   <h3 className="text-sm font-bold uppercase tracking-widest text-[#5c4033] mb-2 border-b border-[#5c4033]/10 pb-1">Chapter Leadership</h3>
+                   {selectedChapter.leadership.map((role: any, i: number) => (
+                      <div key={i} className="flex justify-between items-center text-sm">
+                        <span className="text-[#5c4033]/70 font-serif italic">{role.role}</span>
+                        <span className="text-[#3a2718] font-bold">{role.name || "—"}</span>
                       </div>
-                    ))}
+                   ))}
+                </div>
+
+              </motion.div>
+            ) : selectedTerritory ? (
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                key={selectedTerritory.id}
+              >
+                <div className="flex justify-between items-start mb-6">
+                  <div>
+                     <h2 className="text-3xl font-display font-bold text-[#3a2718] leading-none mb-1">
+                       {selectedTerritory.name}
+                     </h2>
+                     <div className="h-1 w-20" style={{ backgroundColor: selectedTerritory.color }}></div>
+                  </div>
+                  <button 
+                    onClick={() => setSelectedTerritory(null)}
+                    className="text-[#3a2718]/50 hover:text-[#3a2718]"
+                  >
+                    <X className="w-6 h-6" />
+                  </button>
+                </div>
+
+                <div className="space-y-6">
+                  {/* Leadership Block */}
+                  <div className="bg-white/50 p-4 rounded border border-[#5c4033]/20">
+                    <h3 className="text-sm font-bold uppercase tracking-widest text-[#5c4033] mb-3 flex items-center gap-2">
+                      <Users className="w-4 h-4" /> Leadership Info
+                    </h3>
+                    <div className="space-y-2">
+                      {selectedTerritory.leadership.map((leader, i) => (
+                        <div key={i} className="flex flex-col border-b border-[#5c4033]/5 last:border-0 pb-1 last:pb-0">
+                          <span className="text-xs text-[#5c4033]/70 uppercase tracking-wide">{leader.role}</span>
+                          <span className="text-[#3a2718] font-serif font-bold">{leader.name || "Vacant"}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Contact Block */}
+                  <div className="bg-white/50 p-4 rounded border border-[#5c4033]/20">
+                    <h3 className="text-sm font-bold uppercase tracking-widest text-[#5c4033] mb-3 flex items-center gap-2">
+                      <Mail className="w-4 h-4" /> Contact
+                    </h3>
+                    <div className="space-y-2 text-sm text-[#3a2718]">
+                       <div className="flex items-center gap-2">
+                         <Mail className="w-3 h-3 text-[#5c4033]" />
+                         <span>{selectedTerritory.contact.email || "—"}</span>
+                       </div>
+                       <div className="flex items-center gap-2">
+                         <Phone className="w-3 h-3 text-[#5c4033]" />
+                         <span>{selectedTerritory.contact.phone || "—"}</span>
+                       </div>
+                    </div>
+                  </div>
+
+                  {/* Camps Block */}
+                  {selectedTerritory.camps.length > 0 && (
+                    <div className="bg-white/50 p-4 rounded border border-[#5c4033]/20">
+                      <h3 className="text-sm font-bold uppercase tracking-widest text-[#5c4033] mb-3 flex items-center gap-2">
+                        <Tent className="w-4 h-4" /> Event Locations
+                      </h3>
+                      <ul className="list-disc pl-4 text-sm text-[#3a2718] font-serif">
+                         {selectedTerritory.camps.map((camp, i) => (
+                           <li key={i}>{camp}</li>
+                         ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* States List */}
+                  <div>
+                     <h3 className="text-sm font-bold uppercase tracking-widest text-[#5c4033] mb-3">
+                       States
+                     </h3>
+                     <div className="flex flex-wrap gap-2">
+                       {Object.entries(STATE_TO_TERRITORY)
+                         .filter(([_, tId]) => tId === selectedTerritory.id)
+                         .map(([stateCode]) => (
+                           <span key={stateCode} className="bg-[#3a2718] text-[#d4b483] px-2 py-1 rounded text-xs font-bold shadow-sm">
+                             {stateCode}
+                           </span>
+                         ))}
+                     </div>
                   </div>
                 </div>
-
-                <div>
-                   <h3 className="text-sm font-bold uppercase tracking-widest text-[#5c4033] mb-3">
-                     States
-                   </h3>
-                   <div className="flex flex-wrap gap-2">
-                     {Object.entries(STATE_TO_TERRITORY)
-                       .filter(([_, tId]) => tId === selectedTerritory.id)
-                       .map(([stateCode]) => (
-                         <span key={stateCode} className="bg-[#3a2718] text-[#d4b483] px-2 py-1 rounded text-xs font-bold shadow-sm">
-                           {stateCode}
-                         </span>
-                       ))}
-                   </div>
-                </div>
+              </motion.div>
+            ) : (
+              <div className="h-full flex flex-col items-center justify-center text-[#5c4033]/60 text-center space-y-4">
+                <MapIcon className="w-16 h-16 opacity-50" />
+                <p className="font-serif italic text-lg">
+                  Select a territory on the map to view leadership info and details.
+                </p>
               </div>
-            </motion.div>
-          ) : (
-            <div className="h-full flex flex-col items-center justify-center text-[#5c4033]/60 text-center space-y-4">
-              <MapIcon className="w-16 h-16 opacity-50" />
-              <p className="font-serif italic text-lg">
-                Select a territory on the map to view details, wildlife, and states.
-              </p>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        </ScrollArea>
 
         {/* Legend at bottom of sidebar */}
-        <div className="p-4 border-t border-[#5c4033]/20 bg-[#fff8ea]/50 relative z-20">
-          <h4 className="text-xs font-bold uppercase text-[#5c4033] mb-3 opacity-80">Territory Legend</h4>
-          <div className="grid grid-cols-2 gap-2">
-             {Object.values(TERRITORY_META).map(t => (
-               <div key={t.id} className="flex items-center gap-2">
-                 <div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: t.color }} />
-                 <span className="text-[10px] font-bold text-[#3a2718] uppercase tracking-wide truncate">
-                   {t.name}
-                 </span>
-               </div>
-             ))}
+        {!selectedChapter && !selectedTerritory && (
+           <div className="p-4 border-t border-[#5c4033]/20 bg-[#fff8ea]/50 relative z-20">
+            <h4 className="text-xs font-bold uppercase text-[#5c4033] mb-3 opacity-80">Territory Legend</h4>
+            <div className="grid grid-cols-2 gap-2">
+               {Object.values(TERRITORY_META).filter(t => t.id !== 'unassigned').map(t => (
+                 <div key={t.id} className="flex items-center gap-2">
+                   <div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: t.color }} />
+                   <span className="text-[10px] font-bold text-[#3a2718] uppercase tracking-wide truncate">
+                     {t.name}
+                   </span>
+                 </div>
+               ))}
+                <div className="flex items-center gap-2">
+                   <div className="w-3 h-3 rounded-full shadow-sm bg-[#A9A9A9]" />
+                   <span className="text-[10px] font-bold text-[#3a2718] uppercase tracking-wide truncate">
+                     Unassigned
+                   </span>
+                 </div>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
     </div>

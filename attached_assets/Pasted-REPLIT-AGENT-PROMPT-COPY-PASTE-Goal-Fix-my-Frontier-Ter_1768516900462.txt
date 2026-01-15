@@ -1,0 +1,135 @@
+REPLIT AGENT PROMPT (COPY/PASTE)
+
+Goal:
+Fix my Frontier Territory Map in my Replit project so it matches the CORRECT FCF territory structure I’m providing below, and REPLACE the animal icons with “Leadership Info” content blocks.
+
+What to change:
+1) Update the map’s territory boundaries (state -> territory assignment) to match this correct list (no guessing, no overlaps).
+2) Replace the “animal icons/symbols” system with “Leadership Info” for each territory:
+   - territory leadership roles
+   - territory-level contact placeholders
+   - chapter leadership placeholders
+   - event camp locations (where known)
+3) Keep the UI clean and easy: Map + Tabs + Click panel.
+
+Correct FCF Territory Structure (use this as source of truth):
+A) PLAINS MEN TERRITORY (South Central Region)
+States/Areas: Oklahoma, Kansas, Texas, Louisiana, New Mexico
+Known Chapters:
+- El Rio Colorado (Central Latin)
+- Azteca (Texas Louisiana)
+- Hawken Rifle (Kansas)
+- Jedediah Strong Smith (New Mexico)
+- Shawnee Trail (North Texas)
+- Indian Nation (Oklahoma)
+- Texas Independence (South Texas)
+- Palo Duro (West Texas)
+
+B) VOYAGERS & RIVERMEN TERRITORY (Great Lakes & Gulf Region)
+States/Areas: Great Lakes & Gulf-connected river regions; includes Illinois (and surrounding areas)
+Notes: chapters are local to districts; events held at Camp Dubois (Illinois)
+
+C) COLONIALS TERRITORY (Northeast Region)
+States/Areas: Northeast region (New York, Pennsylvania districts, New England)
+Known Chapter: George Washington Chapter
+
+D) RIFLEMEN TERRITORY (Southeast Region)
+States/Areas: Florida and the broader Southeast
+Notes: events held at Camp Wilderness (Fort Meade, FL)
+
+E) EXPLORERS TERRITORY (North Central Region)
+States/Areas: North Central region including Missouri
+Notes: events held at Camp Jo-Ota (Clarence, MO)
+
+F) TRAPPERS TERRITORY (Northwest Region)
+States/Areas: Oregon, Washington, Idaho
+Notes: chapters are local to the districts
+
+G) MOUNTAINMEN TERRITORY (Southwest Region)
+States/Areas: Southern California, Arizona, Nevada, Utah, Hawaii
+Notes: first FCF chapter organized in the Southern California District
+
+IMPORTANT IMPLEMENTATION RULES (very important):
+- The states/areas above must control map coloring and click behavior.
+- Some territories above are described by “region” (not a full state list). Do NOT invent states.
+- Only assign states where explicitly listed:
+  - Plains Men: OK, KS, TX, LA, NM
+  - Trappers: OR, WA, ID
+  - Mountainmen: CA (but specifically Southern CA), AZ, NV, UT, HI
+  - Explorers: MO
+  - Riflemen: FL
+  - Voyagers & Rivermen: IL
+  - Colonials: (no strict state list given beyond NY, PA districts, New England)
+Because a US state map requires full assignment, do this:
+  - Keep “Unassigned” as a territory bucket for any states not explicitly listed yet.
+  - Color Unassigned as neutral gray and show “Needs assignment” in the panel.
+  - Add an admin-safe TODO comment in the data file listing all unassigned states.
+
+UI behavior:
+- Keep the top tabs:
+  [ TERRITORIES ] [ CHAPTERS ]
+- TERRITORIES tab:
+  - Map colored by territory (and Unassigned for unknowns)
+  - Hover tooltip: “State Name (XX) — Territory”
+  - Click a state opens a right panel showing:
+    - Territory name
+    - Leadership Info section (replaces animals)
+    - Known chapters for that territory (if any)
+    - Known event camp locations (if any)
+- CHAPTERS tab:
+  - List chapters grouped by territory
+  - Clicking a chapter shows a detail card (placeholder fields allowed)
+
+Leadership Info (replace animal icons with this content):
+For each territory, show these fields in the panel:
+- Territory Leadership:
+  - Territory President: (blank placeholder)
+  - Territory Vice President: (blank placeholder)
+  - Territory Scribe: (blank placeholder)
+  - Territory Treasurer: (blank placeholder)
+  - Territory Chaplain: (blank placeholder)
+  - Territory Ranger Rep / Advisor: (blank placeholder)
+- Contact:
+  - Email: (blank)
+  - Phone: (blank)
+- Chapter Leadership (for each known chapter):
+  - Chapter Chairman: (blank)
+  - Chapter President: (blank)
+  - Chapter Scribe: (blank)
+  - Chapter Contact: (blank)
+- Camps / Event Locations:
+  - Include Camp Dubois (IL) under Voyagers & Rivermen
+  - Include Camp Wilderness (Fort Meade, FL) under Riflemen
+  - Include Camp Jo-Ota (Clarence, MO) under Explorers
+
+Data architecture:
+Create /src/data/fcfMapData.ts (or .js) exporting:
+- TERRITORIES (meta + leadership placeholders + chapters + camps)
+- STATE_TO_TERRITORY (derived)
+- getTerritoryByState(stateCode)
+- getTerritoryData(territoryId)
+
+Territories to include (IDs):
+- plainsmen
+- voyagers_rivermen
+- colonials
+- riflemen
+- explorers
+- trappers
+- mountainmen
+- unassigned
+
+Map rendering:
+- Use existing US map code in the project.
+- If using TopoJSON/GeoJSON: keep detailed borders.
+- If using SVG: use path id/state code.
+- Do not break existing routes/pages.
+
+Deliverables:
+1) Map territory assignments updated to correct data with Unassigned fallback
+2) Animal symbols removed everywhere
+3) Leadership Info panel implemented and wired to territory selection
+4) Chapters tab listing implemented (even if some chapters are only placeholders)
+5) Tell me which files were created/edited and where to update territory/state assignments later (only in the data file)
+
+Go implement now.
