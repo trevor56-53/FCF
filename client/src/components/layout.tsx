@@ -19,6 +19,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/trail", label: "Trail of the Grizzly" },
+    { href: "/resources", label: "Resources" },
     { href: "/#events", label: "Events" },
     { href: "/#about", label: "About FCF" },
   ];
@@ -126,8 +127,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <ul className="space-y-3 text-gray-400 text-sm">
               <li><Link href="/"><a className="hover:text-white transition-colors">Home</a></Link></li>
               <li><Link href="/trail"><a className="hover:text-white transition-colors">Trail of the Grizzly</a></Link></li>
+              <li><Link href="/resources"><a className="hover:text-white transition-colors">Resources</a></Link></li>
               <li><Link href="/#events"><a className="hover:text-white transition-colors">Events</a></Link></li>
-              <li><Link href="/#resources"><a className="hover:text-white transition-colors">Resources</a></Link></li>
             </ul>
           </div>
 

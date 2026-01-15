@@ -1,0 +1,141 @@
+import { useState } from "react";
+import Layout from "@/components/layout";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Search, Download, FileText, ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
+import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
+
+export default function Resources() {
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const resources = [
+    {
+      category: "Merit Requirements",
+      items: [
+        { title: "Frontier Archer", description: "Requirements for the Frontier Archer merit.", file: "/attached_assets/1_1768496336737.pdf" },
+        { title: "Frontier Blacksmith", description: "Requirements for the Frontier Blacksmith merit.", file: "/attached_assets/2_1768496336736.pdf" },
+        { title: "Frontier Carpenter", description: "Requirements for the Frontier Carpenter merit.", file: "/attached_assets/FrontierCarpenter-REQ_1768496336736.pdf" },
+        { title: "Frontier Cook", description: "Requirements for the Frontier Cook merit.", file: "/attached_assets/FrontierCook-REQ_1768496336736.pdf" },
+        { title: "Frontier Hawkman", description: "Requirements for the Frontier Hawkman merit.", file: "/attached_assets/FrontierHawkman-REQ_1768496336735.pdf" },
+        { title: "Frontier Hunter", description: "Requirements for the Frontier Hunter merit.", file: "/attached_assets/FrontierHunter-REQ_1768496336735.pdf" },
+        { title: "Frontier Knifeman", description: "Requirements for the Frontier Knifeman merit.", file: "/attached_assets/FrontierKnifeman-REQ_1768496336734.pdf" },
+        { title: "Frontier Musician", description: "Requirements for the Frontier Musician merit.", file: "/attached_assets/FrontierMusician-REQ_1768496336734.pdf" },
+        { title: "Frontier Preacher", description: "Requirements for the Frontier Preacher merit.", file: "/attached_assets/FrontierPreacher-REQ_1768496336733.pdf" },
+        { title: "Frontier Rifleman", description: "Requirements for the Frontier Rifleman merit.", file: "/attached_assets/FrontierRifleman-REQ_1768496336733.pdf" },
+        { title: "Frontier Scrivener", description: "Requirements for the Frontier Scrivener merit.", file: "/attached_assets/FrontierScrivener-REQ_1768496336732.pdf" },
+        { title: "Frontier Skinner", description: "Requirements for the Frontier Skinner merit.", file: "/attached_assets/FrontierSkinner-REQ_1768496336732.pdf" },
+        { title: "Frontier Soldier", description: "Requirements for the Frontier Soldier merit.", file: "/attached_assets/FrontierSoldier-REQ_1768496336732.pdf" },
+        { title: "Frontier Tradesman", description: "Requirements for the Frontier Tradesman merit.", file: "/attached_assets/FrontierTradesman-REQ_(1)_1768496336731.pdf" },
+        { title: "Frontier Trekker", description: "Requirements for the Frontier Trekker merit.", file: "/attached_assets/FrontierTrekker-REQ_1768496336731.pdf" },
+        { title: "Frontier Tribesman", description: "Requirements for the Frontier Tribesman merit.", file: "/attached_assets/FrontierTribesman-REQ_1768496336731.pdf" },
+      ]
+    }
+  ];
+
+  const filteredResources = resources.map(cat => ({
+    ...cat,
+    items: cat.items.filter(item => 
+      item.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+      item.description.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+  })).filter(cat => cat.items.length > 0);
+
+  return (
+    <Layout>
+      {/* Hero */}
+      <section className="relative py-20 bg-background overflow-hidden border-b border-white/5">
+        <div 
+          className="absolute inset-0 opacity-10 pointer-events-none mix-blend-overlay"
+          style={{ backgroundImage: `url(${woodTexture})` }}
+        />
+        <div className="container mx-auto px-6 relative z-10 text-center">
+          <h1 className="text-4xl md:text-6xl font-display font-bold text-white mb-4">Resource Library</h1>
+          <p className="text-xl text-gray-400 font-serif max-w-2xl mx-auto">
+            Tools, forms, and requirements to help you advance on the trail.
+          </p>
+        </div>
+      </section>
+
+      {/* Search & Content */}
+      <section className="py-16 container mx-auto px-6 min-h-[60vh]">
+        <div className="max-w-xl mx-auto mb-16 relative">
+          <Input 
+            type="text" 
+            placeholder="Search resources..." 
+            className="w-full bg-card border-white/10 text-white pl-12 py-6 text-lg rounded shadow-lg focus:border-primary focus:ring-1 focus:ring-primary"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 w-6 h-6" />
+        </div>
+
+        <div className="space-y-12">
+          {filteredResources.length > 0 ? (
+            filteredResources.map((category, idx) => (
+              <div key={idx}>
+                <h3 className="text-primary font-bold tracking-widest uppercase text-sm mb-6 border-b border-white/10 pb-2">
+                  {category.category}
+                </h3>
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {category.items.map((item, itemIdx) => (
+                    <motion.div 
+                      key={itemIdx}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: itemIdx * 0.05 }}
+                    >
+                      <Card className="bg-card border-white/5 p-6 hover:border-primary/50 transition-all group h-full flex flex-col">
+                        <div className="flex items-start justify-between mb-4">
+                          <div className="p-3 bg-secondary/30 rounded text-primary">
+                            <FileText className="w-6 h-6" />
+                          </div>
+                          <a 
+                            href={item.file} 
+                            download 
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="p-2 hover:bg-white/5 rounded-full text-gray-400 hover:text-white transition-colors"
+                            title="Download PDF"
+                          >
+                            <Download className="w-5 h-5" />
+                          </a>
+                        </div>
+                        <h4 className="text-xl font-display font-bold text-white mb-2 group-hover:text-primary transition-colors">
+                          {item.title}
+                        </h4>
+                        <p className="text-sm text-gray-400 font-serif mb-6 flex-grow">
+                          {item.description}
+                        </p>
+                        <a 
+                          href={item.file}
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center text-sm font-bold uppercase tracking-wider text-white/60 hover:text-primary transition-colors mt-auto"
+                        >
+                          View Document <ArrowRight className="w-4 h-4 ml-2" />
+                        </a>
+                      </Card>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="text-center py-20">
+              <p className="text-gray-500 text-lg">No resources found matching "{searchTerm}"</p>
+              <Button 
+                variant="link" 
+                className="text-primary mt-2"
+                onClick={() => setSearchTerm("")}
+              >
+                Clear search
+              </Button>
+            </div>
+          )}
+        </div>
+      </section>
+    </Layout>
+  );
+}
