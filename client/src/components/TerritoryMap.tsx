@@ -7,17 +7,53 @@ import { TERRITORY_DATA, CHAPTER_DATA, EntityData } from "@/data/territoryData";
 
 // Coordinates for interactive zones (percentage based)
 const TERRITORY_ZONES = [
-  { id: "trappers", top: 15, left: 15, width: 25, height: 25 },
-  { id: "mountainmen", top: 40, left: 15, width: 25, height: 35 },
-  { id: "plainsmen", top: 55, left: 40, width: 20, height: 30 },
-  { id: "voyagers", top: 25, left: 55, width: 20, height: 25 },
-  { id: "colonials", top: 30, left: 78, width: 15, height: 40 },
+  // West Coast: WA, OR, CA
+  { id: "spanish_explorers", top: 10, left: 2, width: 12, height: 65 },
+  
+  // Mountain West: ID, MT, WY, UT, NV, Western CO
+  { id: "mountainmen", top: 10, left: 15, width: 20, height: 50 },
+  
+  // Great Plains: ND, SD, NE, KS, Eastern CO
+  { id: "trappers", top: 10, left: 36, width: 14, height: 45 },
+  
+  // Texas & Near Southwest: TX, OK, NM, LA
+  { id: "lone_star", top: 60, left: 30, width: 25, height: 35 },
+  
+  // Great Lakes: MN, WI, MI, Northern IL
+  { id: "voyagers", top: 10, left: 51, width: 18, height: 30 },
+  
+  // Central Midwest: IA, MO, IL, IN, OH
+  { id: "pioneers", top: 41, left: 51, width: 15, height: 20 },
+  
+  // Appalachians: KY, TN, WV, VA
+  { id: "old_hickory", top: 45, left: 67, width: 15, height: 20 },
+  
+  // Northeast: PA, NY, New England
+  { id: "keystone", top: 10, left: 70, width: 28, height: 35 },
+  
+  // Deep South: GA, AL, MS, LA
+  { id: "cracker", top: 66, left: 58, width: 18, height: 20 },
+  
+  // Southeast Coast: FL, Southern GA
+  { id: "seminoles", top: 80, left: 75, width: 15, height: 20 },
+  
+  // Alaska (Separate box, usually bottom left or top left in inserts)
+  // Assuming a standard map, we'll place a small box or rely on user knowing where AK is if visual not present
+  // For now, placing top left corner as a placeholder
+  { id: "denali", top: 5, left: 5, width: 10, height: 10 }, 
 ];
 
 const CHAPTER_PINS = [
-  { id: "rough_riders", top: 20, left: 20 }, // Idaho area
-  { id: "hawken_rifle", top: 45, left: 50 }, // Kansas/Missouri area
-  { id: "old_hickory", top: 55, left: 70 }, // Tennessee area
+  { id: "el_rio_colorado", top: 65, left: 8 }, // Southern CA
+  { id: "washakie", top: 25, left: 25 }, // Wyoming
+  { id: "kit_carson", top: 45, left: 25 }, // Colorado/Utah area
+  { id: "hawken_rifle", top: 45, left: 45 }, // Kansas
+  { id: "north_star", top: 15, left: 55 }, // Minnesota
+  { id: "lewis_clark", top: 45, left: 55 }, // Missouri
+  { id: "daniel_boone", top: 45, left: 70 }, // Kentucky
+  { id: "alamo", top: 80, left: 45 }, // Texas
+  { id: "fort_pitt", top: 30, left: 80 }, // PA
+  { id: "seminole", top: 85, left: 80 }, // Florida
 ];
 
 export default function TerritoryMap() {
