@@ -1,0 +1,201 @@
+Build a “Frontier Tribesman Trail” interactive checklist UI that looks like a real hiking trail/path.
+
+TECH / STACK
+- Use React + TypeScript
+- Use Tailwind for styling
+- Use lucide-react icons
+- Use localStorage for saving progress (no login required yet)
+- Make it responsive for desktop + mobile
+
+GOAL
+Create a visual “Trail of Achievement” for the Frontier Tribesman path:
+- A winding trail background (simple SVG path is fine)
+- Requirement nodes (“bubbles”) placed along the trail
+- Each bubble shows: title + point value
+- Clicking a bubble opens a detail drawer/modal that explains:
+  - What to do (instructions)
+  - What it builds (skills/outcome)
+  - Points worth
+  - Status button: Not Started / In Progress / Completed
+- A points progress bar at the top: “Points Earned: X / 15”
+- When the user reaches >= 15 points:
+  - Unlock the final campfire at the end of the trail
+  - Show “Trail Complete” animation (simple glow + confetti ok)
+  - Show a “Download Summary” button (generate a simple printable summary page or a downloadable JSON/text file)
+
+DATA MODEL
+Create a data file (src/data/frontierTribesman.ts) with an array of requirement objects:
+
+Requirement fields:
+- id (string)
+- title (string)
+- points (number)
+- category (string)
+- icon (string)  // lucide icon name
+- whatToDo (string) // plain language instructions
+- whatItBuilds (string[]) // bullet list
+- safetyNotes (string[]) // optional
+- status (derived from saved state: "not_started" | "in_progress" | "completed")
+
+Store progress in localStorage:
+- key: "frontierTribesmanProgress"
+- value: { [id]: "not_started" | "in_progress" | "completed" }
+
+Compute points earned:
+- Sum points where status === "completed"
+
+REQUIREMENTS LIST (use these exact items + point values)
+Minimum goal: 15 points
+
+1) Tribal Research (2 points)
+Category: Knowledge & History
+whatToDo:
+Research a Native American tribe from the American frontier era (prior to 1840). Write an overview covering: location/territory, leaders, major events, and relationship with frontiersmen.
+whatItBuilds:
+- Historical understanding
+- Respectful cultural learning
+- Strong research and writing skills
+
+2) Tribal Outfit (3 points)
+Category: Outfit & Gear
+whatToDo:
+Create/assemble a complete outfit representing a member of the chosen tribe. Include shirt/top, pants/leggings, headwear, and footwear.
+whatItBuilds:
+- Attention to detail
+- Respectful representation
+- Hands-on preparation
+
+3) Period-Appropriate Weapon/Tool (2 points)
+Category: Outfit & Gear
+whatToDo:
+Acquire, construct, or trade for at least one period-appropriate tool/weapon used by the chosen tribe (examples: bow, spear, knife, rifle, etc.). Emphasize safety and leader approval.
+whatItBuilds:
+- Historical understanding
+- Responsibility and safety mindset
+safetyNotes:
+- Follow all local laws and event rules
+- Leader approval required
+- Use age-appropriate options
+
+4) Tribe-Specific Accessory (2 points)
+Category: Craft & Skills
+whatToDo:
+Make an outfit accessory that is specifically related to the chosen tribe (examples: pouch, belt item, decoration, carrying item, etc.).
+whatItBuilds:
+- Craftsmanship
+- Cultural detail and learning
+
+5) Stone Tool Skill (1 point)
+Category: Craft & Skills
+whatToDo:
+Knap and shape a natural stone blade or spear head (under safe conditions and leader supervision).
+whatItBuilds:
+- Patience and technique
+- Respect for traditional skills
+safetyNotes:
+- Eye protection recommended
+- Adult supervision required
+
+6) Missionary Research (1 point)
+Category: Knowledge & Faith
+whatToDo:
+Research a missionary who helped bring the gospel to a Native American tribe. Write a short report about their life, impact, and approach.
+whatItBuilds:
+- Faith perspective
+- Understanding missions history
+
+7) Missions Participation (3 points)
+Category: Service & Missions
+whatToDo:
+Participate in a missions trip connected to serving a Native American community (PathFinders Missions or approved equivalent).
+whatItBuilds:
+- Service mindset
+- Real-world ministry experience
+
+8) Service Role at Event (1 point)
+Category: Faith & Service
+whatToDo:
+Serve in a meaningful helper role at a Royal Rangers or FCF event while dressed in your tribal outfit (ex: altar worker or approved service role).
+whatItBuilds:
+- Humility and service
+- Leadership by example
+safetyNotes:
+- Role must be approved by leadership
+
+9) Traditional Meal Prep (1 point)
+Category: Outdoor Living
+whatToDo:
+Using traditional methods (pre-1840), prepare a meal representative of the tribe while wearing the outfit at a district-level event or approved gathering.
+whatItBuilds:
+- Outdoor living skills
+- Respect for tradition
+safetyNotes:
+- Food safety rules still apply
+
+10) Devotion: Outfit & Armor of God (1 point)
+Category: Faith & Devotion
+whatToDo:
+Develop a devotion comparing the tribal outfit to the Armor of God. Include mental, physical, spiritual, and social applications.
+whatItBuilds:
+- Biblical understanding
+- Communication skills
+
+11) Brotherhood Group Activity (2 points)
+Category: Brotherhood & Teamwork
+whatToDo:
+Partner with another member to form a group of “tribesmen” and dress alike at an event (leadership-approved).
+whatItBuilds:
+- Brotherhood
+- Team coordination
+
+12) Shelter Overnight (1 point)
+Category: Outdoor Living
+whatToDo:
+Set up and sleep in a shelter style used by the chosen tribe for at least one night at an FCF or Royal Rangers event.
+whatItBuilds:
+- Outdoor confidence
+- Practical experience
+safetyNotes:
+- Weather safety plan required
+- Leader approval required
+
+UI REQUIREMENTS
+- Top Header: “Frontier Tribesman Trail”
+- Subheader: “Earn points by completing challenges. Reach 15 points to finish the trail.”
+- Progress bar + numbers
+- Trail map area:
+  - Render nodes along an SVG path or styled curved div
+  - Each node is a circular bubble with icon + short label + “+X”
+  - Node border color shows status (gray/yellow/green)
+- Detail modal/drawer:
+  - Title
+  - Points
+  - Category
+  - “What to do”
+  - “What it builds” bullet list
+  - Optional “Safety notes”
+  - Status buttons:
+    - Set Not Started
+    - Set In Progress
+    - Set Completed
+- End of trail:
+  - Campfire icon locked until points >= 15
+  - When unlocked, campfire glows and “Trail Complete” appears
+  - Show “Download Summary” button
+    - Summary includes: completed items, points, date/time
+    - Output as a printable page or downloadable text/json file
+
+EXTRAS (nice to have)
+- Filter toggles by category
+- “Reset Progress” button (with confirm)
+- Small badge at completion: “Frontier Tribesman – Trail Complete”
+
+IMPORTANT
+- Do not require authentication yet.
+- Keep code clean, organized: components/TrailMap.tsx, RequirementModal.tsx, ProgressBar.tsx, data file, and a small localStorage helper.
+- Make it look rugged but clean (dark forest background + warm campfire accent).
+
+Deliverables:
+- Working app in Replit preview
+- All requirements preloaded
+- Progress persists via localStorage

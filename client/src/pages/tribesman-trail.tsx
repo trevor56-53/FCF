@@ -1,0 +1,421 @@
+import { useState, useEffect } from "react";
+import Layout from "@/components/layout";
+import { Requirement, RequirementStatus, tribesmanRequirements } from "@/data/frontierTribesman";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { CheckCircle2, Circle, Clock, Flame, Info, Lock, Map, RefreshCw, Trophy, Download } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import confetti from "canvas-confetti";
+import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
+
+// --- Components ---
+
+const ProgressBar = ({ current, total }: { current: number; total: number }) => {
+  const percentage = Math.min(100, (current / total) * 100);
+  
+  return (
+    <div className="w-full max-w-md mx-auto mb-8">
+      <div className="flex justify-between text-sm uppercase tracking-widest font-bold mb-2 text-primary">
+        <span>Progress</span>
+        <span>{current} / {total} Points</span>
+      </div>
+      <div className="h-4 bg-secondary/50 rounded-full overflow-hidden border border-white/10">
+        <motion.div 
+          className="h-full bg-primary relative"
+          initial={{ width: 0 }}
+          animate={{ width: `${percentage}%` }}
+          transition={{ duration: 1, ease: "easeOut" }}
+        >
+          <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
+        </motion.div>
+      </div>
+    </div>
+  );
+};
+
+const RequirementNode = ({ 
+  req, 
+  status, 
+  onClick, 
+  index, 
+  total 
+}: { 
+  req: Requirement; 
+  status: RequirementStatus; 
+  onClick: () => void; 
+  index: number; 
+  total: number;
+}) => {
+  // Calculate position along a sine wave path
+  // x goes from 10% to 90%
+  // y follows sine wave
+  
+  const isLeft = index % 2 === 0;
+  
+  // Status styling
+  const statusColors = {
+    not_started: "bg-card border-white/20 text-gray-400",
+    in_progress: "bg-secondary border-accent text-accent shadow-[0_0_15px_rgba(234,179,8,0.3)]",
+    completed: "bg-primary border-primary text-white shadow-[0_0_15px_rgba(234,88,12,0.5)]"
+  };
+
+  const Icon = req.icon;
+
+  return (
+    <motion.div 
+      className={`relative flex items-center mb-16 ${isLeft ? 'flex-row' : 'flex-row-reverse'}`}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.1 }}
+    >
+      {/* Connector Line (visual only, simplified) */}
+      <div className="absolute left-1/2 top-0 bottom-0 w-1 bg-white/5 -translate-x-1/2 -z-10 hidden md:block" />
+
+      {/* The Node Bubble */}
+      <div 
+        className={`
+          w-16 h-16 md:w-20 md:h-20 rounded-full border-4 flex items-center justify-center cursor-pointer z-10 transition-all duration-300 transform hover:scale-110
+          ${statusColors[status]}
+        `}
+        onClick={onClick}
+      >
+        <Icon className="w-6 h-6 md:w-8 md:h-8" />
+        {status === "completed" && (
+          <div className="absolute -top-1 -right-1 bg-white text-primary rounded-full p-0.5">
+            <CheckCircle2 className="w-4 h-4" />
+          </div>
+        )}
+      </div>
+
+      {/* Label Card */}
+      <div 
+        className={`
+          w-[calc(50%-3rem)] p-4 rounded bg-card/80 backdrop-blur border border-white/10 hover:border-primary/30 transition-colors cursor-pointer
+          mx-4 md:mx-8
+        `}
+        onClick={onClick}
+      >
+        <div className="flex justify-between items-start mb-1">
+          <h3 className="font-display font-bold text-white text-sm md:text-lg leading-tight">{req.title}</h3>
+          <span className="text-xs font-bold px-2 py-0.5 rounded bg-white/10 text-primary whitespace-nowrap">
+            {req.points} PTS
+          </span>
+        </div>
+        <p className="text-xs text-gray-400 uppercase tracking-wider">{req.category}</p>
+      </div>
+    </motion.div>
+  );
+};
+
+const RequirementModal = ({ 
+  req, 
+  isOpen, 
+  onClose, 
+  status, 
+  onUpdateStatus 
+}: { 
+  req: Requirement | null; 
+  isOpen: boolean; 
+  onClose: () => void; 
+  status: RequirementStatus;
+  onUpdateStatus: (status: RequirementStatus) => void;
+}) => {
+  if (!req) return null;
+
+  const Icon = req.icon;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="bg-card border-white/10 text-white max-w-md w-full">
+        <DialogHeader>
+          <div className="flex items-center gap-4 mb-4">
+            <div className="p-3 rounded-full bg-secondary/30 text-primary border border-primary/20">
+              <Icon className="w-8 h-8" />
+            </div>
+            <div>
+              <DialogTitle className="text-2xl font-display font-bold">{req.title}</DialogTitle>
+              <DialogDescription className="text-gray-400 flex items-center gap-2 mt-1">
+                <span className="bg-primary/20 text-primary px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider">{req.category}</span>
+                <span className="text-white/50">•</span>
+                <span className="text-white font-bold">{req.points} Points</span>
+              </DialogDescription>
+            </div>
+          </div>
+        </DialogHeader>
+
+        <div className="space-y-6 py-4">
+          <div>
+            <h4 className="text-sm font-bold uppercase tracking-widest text-primary mb-2 flex items-center gap-2">
+              <Info className="w-4 h-4" /> What to Do
+            </h4>
+            <p className="text-gray-300 font-serif leading-relaxed text-sm md:text-base">
+              {req.whatToDo}
+            </p>
+          </div>
+
+          <div>
+            <h4 className="text-sm font-bold uppercase tracking-widest text-primary mb-2 flex items-center gap-2">
+              <Trophy className="w-4 h-4" /> What It Builds
+            </h4>
+            <ul className="list-disc pl-5 space-y-1 text-gray-300 text-sm md:text-base font-serif">
+              {req.whatItBuilds.map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ul>
+          </div>
+
+          {req.safetyNotes && (
+            <div className="bg-red-950/20 border border-red-500/20 p-3 rounded">
+              <h4 className="text-xs font-bold uppercase tracking-widest text-red-400 mb-2 flex items-center gap-2">
+                <Flame className="w-3 h-3" /> Safety Notes
+              </h4>
+              <ul className="list-disc pl-5 space-y-1 text-red-200/80 text-xs md:text-sm">
+                {req.safetyNotes.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:justify-between border-t border-white/10 pt-4 mt-2">
+          <div className="flex gap-2 w-full">
+             <Button 
+                variant="outline" 
+                className={`flex-1 border-white/20 hover:bg-white/10 ${status === 'not_started' ? 'bg-white/10 text-white' : 'text-gray-400'}`}
+                onClick={() => onUpdateStatus('not_started')}
+              >
+                Not Started
+              </Button>
+              <Button 
+                variant="outline" 
+                className={`flex-1 border-accent/20 hover:bg-accent/10 hover:text-accent ${status === 'in_progress' ? 'bg-accent/20 text-accent border-accent' : 'text-gray-400'}`}
+                onClick={() => onUpdateStatus('in_progress')}
+              >
+                In Progress
+              </Button>
+              <Button 
+                className={`flex-1 ${status === 'completed' ? 'bg-primary hover:bg-primary/90' : 'bg-white/5 hover:bg-primary/50 text-gray-300 hover:text-white'}`}
+                onClick={() => {
+                  onUpdateStatus('completed');
+                  if (status !== 'completed') {
+                    confetti({
+                      particleCount: 50,
+                      spread: 60,
+                      origin: { y: 0.7 },
+                      colors: ['#ea580c', '#ffffff'] // Primary color
+                    });
+                  }
+                }}
+              >
+                Completed
+              </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// --- Main Page ---
+
+export default function TribesmanTrail() {
+  const [progress, setProgress] = useState<Record<string, RequirementStatus>>({});
+  const [selectedReq, setSelectedReq] = useState<Requirement | null>(null);
+  const [showSummary, setShowSummary] = useState(false);
+
+  // Load progress from localStorage on mount
+  useEffect(() => {
+    const saved = localStorage.getItem("frontierTribesmanProgress");
+    if (saved) {
+      try {
+        setProgress(JSON.parse(saved));
+      } catch (e) {
+        console.error("Failed to parse progress", e);
+      }
+    }
+  }, []);
+
+  // Save progress
+  const updateProgress = (id: string, status: RequirementStatus) => {
+    const newProgress = { ...progress, [id]: status };
+    setProgress(newProgress);
+    localStorage.setItem("frontierTribesmanProgress", JSON.stringify(newProgress));
+    
+    // Close modal after brief delay if completing? No, let user verify.
+    // if (status === 'completed') setSelectedReq(null);
+  };
+
+  const handleReset = () => {
+    if (confirm("Are you sure you want to reset all progress? This cannot be undone.")) {
+      setProgress({});
+      localStorage.removeItem("frontierTribesmanProgress");
+    }
+  };
+
+  // Calculate points
+  const pointsEarned = tribesmanRequirements.reduce((acc, req) => {
+    if (progress[req.id] === "completed") {
+      return acc + req.points;
+    }
+    return acc;
+  }, 0);
+
+  const TARGET_POINTS = 15;
+  const isComplete = pointsEarned >= TARGET_POINTS;
+
+  // Trigger celebration when complete
+  useEffect(() => {
+    if (isComplete && !showSummary) {
+      confetti({
+        particleCount: 150,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
+    }
+  }, [isComplete]);
+
+  const handleDownloadSummary = () => {
+    const completedItems = tribesmanRequirements.filter(r => progress[r.id] === 'completed');
+    const text = `
+FRONTIER TRIBESMAN TRAIL - ACHIEVEMENT SUMMARY
+Generated on: ${new Date().toLocaleDateString()}
+
+Total Points Earned: ${pointsEarned} / ${TARGET_POINTS}
+Status: ${isComplete ? 'TRAIL COMPLETE' : 'IN PROGRESS'}
+
+COMPLETED REQUIREMENTS:
+${completedItems.map(item => `[x] ${item.title} (${item.points} pts) - ${item.category}`).join('\n')}
+
+PENDING REQUIREMENTS:
+${tribesmanRequirements.filter(r => progress[r.id] !== 'completed').map(item => `[ ] ${item.title} (${item.points} pts)`).join('\n')}
+    `.trim();
+
+    const element = document.createElement("a");
+    const file = new Blob([text], {type: 'text/plain'});
+    element.href = URL.createObjectURL(file);
+    element.download = "Frontier_Tribesman_Summary.txt";
+    document.body.appendChild(element); // Required for this to work in FireFox
+    element.click();
+    document.body.removeChild(element);
+  };
+
+  return (
+    <Layout>
+      <div className="min-h-screen bg-background relative overflow-hidden">
+         <div 
+            className="absolute inset-0 opacity-10 pointer-events-none mix-blend-overlay fixed"
+            style={{ backgroundImage: `url(${woodTexture})` }}
+          />
+
+        <div className="container mx-auto px-6 py-12 relative z-10">
+          
+          {/* Header */}
+          <div className="text-center mb-12">
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <h1 className="text-4xl md:text-6xl font-display font-bold text-white mb-4 drop-shadow-lg">
+                Frontier Tribesman Trail
+              </h1>
+              <p className="text-xl text-gray-400 font-serif mb-8 max-w-2xl mx-auto">
+                Earn points by completing challenges. Reach {TARGET_POINTS} points to finish the trail.
+              </p>
+              
+              <ProgressBar current={pointsEarned} total={TARGET_POINTS} />
+
+              <div className="flex justify-center gap-4">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={handleReset}
+                  className="text-gray-500 hover:text-red-400 border-white/5 hover:border-red-500/30 text-xs uppercase tracking-widest"
+                >
+                  <RefreshCw className="w-3 h-3 mr-2" /> Reset Trail
+                </Button>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* The Trail */}
+          <div className="max-w-3xl mx-auto relative pb-32">
+            {/* Trail Line - SVG */}
+            {/* This is a simple vertical line for mobile, simplified path for desktop */}
+            
+            <div className="space-y-4">
+              {tribesmanRequirements.map((req, index) => (
+                <RequirementNode 
+                  key={req.id}
+                  req={req}
+                  status={progress[req.id] || "not_started"}
+                  onClick={() => setSelectedReq(req)}
+                  index={index}
+                  total={tribesmanRequirements.length}
+                />
+              ))}
+            </div>
+
+            {/* End of Trail Campfire */}
+            <motion.div 
+              className="flex flex-col items-center justify-center mt-20"
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+            >
+              <div className={`
+                relative w-32 h-32 rounded-full flex items-center justify-center border-4 transition-all duration-1000
+                ${isComplete 
+                  ? 'bg-primary/20 border-primary shadow-[0_0_50px_rgba(234,88,12,0.6)]' 
+                  : 'bg-black/50 border-gray-700 grayscale opacity-50'}
+              `}>
+                 <Flame className={`w-16 h-16 ${isComplete ? 'text-primary animate-pulse' : 'text-gray-600'}`} />
+                 {isComplete && (
+                   <div className="absolute inset-0 bg-primary/20 blur-xl rounded-full animate-pulse"></div>
+                 )}
+                 {!isComplete && (
+                   <Lock className="absolute w-8 h-8 text-white/50" />
+                 )}
+              </div>
+              
+              <h2 className={`
+                mt-6 text-3xl font-display font-bold uppercase tracking-widest transition-colors duration-500
+                ${isComplete ? 'text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]' : 'text-gray-700'}
+              `}>
+                {isComplete ? "Trail Complete" : "Keep Climbing"}
+              </h2>
+              
+              {isComplete && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5 }}
+                  className="mt-6"
+                >
+                  <Button 
+                    size="lg" 
+                    className="bg-primary hover:bg-primary/90 text-white font-bold tracking-wider uppercase shadow-lg shadow-primary/20"
+                    onClick={handleDownloadSummary}
+                  >
+                    <Download className="w-5 h-5 mr-2" /> Download Summary
+                  </Button>
+                </motion.div>
+              )}
+            </motion.div>
+          </div>
+        </div>
+      </div>
+
+      <RequirementModal 
+        req={selectedReq}
+        isOpen={!!selectedReq}
+        onClose={() => setSelectedReq(null)}
+        status={selectedReq ? (progress[selectedReq.id] || "not_started") : "not_started"}
+        onUpdateStatus={(status) => {
+          if (selectedReq) updateProgress(selectedReq.id, status);
+        }}
+      />
+    </Layout>
+  );
+}

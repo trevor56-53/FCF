@@ -7,6 +7,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Trail from "@/pages/trail";
 import Resources from "@/pages/resources";
+import TribesmanTrail from "@/pages/tribesman-trail";
 
 function Router() {
   return (
@@ -14,6 +15,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/trail" component={Trail} />
       <Route path="/resources" component={Resources} />
+      <Route path="/tribesman-trail" component={TribesmanTrail} />
       <Route component={NotFound} />
     </Switch>
   );
