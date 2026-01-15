@@ -145,6 +145,19 @@ const RequirementModal = ({
         </DialogHeader>
 
         <div className="space-y-6 py-4">
+          {req.materials && (
+            <div className="bg-secondary/10 border border-secondary/20 p-4 rounded-lg">
+              <h4 className="text-sm font-bold uppercase tracking-widest text-primary mb-3 flex items-center gap-2">
+                MATERIALS YOU NEED:
+              </h4>
+              <ul className="list-disc pl-5 space-y-1 text-gray-300 text-sm md:text-base font-serif">
+                {req.materials.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <div>
             <h4 className="text-sm font-bold uppercase tracking-widest text-primary mb-2 flex items-center gap-2">
               <Info className="w-4 h-4" /> What to Do

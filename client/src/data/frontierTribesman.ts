@@ -12,6 +12,7 @@ export interface Requirement {
   whatToDo: string;
   whatItBuilds: string[];
   safetyNotes?: string[];
+  materials?: string[];
 }
 
 export const tribesmanRequirements: Requirement[] = [
@@ -26,6 +27,11 @@ export const tribesmanRequirements: Requirement[] = [
       "Historical understanding",
       "Respectful cultural learning",
       "Strong research and writing skills"
+    ],
+    materials: [
+      "Notebook or paper",
+      "Pen or pencil",
+      "Book or trusted website"
     ]
   },
   {
@@ -39,6 +45,12 @@ export const tribesmanRequirements: Requirement[] = [
       "Attention to detail",
       "Respectful representation",
       "Hands-on preparation"
+    ],
+    materials: [
+      "Shirt or tunic",
+      "Pants or leggings",
+      "Headwear",
+      "Footwear (moccasins or boots)"
     ]
   },
   {
@@ -56,6 +68,10 @@ export const tribesmanRequirements: Requirement[] = [
       "Follow all local laws and event rules",
       "Leader approval required",
       "Use age-appropriate options"
+    ],
+    materials: [
+      "Period-appropriate tool or weapon",
+      "Safety gear (if required)"
     ]
   },
   {
@@ -68,6 +84,10 @@ export const tribesmanRequirements: Requirement[] = [
     whatItBuilds: [
       "Craftsmanship",
       "Cultural detail and learning"
+    ],
+    materials: [
+      "Leather, cloth, beads, or cord",
+      "Basic hand tools"
     ]
   },
   {
@@ -84,6 +104,10 @@ export const tribesmanRequirements: Requirement[] = [
     safetyNotes: [
       "Eye protection recommended",
       "Adult supervision required"
+    ],
+    materials: [
+      "Natural stone",
+      "Safety glasses"
     ]
   },
   {
@@ -96,6 +120,11 @@ export const tribesmanRequirements: Requirement[] = [
     whatItBuilds: [
       "Faith perspective",
       "Understanding missions history"
+    ],
+    materials: [
+      "Bible",
+      "Notebook or paper",
+      "Pen or pencil"
     ]
   },
   {
@@ -108,6 +137,9 @@ export const tribesmanRequirements: Requirement[] = [
     whatItBuilds: [
       "Service mindset",
       "Real-world ministry experience"
+    ],
+    materials: [
+      "Approved missions trip info"
     ]
   },
   {
@@ -123,6 +155,9 @@ export const tribesmanRequirements: Requirement[] = [
     ],
     safetyNotes: [
       "Role must be approved by leadership"
+    ],
+    materials: [
+      "Tribal outfit"
     ]
   },
   {
@@ -138,6 +173,10 @@ export const tribesmanRequirements: Requirement[] = [
     ],
     safetyNotes: [
       "Food safety rules still apply"
+    ],
+    materials: [
+      "Food ingredients",
+      "Cooking tools"
     ]
   },
   {
@@ -150,6 +189,10 @@ export const tribesmanRequirements: Requirement[] = [
     whatItBuilds: [
       "Biblical understanding",
       "Communication skills"
+    ],
+    materials: [
+      "Bible",
+      "Notes"
     ]
   },
   {
@@ -162,6 +205,9 @@ export const tribesmanRequirements: Requirement[] = [
     whatItBuilds: [
       "Brotherhood",
       "Team coordination"
+    ],
+    materials: [
+      "Matching outfit items"
     ]
   },
   {
@@ -178,6 +224,10 @@ export const tribesmanRequirements: Requirement[] = [
     safetyNotes: [
       "Weather safety plan required",
       "Leader approval required"
+    ],
+    materials: [
+      "Shelter materials",
+      "Sleeping gear"
     ]
   }
 ];
