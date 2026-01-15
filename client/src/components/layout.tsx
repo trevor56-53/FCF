@@ -20,6 +20,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { href: "/", label: "Home" },
     { href: "/trail", label: "Trail of the Grizzly" },
     { href: "/resources", label: "Resources" },
+    { href: "/leadership", label: "Leadership" },
     { href: "/#events", label: "Events" },
     { href: "/#about", label: "About FCF" },
   ];
@@ -59,6 +60,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 </a>
               </Link>
             ))}
+            <Link href="/trail">
+              <a className="bg-white/10 hover:bg-white/20 text-white font-bold py-2 px-6 rounded-sm uppercase tracking-wider transition-all border border-white/20 flex items-center gap-2">
+                <Map className="w-4 h-4" /> Map
+              </a>
+            </Link>
             <Link href="/#join">
               <a className="bg-primary hover:bg-primary/90 text-white font-bold py-2 px-6 rounded-sm uppercase tracking-wider transition-all transform hover:scale-105 shadow-lg shadow-primary/20">
                 Join Now

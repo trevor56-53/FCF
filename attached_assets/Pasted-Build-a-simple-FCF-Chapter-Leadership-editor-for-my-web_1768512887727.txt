@@ -1,0 +1,100 @@
+Build a simple “FCF Chapter Leadership” editor for my website.
+
+GOAL
+I need a page that lists leadership ranks/slots with EMPTY fields so an authorized person can edit and maintain them over time.
+
+STACK
+- React + TypeScript
+- Tailwind CSS
+- localStorage persistence (no backend yet)
+- Clean, readable layout (ADHD-friendly)
+
+PAGE
+Route: /leadership
+
+Header:
+- “Chapter Leadership”
+Subheader:
+- “Click Edit Mode to update leadership information.”
+
+UI REQUIREMENTS
+- Display leadership slots as cards (preferred) or a table.
+- Each slot shows:
+  - Rank/Slot Title
+  - Name (blank initially)
+  - Nickname (blank initially)
+  - Notes (optional)
+- Add an “Edit Mode” toggle at the top:
+  - OFF by default
+  - When ON → fields become editable
+  - Show Save + Cancel buttons
+- Add “Reset” button (clears all fields back to blank)
+- Changes persist via localStorage
+
+EDIT PROTECTION (LIGHT)
+- Clicking “Enable Edit Mode” prompts for passcode
+- Passcode comes from env variable:
+  VITE_ADMIN_PASSCODE
+- If passcode is correct → allow editing
+- If incorrect → show error
+
+DATA STRUCTURE
+Create /src/data/chapterLeadershipDefaults.ts
+
+export type Slot = {
+  id: string;
+  title: string;
+  personName: string;   // starts empty
+  nickname: string;     // starts empty
+  notes: string;        // optional
+};
+
+DEFAULT SLOTS (USE EXACT ORDER)
+All fields EMPTY except title.
+
+1) Chairman
+2) President
+3) Scribe
+4) Vice President
+5) Company Clerk
+6) Historian
+7) Frontiersman Rep
+8) Buckskin Rep
+9) Wilderness Rep
+10) Cookie
+11) Range Master
+12) Field Advisor
+13) Scout
+14) Assistant Scout
+
+DEFAULT VALUES
+For every slot:
+- personName: ""
+- nickname: ""
+- notes: ""
+
+LOCALSTORAGE
+- Key: "fcf_chapter_leadership"
+- On first load:
+  - If data exists → load it
+  - Else → initialize empty slots and save
+
+COMPONENTS
+- /src/components/LeadershipSlotCard.tsx
+- /src/pages/LeadershipPage.tsx
+- /src/utils/storage.ts
+- /src/data/chapterLeadershipDefaults.ts
+
+UX NOTES
+- Titles are NOT editable
+- Names, nicknames, and notes ARE editable
+- Notes field can store:
+  - Alternate names
+  - Transition info
+  - Internal comments
+
+DELIVERABLE
+- Working /leadership page
+- Blank editable fields
+- Passcode-protected edit mode
+- Persistent storage
