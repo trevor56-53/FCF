@@ -33,6 +33,8 @@ function Router() {
       <Route path="/hunter-trail" component={TribesmanTrail} />
       <Route path="/hawkman-trail" component={TribesmanTrail} />
       <Route path="/cook-trail" component={TribesmanTrail} />
+      <Route path="/blacksmith-trail" component={TribesmanTrail} />
+      <Route path="/archer-trail" component={TribesmanTrail} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -15,6 +15,8 @@ import { knifemanRequirements } from "@/data/frontierKnifeman";
 import { hunterRequirements } from "@/data/frontierHunter";
 import { hawkmanRequirements } from "@/data/frontierHawkman";
 import { cookRequirements } from "@/data/frontierCook";
+import { blacksmithRequirements } from "@/data/frontierBlacksmith";
+import { archerRequirements } from "@/data/frontierArcher";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -38,6 +40,8 @@ const TRAIL_DATA: Record<string, { title: string; requirements: Requirement[]; t
   "hunter-trail": { title: "Frontier Hunter Trail", requirements: hunterRequirements, target: 15 },
   "hawkman-trail": { title: "Frontier Hawkman Trail", requirements: hawkmanRequirements, target: 15 },
   "cook-trail": { title: "Frontier Cook Trail", requirements: cookRequirements, target: 15 },
+  "blacksmith-trail": { title: "Frontier Blacksmith Trail", requirements: blacksmithRequirements, target: 15 },
+  "archer-trail": { title: "Frontier Archer Trail", requirements: archerRequirements, target: 15 },
 };
 
 // --- Components ---

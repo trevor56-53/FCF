@@ -15,8 +15,8 @@ export default function Resources() {
     {
       category: "Merit Requirements",
       items: [
-        { title: "Frontier Archer", description: "Requirements for the Frontier Archer merit.", file: "/attached_assets/1_1768496336737.pdf" },
-        { title: "Frontier Blacksmith", description: "Requirements for the Frontier Blacksmith merit.", file: "/attached_assets/2_1768496336736.pdf" },
+        { title: "Frontier Archer", description: "Requirements for the Frontier Archer merit.", file: "/attached_assets/1_1768496336737.pdf", link: "/archer-trail", isSpecial: true },
+        { title: "Frontier Blacksmith", description: "Requirements for the Frontier Blacksmith merit.", file: "/attached_assets/2_1768496336736.pdf", link: "/blacksmith-trail", isSpecial: true },
         { title: "Frontier Carpenter", description: "Requirements for the Frontier Carpenter merit.", file: "/attached_assets/FrontierCarpenter-REQ_1768496336736.pdf", link: "/carpenter-trail", isSpecial: true },
         { title: "Frontier Cook", description: "Requirements for the Frontier Cook merit.", file: "/attached_assets/FrontierCook-REQ_1768496336736.pdf", link: "/cook-trail", isSpecial: true },
         { title: "Frontier Hawkman", description: "Requirements for the Frontier Hawkman merit.", file: "/attached_assets/FrontierHawkman-REQ_1768496336735.pdf", link: "/hawkman-trail", isSpecial: true },

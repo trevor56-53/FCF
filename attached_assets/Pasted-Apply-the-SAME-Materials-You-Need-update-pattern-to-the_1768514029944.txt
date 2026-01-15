@@ -1,0 +1,178 @@
+Apply the SAME “Materials You Need” update pattern to the following Frontier merits:
+- Frontier Blacksmith
+- Frontier Archer
+
+RULES (DO NOT BREAK)
+- Do NOT add new screens or features
+- Do NOT change trail UI or point logic
+- Do NOT add explanations or steps
+- ONLY add: materials: string[]
+- Show materials at the TOP of each requirement bubble/modal
+- Bullets only
+- Short, simple, parent-friendly
+- Notes allowed ONLY for safety/leader approval
+
+UI FORMAT (EXACT)
+--------------------------------
+MATERIALS YOU NEED:
+• item
+• item
+• item
+--------------------------------
+
+========================
+FRONTIER BLACKSMITH – MATERIALS
+========================
+
+1) Blacksmithing study
+Materials:
+- Book or printed reference
+- Notebook
+- Pen or pencil
+
+2) Forge construction
+Materials:
+- Forge materials (brick, steel, or approved setup)
+- Heat source (coal, charcoal, or propane)
+- Fire safety equipment
+Notes:
+- Leader approval required
+
+3) Forge operation & safety
+Materials:
+- Safety gloves
+- Eye protection
+- Apron (recommended)
+
+4) Chisel forging
+Materials:
+- Steel stock
+- Hammer
+- Anvil
+- Tongs
+
+5) Chisel use project
+Materials:
+- Forged chisel
+- Steel or project material
+
+6) Advanced forging techniques
+Materials:
+- Steel stock
+- Hammer
+- Anvil
+- Tongs
+
+7) Forge welding project
+Materials:
+- Steel pieces
+- Flux
+- Hammer
+- Anvil
+
+8) Lantern stand project
+Materials:
+- Steel stock
+- Hammer
+- Anvil
+- Measuring tools
+
+9) Tripod project
+Materials:
+- Steel stock
+- Hammer
+- Anvil
+
+10) Knife or tomahawk project
+Materials:
+- Steel stock
+- Hammer
+- Anvil
+- Handle material
+
+11) Fire striker project
+Materials:
+- High-carbon steel
+- Hammer
+- Anvil
+
+========================
+FRONTIER ARCHER – MATERIALS
+========================
+
+1) Bow & arrow identification
+Materials:
+- Recurve bow or longbow
+- Arrows
+
+2) Bow stringing & care
+Materials:
+- Bow stringer
+- Bow wax
+
+3) Target shooting (20 yards)
+Materials:
+- Bow
+- Arrows
+- Target
+
+4) Target shooting (30 yards)
+Materials:
+- Bow
+- Arrows
+- Target
+
+5) 3D target shooting
+Materials:
+- 3D target
+- Bow
+- Arrows
+
+6) Build 3D target
+Materials:
+- Target materials
+- Hand tools
+
+7) Traditional bow build
+Materials:
+- Bow stave
+- Hand tools
+Notes:
+- Leader approval required
+
+8) Traditional arrow build
+Materials:
+- Wooden arrow shafts
+- Arrow points
+- Fletching
+- Adhesive
+
+9) Quiver build
+Materials:
+- Leather or hide
+- Needle or awl
+- Thread or lacing
+
+10) Finger guard & arm guard
+Materials:
+- Leather
+- Cutting tools
+- Fasteners
+
+11) Archery trail walk
+Materials:
+- Targets
+- Bow
+- Arrows
+
+12) Archery competition or hunt
+Materials:
+- Bow
+- Arrows
+- Safety equipment
+- Required permits (if applicable)
+
+DELIVERABLE
+- Materials lists added only
+- Existing trail + point system unchanged
+- No handbook text copied
