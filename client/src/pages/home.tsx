@@ -13,11 +13,11 @@ export default function Home() {
   const [activeLog, setActiveLog] = useState<number | null>(null);
 
   const logs = [
-    { id: 1, title: "Courage", icon: <Flame className="w-6 h-6" />, desc: "Courageously meet the challenges of life." },
-    { id: 2, title: "Achievement", icon: <Award className="w-6 h-6" />, desc: "Diligently strive for personal achievement." },
-    { id: 3, title: "Friendships", icon: <Users className="w-6 h-6" />, desc: "Develop deep and lasting friendships." },
-    { id: 4, title: "Leadership", icon: <Target className="w-6 h-6" />, desc: "Provide leadership through service." },
-    { id: 5, title: "Woodsmanship", icon: <Axe className="w-6 h-6" />, desc: "Master the skills of the outdoors." },
+    { id: 1, title: "Courage", icon: <Flame className="w-6 h-6" />, desc: "Demonstrate Courage" },
+    { id: 2, title: "Achievement", icon: <Award className="w-6 h-6" />, desc: "Pursue Achievement" },
+    { id: 3, title: "Friendships", icon: <Users className="w-6 h-6" />, desc: "Develop Friendships" },
+    { id: 4, title: "Leadership", icon: <Target className="w-6 h-6" />, desc: "Practice Leadership" },
+    { id: 5, title: "Woodsmanship", icon: <Axe className="w-6 h-6" />, desc: "Display Woodsmanship" },
   ];
 
   return (
@@ -169,7 +169,7 @@ export default function Home() {
           <div className="text-center mb-16 max-w-2xl">
             <h2 className="text-3xl md:text-5xl font-display font-bold text-white mb-6">The Blazing Campfire</h2>
             <p className="text-gray-400 font-serif text-lg">
-              Just as a fire needs fuel to burn bright, FCF is built on five core principles. Click a log to reveal its meaning.
+              The blazing campfire is the official symbol of FCF, demonstrated through the warmth of Christian love, the light of personal witness, and the usefulness of dedicated service. The FCF symbol includes five logs which represent the five elements that are essential to keeping alive the spirit of FCF. Every FCF member is encouraged to:
             </p>
           </div>
 
@@ -260,13 +260,7 @@ export default function Home() {
                   <AccordionContent>
                     <div className="text-lg text-gray-400 font-serif leading-relaxed space-y-4 pt-4 border-t border-white/5">
                       <p>
-                        These crimson flames are a symbol of our fellowship and adventures in camping.
-                      </p>
-                      <p>
-                        I promise to share with you the warmth of Christian friendship and with others the light of my Christian testimony.
-                      </p>
-                      <p>
-                        I promise to keep alive the spirit of FCF in my personal life and to observe at all times the principles of Royal Rangers.
+                        "I share with you the warmth and glow of this campfire. These crimson flames are a symbol of our fellowship and adventures in camping. I promise to share with you the warmth of Christian friendship and with others the light of my Christian testimony. I promise to keep alive the spirit of FCF in my personal life and to observe at all times the principles of Royal Rangers."
                       </p>
                     </div>
                   </AccordionContent>
@@ -280,7 +274,7 @@ export default function Home() {
             <div>
               <h2 className="text-primary font-bold tracking-widest uppercase text-sm mb-4">Our Motto</h2>
               <h3 className="text-5xl md:text-7xl font-display font-bold text-white mb-2">Ad Dare Servire</h3>
-              <p className="text-2xl font-serif italic text-gray-400">"To Give and To Serve"</p>
+              <p className="text-2xl font-serif italic text-gray-400">"To Give and to Serve"</p>
             </div>
 
           </div>
