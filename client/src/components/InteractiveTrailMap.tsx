@@ -233,22 +233,22 @@ export const InteractiveTrailMap = () => {
         </svg>
 
         {/* Region Labels */}
-        <div className="absolute pointer-events-none z-0" style={{ top: '70%', left: '70%' }}>
-          <div className="bg-[#d4b483] text-[#3a2718] px-4 py-2 rounded-sm shadow-lg border-2 border-[#5c4033] transform rotate-1 text-center opacity-90">
+        <div className="absolute pointer-events-none z-0" style={{ top: '80%', left: '35%' }}>
+          <div className="bg-[#d4b483] text-[#3a2718] px-4 py-2 rounded-sm shadow-lg border-2 border-[#5c4033] transform -rotate-2 text-center opacity-90">
             <h3 className="font-display font-bold text-lg md:text-2xl uppercase tracking-widest leading-none">Frontiersman</h3>
             <p className="font-serif italic text-xs md:text-sm font-bold">Enter the Trail</p>
           </div>
         </div>
 
-        <div className="absolute pointer-events-none z-0" style={{ top: '45%', left: '25%' }}>
-          <div className="bg-[#d4b483] text-[#3a2718] px-4 py-2 rounded-sm shadow-lg border-2 border-[#5c4033] transform -rotate-1 text-center opacity-90">
+        <div className="absolute pointer-events-none z-0" style={{ top: '55%', left: '55%' }}>
+          <div className="bg-[#d4b483] text-[#3a2718] px-4 py-2 rounded-sm shadow-lg border-2 border-[#5c4033] transform rotate-2 text-center opacity-90">
             <h3 className="font-display font-bold text-lg md:text-2xl uppercase tracking-widest leading-none">Buckskin</h3>
             <p className="font-serif italic text-xs md:text-sm font-bold">Prove the Skills</p>
           </div>
         </div>
 
-        <div className="absolute pointer-events-none z-0" style={{ top: '15%', left: '65%' }}>
-          <div className="bg-[#d4b483] text-[#3a2718] px-4 py-2 rounded-sm shadow-lg border-2 border-[#5c4033] transform rotate-1 text-center opacity-90">
+        <div className="absolute pointer-events-none z-0" style={{ top: '25%', left: '35%' }}>
+          <div className="bg-[#d4b483] text-[#3a2718] px-4 py-2 rounded-sm shadow-lg border-2 border-[#5c4033] transform -rotate-1 text-center opacity-90">
             <h3 className="font-display font-bold text-lg md:text-2xl uppercase tracking-widest leading-none">Wilderness</h3>
             <p className="font-serif italic text-xs md:text-sm font-bold">Lead the Way</p>
           </div>
