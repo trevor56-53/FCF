@@ -66,6 +66,60 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Manifesto Section */}
+      <section className="py-24 bg-card border-b border-white/5 relative">
+        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1516939884455-1445c8652f83?q=80&w=2592&auto=format&fit=crop')] bg-cover bg-center opacity-10 mix-blend-overlay"></div>
+        <div className="container mx-auto px-6 max-w-4xl text-center relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="space-y-8"
+          >
+            <h2 className="text-4xl md:text-5xl font-display font-bold text-white leading-tight">
+              Frontiersmen Camping Fellowship is a <span className="text-primary">brotherhood</span>.
+            </h2>
+            
+            <p className="text-xl md:text-2xl font-serif text-gray-300 leading-relaxed">
+              It’s men and boys stepping away from comfort and choosing challenge. It’s learning real skills, carrying responsibility, and proving your character through action — not talk.
+            </p>
+
+            <div className="w-24 h-1 bg-primary mx-auto my-8"></div>
+
+            <p className="text-lg text-gray-400 max-w-2xl mx-auto">
+              FCF takes the spirit of the early American frontiersman and uses it to forge Christlike men today. You don’t just attend. You commit. You train. You serve.
+            </p>
+
+            <div className="grid md:grid-cols-2 gap-8 text-left bg-background/30 p-8 rounded-lg border border-white/10 mt-12">
+              <div className="space-y-4">
+                <h3 className="font-display font-bold text-white text-xl border-b border-primary/30 pb-2">This is where:</h3>
+                <ul className="space-y-3">
+                  {[
+                    "Boys are tested and strengthened",
+                    "Men lead from the front",
+                    "Skills are earned, not handed out",
+                    "Brotherhood is built around the fire, not a screen"
+                  ].map((item, i) => (
+                    <li key={i} className="flex items-start gap-3">
+                      <Flame className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
+                      <span className="text-gray-300 font-serif">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="flex flex-col justify-center space-y-6">
+                <p className="font-serif italic text-gray-200 text-lg border-l-2 border-primary pl-4">
+                  "Advancement is a trail, not a title. Leadership is expected. Service is required."
+                </p>
+                <p className="text-gray-400 text-sm">
+                  FCF exists to build men who stand firm, lead well, and give more than they take — for their families, their faith, and those who come after them.
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Purpose Section - Campfire */}
       <section className="py-24 bg-background relative overflow-hidden" id="about">
         <div className="container mx-auto px-6">
