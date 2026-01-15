@@ -60,7 +60,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 </a>
               </Link>
             ))}
-            <Link href="/trail">
+            <Link href="/chapters">
               <a className="bg-white/10 hover:bg-white/20 text-white font-bold py-2 px-6 rounded-sm uppercase tracking-wider transition-all border border-white/20 flex items-center gap-2">
                 <Map className="w-4 h-4" /> Map
               </a>
