@@ -1,0 +1,65 @@
+REPLIT AGENT PROMPT (COPY/PASTE)
+
+Goal:
+Match the territory layout shown in my provided map image with STRICT state boundaries (each state belongs to exactly one territory).
+Territories: Mountainmen, Southermen, Plainsmen, South Central, Midwest, Colonials.
+Add a clean “source of truth” file and wire it into the existing US map rendering so each state is colored/labeled by territory. No overlaps.
+
+Steps:
+1) Create a new file: /src/data/fcfTerritories.ts (or .js if project is JS).
+2) Add a strict state->territory mapping and a territory->states mapping.
+3) Add helper functions: getTerritoryByState(), getTerritoryMeta(), buildStateToTerritoryMap().
+4) Update the US map component to color each state by territory, and show tooltip: "State - Territory".
+5) Add a simple toggle UI like the image: "TERRITORIES" and "CHAPTERS" tabs (CHAPTERS can be placeholder for now).
+6) Ensure this works with whatever map implementation exists (SVG paths or react-simple-maps). If it’s SVG, the state id should be the USPS code (e.g., “TX”). If it’s react-simple-maps, use geo.properties.postal or similar.
+7) Don’t break anything else.
+
+Use this exact strict territory assignment (based on the map):
+
+Mountainmen:
+WA, OR, CA, ID, NV, UT, CO, MT, WY
+
+Southermen:
+AZ, NM
+
+Plainsmen:
+ND, SD, NE, KS, OK
+
+South Central:
+TX
+
+Midwest:
+MN, WI, MI, IA, IL, IN, OH, MO, AR, KY
+
+Colonials:
+ME, NH, VT, MA, RI, CT, NY, NJ, PA, DE, MD, DC, VA, WV, NC, SC, GA, FL, AL, MS, LA, TN
+
+Implementation details:
+
+A) Create /src/data/fcfTerritories.ts with:
+
+- A normalized territory key list
+- A TERRITORY_META object (name, slug, optional icon name)
+- A TERRITORY_TO_STATES object
+- A STATE_TO_TERRITORY map derived from TERRITORY_TO_STATES
+- Aliases: “COLYONALS” and “COLYAJINALS” should resolve to “Colonials”
+
+B) Update the map coloring:
+- Define a function getFillForTerritory(territoryName) that returns one of 6 preset hex colors (keep it simple).
+- On hover, show tooltip with:
+  "{STATE} — {Territory Name}"
+
+C) Add UI tabs:
+- Default active tab = TERRITORIES
+- TERRITORIES tab: shows the colored map + legend list of territories
+- CHAPTERS tab: show "Coming soon" (we’ll add chapters after)
+
+Deliverables:
+- New data file
+- Updated map component
+- Working legend + tooltip
+- No TypeScript errors
+
+Go implement now.
+
+(If the project uses JS not TS, use .js and JSDoc types.)
