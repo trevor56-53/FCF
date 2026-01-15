@@ -12,6 +12,7 @@ export interface TerritoryMeta {
   name: string;
   color: string; // Hex color for the map
   description?: string;
+  labelPosition: { top: number; left: number }; // Percentage 0-100
 }
 
 export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
@@ -19,31 +20,37 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
     id: "mountainmen",
     name: "Mountainmen",
     color: "#8B4513", // SaddleBrown
+    labelPosition: { top: 35, left: 20 },
   },
   southermen: {
     id: "southermen",
     name: "Southermen",
     color: "#CD853F", // Peru
+    labelPosition: { top: 65, left: 20 },
   },
   plainsmen: {
     id: "plainsmen",
     name: "Plainsmen",
     color: "#DAA520", // GoldenRod
+    labelPosition: { top: 35, left: 42 },
   },
   south_central: {
     id: "south_central",
     name: "South Central",
     color: "#A0522D", // Sienna
+    labelPosition: { top: 75, left: 45 },
   },
   midwest: {
     id: "midwest",
     name: "Midwest",
     color: "#556B2F", // DarkOliveGreen
+    labelPosition: { top: 40, left: 62 },
   },
   colonials: {
     id: "colonials",
     name: "Colonials",
     color: "#2F4F4F", // DarkSlateGray
+    labelPosition: { top: 40, left: 85 },
   },
 };
 

@@ -83,9 +83,32 @@ export default function TerritoryMap() {
               onStateHover={setHoveredState} 
               onStateLeave={() => setHoveredState(null)} 
             />
+
+            {/* Territory Labels / Pieces */}
+            {Object.values(TERRITORY_META).map((meta) => (
+              <div
+                key={meta.id}
+                className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+                style={{ top: `${meta.labelPosition.top}%`, left: `${meta.labelPosition.left}%` }}
+              >
+                <div className="flex flex-col items-center">
+                  <div className="relative">
+                     <Shield className="w-10 h-10 drop-shadow-lg" style={{ fill: meta.color, color: "#3a2718" }} />
+                     <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-[10px] font-bold text-white/90">FCF</span>
+                     </div>
+                  </div>
+                  <span 
+                    className="mt-1 font-display font-bold text-xs md:text-sm uppercase tracking-widest text-[#3a2718] bg-[#fff8ea]/80 px-2 py-0.5 rounded shadow-sm border border-[#5c4033]/20 whitespace-nowrap backdrop-blur-sm"
+                  >
+                    {meta.name}
+                  </span>
+                </div>
+              </div>
+            ))}
             
             {/* Legend */}
-            <div className="absolute bottom-4 right-4 bg-[#fff8ea]/90 border-2 border-[#5c4033] p-4 rounded shadow-lg max-w-xs">
+            <div className="absolute bottom-4 right-4 bg-[#fff8ea]/90 border-2 border-[#5c4033] p-4 rounded shadow-lg max-w-xs z-10">
               <h4 className="font-display font-bold text-[#5c4033] border-b border-[#5c4033]/20 mb-2 pb-1 text-sm uppercase">Legend</h4>
               <div className="grid grid-cols-2 gap-x-4 gap-y-2">
                 {Object.values(TERRITORY_META).map((meta) => (
