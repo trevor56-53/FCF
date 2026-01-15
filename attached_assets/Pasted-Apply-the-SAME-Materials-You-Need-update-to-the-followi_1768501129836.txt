@@ -1,0 +1,442 @@
+Apply the SAME “Materials You Need” update to the following Frontier merits:
+Carpenter, Musician, Knifeman, Hunter, Hawkman, Cook.
+
+RULES (IMPORTANT)
+- Do NOT add new screens or features
+- Do NOT change the trail UI
+- Do NOT add steps or descriptions
+- ONLY add: materials: string[]
+- Render materials at the TOP of each requirement modal/card
+- Bullets only, no paragraphs
+- Kid + parent friendly
+- Leader approval notes only where needed
+
+UI FORMAT (UNCHANGED)
+--------------------------------
+MATERIALS YOU NEED:
+• item
+• item
+• item
+--------------------------------
+
+========================
+FRONTIER CARPENTER – MATERIALS
+========================
+
+1) Primitive hand tools study
+Materials:
+- Book or printed reference
+- Notebook
+- Pen or pencil
+
+2) Tree & lumber identification
+Materials:
+- Notebook
+- Pen or pencil
+- Access to wood samples or reference images
+
+3) Collect 6 wood samples
+Materials:
+- Six different wood samples
+- Labels or marker
+- Notebook
+
+4) Mallet / primitive hammer project
+Materials:
+- Wooden mallet or primitive hammer
+- Wood project material
+
+5) Brace or breast drill use
+Materials:
+- Brace or breast drill
+- Drill bits
+- Wood project material
+
+6) Crosscut or finish saw use
+Materials:
+- Hand saw (crosscut or finish)
+- Wood project material
+
+7) Wood joint identification
+Materials:
+- Notebook
+- Pen or pencil
+- Reference images or samples (optional)
+
+8) Finishing materials
+Materials:
+- Finishing materials (oil, wax, stain, etc.)
+- Brush or cloth
+- Wood project
+
+9) Wooden chest / box
+Materials:
+- Lumber
+- Hinges
+- Closure hardware
+- Handles
+- Hand tools
+
+10) Chair or table
+Materials:
+- Lumber
+- Hand tools
+- Fasteners or joinery materials
+
+11) Competition / trade / gift item
+Materials:
+- Completed woodcraft item
+
+12) Lodge poles preparation
+Materials:
+- Lodge poles
+- Drawknife
+- Safety gloves
+
+13) Log or milled wood structure
+Materials:
+- Lumber or logs
+- Hand tools
+- Plans or drawings
+- Safety gear
+
+========================
+FRONTIER MUSICIAN – MATERIALS
+========================
+
+1) Rhythmic melody instrument
+Materials:
+- Spoons, bones, clackers, jaw harp, mouth bow, or bodhran
+
+2) Hunter’s horn scale
+Materials:
+- Hunter’s horn
+
+3) Simple tune instrument
+Materials:
+- Banjo, guitar, mandolin, bagpipes, or tin whistle
+
+4) Pre-1900 songs or hymns
+Materials:
+- Song lyrics or songbook
+
+5) Praise ensemble
+Materials:
+- Old-time instruments
+- Song list
+
+6) Music terms explanation
+Materials:
+- Notebook
+- Pen or pencil
+
+7) Songbook (10 hymns)
+Materials:
+- Printed or digital songbook
+- Copies for distribution
+
+8) Build instrument (pre-1840)
+Materials:
+- Instrument materials (wood, hide, reeds, etc.)
+- Hand tools
+
+9) Worship team service
+Materials:
+- Instrument or voice
+
+10) Lead worship service
+Materials:
+- Instrument or voice
+- Song list
+
+11) Scripture references
+Materials:
+- Bible
+- Notebook
+
+12) Write and perform song
+Materials:
+- Notebook
+- Instrument or voice
+
+========================
+FRONTIER KNIFEMAN – MATERIALS
+========================
+
+1) Single-revolution knife throwing
+Materials:
+- Throwing knife
+- 18-inch round target
+
+2) Forge throwing knife
+Materials:
+- Steel
+- Forge or heat source
+- Hammer
+- Anvil
+Notes:
+- Leader approval required
+
+3) Knife-throwing trail walk
+Materials:
+- Multiple targets
+- Throwing knives
+- Safety zone markers
+
+4) Knife sharpening
+Materials:
+- Knife
+- Sharpening stones
+
+5) Target stand construction
+Materials:
+- Lumber
+- Hand tools
+- Fasteners
+
+6) Smaller target throwing
+Materials:
+- Throwing knife
+- 12-inch target
+
+7) Knife sheath
+Materials:
+- Leather
+- Needle or awl
+- Thread or lacing
+
+8) Quadrant target accuracy
+Materials:
+- Marked target
+- Throwing knife
+
+9) Double-revolution throwing
+Materials:
+- Throwing knife
+- 18-inch target
+
+10) Belt or utility knife
+Materials:
+- Blade material
+- Handle material (wood or bone)
+- Hand tools
+
+11) Practice session
+Materials:
+- Knives
+- Target
+
+12) Knife competition
+Materials:
+- Targets
+- Knives
+- Event setup materials
+
+========================
+FRONTIER HUNTER – MATERIALS
+========================
+
+1) Hunter safety course or license
+Materials:
+- Course or license documentation
+
+2) Wildlife identification class
+Materials:
+- Class registration info
+
+3) Animal track identification
+Materials:
+- Track guide
+- Notebook
+- Pen or pencil
+
+4) Safety rules list
+Materials:
+- Notebook
+- Pen or pencil
+
+5) Harvest fowl
+Materials:
+- Black powder firearm
+- Legal permit
+- Safety gear
+
+6) Harvest small game
+Materials:
+- Black powder firearm
+- Legal permit
+- Safety gear
+
+7) Harvest medium game
+Materials:
+- Black powder firearm
+- Legal permit
+- Safety gear
+
+8) Harvest large game
+Materials:
+- Black powder firearm
+- Legal permit
+- Safety gear
+
+9) Primitive fishing
+Materials:
+- Pre-1840 fishing gear
+
+10) Primitive trek with harvest
+Materials:
+- Primitive gear
+- Cooking supplies
+
+11) Bow harvest
+Materials:
+- Longbow or recurve bow
+- Arrows
+- Safety gear
+
+12) Prepare meal from harvest
+Materials:
+- Cooking tools
+- Ingredients from harvest
+
+========================
+FRONTIER HAWKMAN – MATERIALS
+========================
+
+1) Single-revolution hawk throwing
+Materials:
+- Throwing hawk
+- 18-inch target
+
+2) Forge hawk head
+Materials:
+- Steel
+- Forge or heat source
+- Hammer
+- Anvil
+
+3) Hawk-throwing trail walk
+Materials:
+- Targets
+- Hawks
+- Safety markers
+
+4) Hawk sharpening
+Materials:
+- Hawk
+- Sharpening stones
+
+5) Target stand
+Materials:
+- Lumber
+- Hand tools
+
+6) Smaller target throwing
+Materials:
+- Hawk
+- 8-inch target
+
+7) Hawk sheath
+Materials:
+- Leather
+- Needle or awl
+- Thread or lacing
+
+8) Quadrant accuracy
+Materials:
+- Marked target
+- Hawk
+
+9) Double-revolution throwing
+Materials:
+- Hawk
+- 18-inch target
+
+10) Scripture references
+Materials:
+- Bible
+- Notebook
+
+11) Practice session
+Materials:
+- Hawk
+- Target
+
+12) Hawk competition
+Materials:
+- Targets
+- Hawks
+- Event setup materials
+
+========================
+FRONTIER COOK – MATERIALS
+========================
+
+1) Dutch oven cookbook
+Materials:
+- Notebook or binder
+- Recipe sources
+
+2) Dutch oven meal
+Materials:
+- Dutch oven
+- Cooking tools
+- Ingredients
+
+3) Small game or fish meal
+Materials:
+- Harvested game or fish
+- Cooking tools
+
+4) Trivet or gridiron
+Materials:
+- Metal stock
+- Forge or heat source
+- Hammer
+
+5) Personal utensils
+Materials:
+- Wood or metal
+- Hand tools
+
+6) Chuck box
+Materials:
+- Lumber
+- Hand tools
+- Cooking supplies
+
+7) No-utensil meal
+Materials:
+- Ingredients
+- Fire or cooking surface
+
+8) Personal cook kit
+Materials:
+- Camp skillet
+- Trivet or gridiron
+- Cooking containers
+
+9) Cooking demonstration
+Materials:
+- Cook kit
+- Ingredients
+
+10) Smoke or cure meat
+Materials:
+- Meat
+- Smoking or curing setup
+
+11) Trail food items
+Materials:
+- Ingredients
+- Prep tools
+
+12) Original recipe
+Materials:
+- Ingredients
+- Cooking tools
+
+DELIVERABLE
+- Each requirement now shows a simple Materials list
+- App behavior unchanged
+- No new features
