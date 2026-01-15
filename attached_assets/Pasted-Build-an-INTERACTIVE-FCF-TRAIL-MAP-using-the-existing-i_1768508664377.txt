@@ -1,0 +1,128 @@
+Build an INTERACTIVE FCF TRAIL MAP using the existing illustrated map image.
+
+IMPORTANT
+- Use the provided map image as the BACKGROUND only
+- Do NOT redraw or regenerate the map
+- Overlay interactive elements on top of the image
+- This is a progress-tracking UI, not a checklist page
+
+STACK
+- React + TypeScript
+- Tailwind CSS
+- lucide-react icons
+- localStorage for saving progress
+- No backend / no login
+
+GOAL
+Create an “Active Trail Map” where a user can:
+- See where they are on the trail
+- Click steps on the map
+- Mark steps complete
+- Watch the trail light up as they progress
+
+--------------------------------------------------
+MAP LAYOUT
+--------------------------------------------------
+- Full-width map image (responsive)
+- Overlay invisible clickable nodes positioned on:
+  - Frontiersman area (bottom)
+  - Buckskin area (middle)
+  - Wilderness area (top)
+
+Use absolute positioning with percentage-based coordinates.
+
+--------------------------------------------------
+TRAIL ORDER (LOCKED)
+--------------------------------------------------
+1. FRONTIERSMAN (Start)
+2. BUCKSKIN (Middle)
+3. WILDERNESS (Summit)
+
+Buckskin is locked until Frontiersman is complete.
+Wilderness is locked until Buckskin is complete.
+
+--------------------------------------------------
+STEPS PER LEVEL
+--------------------------------------------------
+
+FRONTIERSMAN STEPS
+- Age Requirement Met
+- Frontier Adventure Completed
+- Active in Chartered Outpost
+- Camping Merit Earned
+- First Aid Merit Earned
+
+BUCKSKIN STEPS
+- 1 Year FCF Membership
+- Company Trapper Achieved
+- Buckskin Workbook Complete
+- Buckskin Advancement Camp Attended
+
+WILDERNESS STEPS
+- 2 Year FCF Membership
+- Wilderness Vigil Completed
+- Bourgeois Trapper Achieved
+- Assisted Frontier Adventure
+- Mentored New FCF Member
+
+--------------------------------------------------
+INTERACTION
+--------------------------------------------------
+- Each step is a small circular marker on the trail
+- Marker states:
+  - Gray = not started
+  - Amber = current
+  - Green + glow = completed
+
+Clicking a marker opens a small modal:
+-----------------------------------
+STEP NAME
+Short description
+[ Mark Complete ]
+-----------------------------------
+
+--------------------------------------------------
+VISUAL FEEDBACK
+--------------------------------------------------
+- When a step is completed:
+  - Marker lights up
+  - The trail segment behind it glows softly
+- Completed sections stay lit
+- Locked sections are dimmed / fogged
+
+--------------------------------------------------
+PROGRESS TRACKING
+--------------------------------------------------
+- Save completed steps in localStorage
+- Calculate:
+  - % of Frontiersman complete
+  - % of Buckskin complete
+  - % of Wilderness complete
+
+Show small progress bars near each level title.
+
+--------------------------------------------------
+FINAL STATE
+--------------------------------------------------
+When Wilderness is fully complete:
+- Summit torch glows brighter
+- Message appears:
+  “Trail Complete — Wilderness Frontiersman”
+
+--------------------------------------------------
+UI TONE
+--------------------------------------------------
+- Old-world / rugged
+- Warm fire glows
+- No modern UI panels
+- Minimal text
+- Let the map do the storytelling
+
+--------------------------------------------------
+DELIVERABLE
+--------------------------------------------------
+- Interactive trail map
+- Clickable steps
+- Visual progress lighting
+- Works on desktop and mobile
+- Uses the existing image as the base
