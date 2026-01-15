@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Check, Lock, Info, X, MapPin, Flame } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import mapImage from "@assets/generated_images/illustrated_wilderness_map_with_winding_trail_up_a_mountain.png";
+import mapImage from "@assets/generated_images/detailed_vertical_fantasy_map_with_river_waterfalls_and_three_distinct_regions.png";
 import confetti from "canvas-confetti";
 
 // --- Types ---
@@ -20,108 +20,108 @@ interface TrailStep {
 
 // --- Data ---
 const TRAIL_STEPS: TrailStep[] = [
-  // Frontiersman (Bottom - Start)
+  // Frontiersman (Bottom Right - Start)
   {
     id: "f1",
     title: "Age Requirement Met",
     description: "Be at least 11 years old and a graduate of the 5th grade.",
     level: "frontiersman",
-    position: { top: 92, left: 20 }
+    position: { top: 90, left: 75 }
   },
   {
     id: "f2",
     title: "Frontier Adventure Completed",
     description: "Complete the Frontier Adventure event.",
     level: "frontiersman",
-    position: { top: 88, left: 35 }
+    position: { top: 85, left: 82 }
   },
   {
     id: "f3",
     title: "Active in Chartered Outpost",
     description: "Be an active member in a chartered outpost.",
     level: "frontiersman",
-    position: { top: 82, left: 45 }
+    position: { top: 82, left: 65 }
   },
   {
     id: "f4",
     title: "Camping Merit Earned",
     description: "Earn the Camping merit.",
     level: "frontiersman",
-    position: { top: 85, left: 60 }
+    position: { top: 76, left: 72 }
   },
   {
     id: "f5",
     title: "First Aid Merit Earned",
     description: "Earn the First Aid merit.",
     level: "frontiersman",
-    position: { top: 78, left: 75 }
+    position: { top: 72, left: 55 } // Crossing the river
   },
 
-  // Buckskin (Middle)
+  // Buckskin (Middle Left)
   {
     id: "b1",
     title: "1 Year FCF Membership",
     description: "Be an active FCF member for at least one year.",
     level: "buckskin",
-    position: { top: 65, left: 70 }
+    position: { top: 60, left: 35 }
   },
   {
     id: "b2",
     title: "Company Trapper Achieved",
     description: "Earn the Trappers Brigade Company Trapper status.",
     level: "buckskin",
-    position: { top: 60, left: 55 }
+    position: { top: 55, left: 22 }
   },
   {
     id: "b3",
     title: "Buckskin Workbook Complete",
     description: "Complete the Buckskin workbook requirements.",
     level: "buckskin",
-    position: { top: 52, left: 40 }
+    position: { top: 48, left: 30 }
   },
   {
     id: "b4",
     title: "Buckskin Advancement Camp",
     description: "Attend and complete the Buckskin Advancement Camp.",
     level: "buckskin",
-    position: { top: 45, left: 30 }
+    position: { top: 42, left: 25 }
   },
 
-  // Wilderness (Top - Summit)
+  // Wilderness (Top Right - Summit)
   {
     id: "w1",
     title: "2 Year FCF Membership",
     description: "Be an active FCF member for at least two years.",
     level: "wilderness",
-    position: { top: 35, left: 35 }
+    position: { top: 32, left: 60 }
   },
   {
     id: "w2",
     title: "Wilderness Vigil Completed",
     description: "Complete the Wilderness Vigil.",
     level: "wilderness",
-    position: { top: 28, left: 45 }
+    position: { top: 26, left: 75 }
   },
   {
     id: "w3",
     title: "Bourgeois Trapper Achieved",
     description: "Earn the Trappers Brigade Bourgeois Trapper status.",
     level: "wilderness",
-    position: { top: 22, left: 60 }
+    position: { top: 20, left: 65 }
   },
   {
     id: "w4",
     title: "Assisted Frontier Adventure",
     description: "Assist in conducting a Frontier Adventure event.",
     level: "wilderness",
-    position: { top: 18, left: 70 }
+    position: { top: 15, left: 78 }
   },
   {
     id: "w5",
     title: "Mentored New FCF Member",
     description: "Mentor a new member into FCF.",
     level: "wilderness",
-    position: { top: 12, left: 50 } // Summit
+    position: { top: 8, left: 85 } // Summit Torch
   }
 ];
 
@@ -235,7 +235,7 @@ export const InteractiveTrailMap = () => {
         {/* Summit Torch */}
         <div 
           className="absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-all duration-1000"
-          style={{ top: '10%', left: '50%' }}
+          style={{ top: '6%', left: '85%' }}
         >
           {showSummitMessage && (
             <div className="relative">
