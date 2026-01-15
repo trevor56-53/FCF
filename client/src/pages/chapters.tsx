@@ -1,6 +1,6 @@
 
 import Layout from "@/components/layout";
-import TerritoryMap from "@/components/TerritoryMap";
+import DetailedTerritoryMap from "@/components/DetailedTerritoryMap";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
 export default function ChaptersPage() {
@@ -20,11 +20,11 @@ export default function ChaptersPage() {
               Territories & Chapters
             </h1>
             <p className="text-xl text-gray-300 font-serif max-w-2xl mx-auto">
-              Explore the FCF territories across the nation and connect with local chapters.
+              Explore the FCF territories across the nation. Select a region to view details.
             </p>
           </div>
 
-          <TerritoryMap />
+          <DetailedTerritoryMap />
         </div>
       </div>
     </Layout>

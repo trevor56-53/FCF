@@ -1,0 +1,77 @@
+REPLIT AGENT PROMPT (COPY/PASTE)
+
+I need VERY DETAILED borders for my territory map (exact state borders, not approximate hand-drawn lines).
+Build a “Frontier Territory Map” using real US state geometry (TopoJSON/GeoJSON), so the borders match true state outlines.
+
+Territories (strict state membership):
+- Mountainmen: WA, OR, CA, ID, NV, UT, CO, MT, WY
+- Southermen: AZ, NM
+- Plainsmen: ND, SD, NE, KS, OK
+- South Central: TX
+- Midwest: MN, WI, MI, IA, IL, IN, OH, MO, AR, KY
+- Colonials: ME, NH, VT, MA, RI, CT, NY, NJ, PA, DE, MD, DC, VA, WV, NC, SC, GA, FL, AL, MS, LA, TN
+
+Animals per territory:
+- Mountainmen: bear, eagle, bison, elk/deer
+- Southermen: coyote, eagle
+- Plainsmen: bison
+- South Central: armadillo, wild hog/boar
+- Midwest: bison, rabbit/hare, bear
+- Colonials: deer, bear, coastal bird (pelican/seabird)
+
+MANDATORY “detailed borders” requirements:
+1) Use an official / widely-used US states TopoJSON file (e.g., us-atlas) so borders are high fidelity.
+2) Render each state from geometry (not a simple svg clipart).
+3) Every state border must be visible (thin stroke) so the map looks precise.
+4) ALSO generate territory outlines (optional but preferred):
+   - Merge/union the state shapes that belong to the same territory into a single MultiPolygon outline.
+   - Draw that outline as a thicker border on top of the states so users can clearly see where each territory begins/ends.
+   - Do NOT draw straight lines; outlines must follow the real state boundary edges.
+
+UI:
+- Add tabs like my reference:
+  [ TERRITORIES ] [ CHAPTERS ]
+- Default to TERRITORIES.
+- TERRITORIES view:
+  - colored map by territory
+  - hover tooltip: “State Name (TX) — Territory”
+  - click state: opens a right-side panel (or modal) with:
+    - territory name
+    - territory animals (icons + labels)
+    - list of states in that territory
+- CHAPTERS can be a placeholder “Coming soon”.
+
+Data source of truth:
+Create /src/data/fcfMapData.ts (or .js if JS) exporting:
+- TERRITORY_META { id, name, color, animals[] }
+- TERRITORY_TO_STATES
+- STATE_TO_TERRITORY (derived)
+- getTerritoryByState(stateCode)
+
+Territory name normalization:
+- Use “Colonials” in code.
+- Accept aliases: “COLYONALS” and “COLYAJINALS” should map to “Colonials”.
+
+Tech details (do this clean):
+- If React: use d3-geo + topojson-client OR react-simple-maps.
+- Install needed deps if missing:
+  - d3-geo
+  - topojson-client
+  - (optional) d3-geo-projection
+  - (optional for union) @turf/turf
+- For territory outline union:
+  - Convert each state geometry to GeoJSON polygon
+  - Use turf.union repeatedly (or turf.combine + dissolve if available)
+  - Cache the result so it doesn’t recompute every render.
+
+Legend:
+- Show all 6 territories with color swatches + animal icons.
+
+Deliverables:
+- New data module
+- Map component updated to render topojson geometry with detailed borders
+- Optional territory outline overlay implemented (preferred)
+- Tabs, tooltip, click panel, legend working
+- Show me the file paths you changed/created
+
+Do it now.
