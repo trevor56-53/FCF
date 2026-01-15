@@ -1,0 +1,114 @@
+Build “The Heart of FCF” section as 3 ICON CARDS that expand on click.
+
+STACK
+- React + TypeScript
+- Tailwind CSS
+- lucide-react icons
+- No backend needed
+
+GOAL
+Create a clean website section:
+Title: “The Heart of FCF”
+Subtitle: “FCF at the Campfire”
+Then 3 cards in a responsive grid.
+Each card shows:
+- Icon
+- Title
+- Short description
+When clicked:
+- Open a modal (preferred) OR an accordion expand panel (your choice, but modal is best)
+- Show the expanded description + bullet points
+- Include a close button
+- Click outside closes modal
+- Escape key closes modal
+
+DESIGN NOTES
+- Rugged + warm: dark background, soft campfire glow accents
+- Cards should have: rounded corners, subtle shadow, hover lift
+- Mobile: cards stack 1 per row
+- Desktop: 3 across
+
+COMPONENT STRUCTURE
+- /src/data/heartOfFCF.ts (array of card data)
+- /src/components/HeartCard.tsx
+- /src/components/HeartModal.tsx
+- /src/components/HeartOfFCFSection.tsx
+- Render <HeartOfFCFSection /> on homepage
+
+DATA MODEL (use exactly)
+Each item:
+- id: string
+- title: string
+- short: string
+- icon: lucide icon name
+- expandedTitle: string
+- expandedParagraphs: string[]  (2–3 short paragraphs)
+- bullets: string[]
+
+CARD CONTENT (use exactly this wording)
+
+1) Inspire Brotherhood
+short: “Forging bonds that sharpen men and boys together.”
+icon: Users
+
+expandedTitle: “Inspire Brotherhood”
+expandedParagraphs:
+- “FCF builds brotherhood by bringing men and boys together through shared challenge and shared purpose. Time spent working side-by-side, learning skills, and overcoming obstacles creates bonds that go deeper than casual friendships.”
+- “Brotherhood in FCF is not just being around people — it’s being shaped by them, and helping shape others.”
+
+bullets:
+- “Men mentoring boys through example, not just instruction”
+- “Trust built through shared work, trials, and responsibility”
+- “Accountability that sharpens character and strengthens faith”
+- “No Frontiersman walks the trail alone”
+
+2) Promote Personal Development
+short: “Growing through challenges that build character and grit.”
+icon: Hammer
+
+expandedTitle: “Promote Personal Development”
+expandedParagraphs:
+- “FCF promotes growth through effort, discipline, and earned achievement. Skills are learned through hands-on experience, and advancement comes through commitment and perseverance.”
+- “The goal isn’t just skill — it’s maturity, responsibility, and strength in every area of life.”
+
+bullets:
+- “Confidence built through real, practical skills”
+- “Grit, patience, and self-reliance developed over time”
+- “Leadership grown by taking responsibility for others”
+- “Stronger mentally, physically, and spiritually”
+
+3) Provide Valuable Service
+short: “Using strength and skill to serve others with purpose.”
+icon: HandHeart
+
+expandedTitle: “Provide Valuable Service”
+expandedParagraphs:
+- “FCF teaches that skills and strength are meant to be given away. Every Frontiersman is called to serve his outpost, his church, and his community.”
+- “Service turns training into purpose — and faith into action people can see.”
+
+bullets:
+- “Supporting Royal Rangers programs and events”
+- “Serving churches and ministries with time and skill”
+- “Using learned abilities to meet real needs”
+- “Giving back with humility and purpose”
+
+HEADER CONTENT
+- H2: “The Heart of FCF”
+- Subtext line: “FCF at the Campfire”
+- Short intro sentence under header:
+  “Everything in Frontiersmen Camping Fellowship begins and ends at the campfire — warmth, light, and purpose for the trail.”
+
+BEHAVIOR REQUIREMENTS
+- Clicking a card opens the modal with the expanded content
+- Modal has:
+  - Title
+  - Paragraphs
+  - Bullet list
+  - Close button
+- Close on overlay click and Escape
+- Keep everything readable and simple (no long walls of text)
+
+DELIVERABLE
+- Working section on the homepage
+- Clean, organized code
+- Uses lucide-react icons

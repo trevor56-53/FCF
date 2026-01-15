@@ -9,6 +9,8 @@ import { Flame, Shield, Users, Axe, Compass, ChevronRight, CheckCircle2, Tent, T
 import heroImage from "@assets/generated_images/dark_forest_campfire_scene_with_rugged_atmosphere.png";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
+import { HeartOfFCFSection } from "@/components/HeartOfFCFSection";
+
 export default function Home() {
   const [activeLog, setActiveLog] = useState<number | null>(null);
 
@@ -120,41 +122,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Purpose Section - Campfire */}
-      <section className="py-24 bg-background relative overflow-hidden" id="about">
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-primary font-bold tracking-widest uppercase text-sm mb-3">The Heart of FCF</h2>
-            <h3 className="text-4xl md:text-5xl font-display font-bold text-white">FCF at the Campfire</h3>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { title: "Inspire Brotherhood", icon: <Users className="w-10 h-10" />, desc: "Forging bonds that sharpen men and boys together." },
-              { title: "Promote Personal Development", icon: <Compass className="w-10 h-10" />, desc: "Growing through challenges that build character and grit." },
-              { title: "Provide Valuable Service", icon: <Shield className="w-10 h-10" />, desc: "Giving back to our outposts, churches, and communities." }
-            ].map((item, i) => (
-              <motion.div 
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.2 }}
-                className="group relative p-8 rounded-lg bg-card border border-white/5 hover:border-primary/50 transition-all duration-300 hover:bg-white/5"
-              >
-                <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                  {item.icon}
-                </div>
-                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-6 text-primary group-hover:scale-110 transition-transform duration-300 border border-primary/20">
-                  {item.icon}
-                </div>
-                <h4 className="text-2xl font-display font-bold text-white mb-3">{item.title}</h4>
-                <p className="text-gray-400 font-serif leading-relaxed">{item.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Heart of FCF Section */}
+      <HeartOfFCFSection />
 
       {/* Interactive Symbol Section - The 5 Logs */}
       <section 
