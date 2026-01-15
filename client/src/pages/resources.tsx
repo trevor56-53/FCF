@@ -1,4 +1,12 @@
+import { useState } from "react";
 import { Link } from "wouter";
+import Layout from "@/components/layout";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Search, Download, FileText, ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
+import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
 export default function Resources() {
   const [searchTerm, setSearchTerm] = useState("");
