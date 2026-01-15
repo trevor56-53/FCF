@@ -13,11 +13,11 @@ export default function Home() {
   const [activeLog, setActiveLog] = useState<number | null>(null);
 
   const logs = [
-    { id: 1, title: "Courage", icon: <Flame className="w-6 h-6" />, desc: "The strength to face danger, difficulty, or pain without fear." },
-    { id: 2, title: "Achievement", icon: <Award className="w-6 h-6" />, desc: "Accomplishing goals through effort, skill, and perseverance." },
-    { id: 3, title: "Friendships", icon: <Users className="w-6 h-6" />, desc: "Building strong bonds of brotherhood that last a lifetime." },
-    { id: 4, title: "Leadership", icon: <Target className="w-6 h-6" />, desc: "Guiding others by example and serving with humility." },
-    { id: 5, title: "Woodsmanship", icon: <Axe className="w-6 h-6" />, desc: "Mastering the skills needed to survive and thrive in the wild." },
+    { id: 1, title: "Courage", icon: <Flame className="w-6 h-6" />, desc: "Courageously meet the challenges of life." },
+    { id: 2, title: "Achievement", icon: <Award className="w-6 h-6" />, desc: "Diligently strive for personal achievement." },
+    { id: 3, title: "Friendships", icon: <Users className="w-6 h-6" />, desc: "Develop deep and lasting friendships." },
+    { id: 4, title: "Leadership", icon: <Target className="w-6 h-6" />, desc: "Provide leadership through service." },
+    { id: 5, title: "Woodsmanship", icon: <Axe className="w-6 h-6" />, desc: "Master the skills of the outdoors." },
   ];
 
   return (
@@ -255,23 +255,19 @@ export default function Home() {
                <Accordion type="single" collapsible className="w-full">
                 <AccordionItem value="pledge" className="border-none">
                   <p className="text-xl md:text-2xl font-serif text-gray-300 italic leading-relaxed mb-4">
-                    "I share with you the warmth of this campfire..."
+                    "I share with you the warmth and glow of this campfire..."
                   </p>
                   <AccordionContent>
                     <div className="text-lg text-gray-400 font-serif leading-relaxed space-y-4 pt-4 border-t border-white/5">
                       <p>
-                        These logs represent the woodsmanship, courage, achievement, friendship, and leadership of our fellowship.
+                        These crimson flames are a symbol of our fellowship and adventures in camping.
                       </p>
                       <p>
-                        As a member of the Frontiersmen Camping Fellowship, I pledge to:
+                        I promise to share with you the warmth of Christian friendship and with others the light of my Christian testimony.
                       </p>
-                      <ul className="list-disc pl-6 space-y-2 text-left mx-auto max-w-lg">
-                        <li>Courageously meet the challenges of life</li>
-                        <li>Diligently strive for personal achievement</li>
-                        <li>Develop deep and lasting friendships</li>
-                        <li>Provide leadership through service</li>
-                        <li>Master the skills of the outdoors</li>
-                      </ul>
+                      <p>
+                        I promise to keep alive the spirit of FCF in my personal life and to observe at all times the principles of Royal Rangers.
+                      </p>
                     </div>
                   </AccordionContent>
                   <AccordionTrigger className="justify-center text-primary font-bold uppercase tracking-widest hover:text-primary/80 hover:no-underline py-4">
