@@ -1,5 +1,5 @@
 
-import { Crosshair, PenTool, Shield, Target, Flag, Hammer, BookOpen, Users, Award, Map, Info } from "lucide-react";
+import { Crosshair, PenTool, Shield, Target, Flag, Hammer, BookOpen, Users, Award, Map, Info, Briefcase } from "lucide-react";
 import { Requirement } from "./frontierTribesman";
 
 export const riflemanRequirements: Requirement[] = [
@@ -185,5 +185,3 @@ export const riflemanRequirements: Requirement[] = [
     ]
   }
 ];
-
-function Briefcase(props: any) { return <Info {...props} /> }

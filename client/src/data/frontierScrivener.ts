@@ -1,5 +1,5 @@
 
-import { BookOpen, Shirt, PenTool, Feather, Map, Scroll, Mic, Hammer, Users, Calendar, Flag } from "lucide-react";
+import { BookOpen, Shirt, PenTool, Feather, Map, Scroll, Mic, Hammer, Users, Calendar, Flag, Briefcase, Mail } from "lucide-react";
 import { Requirement } from "./frontierTribesman";
 
 export const scrivenerRequirements: Requirement[] = [
@@ -178,7 +178,3 @@ export const scrivenerRequirements: Requirement[] = [
     ]
   }
 ];
-
-// Mock components for icons not in lucide-react (if any) or use generic
-function Briefcase(props: any) { return <BookOpen {...props} /> }
-function Mail(props: any) { return <Scroll {...props} /> }

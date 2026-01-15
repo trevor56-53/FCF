@@ -1,5 +1,5 @@
 
-import { Gem, Hammer, ShoppingBag, Shirt, Flame, BookOpen, Users, Info } from "lucide-react";
+import { Gem, Hammer, ShoppingBag, Shirt, Flame, Users, Info, BookOpen } from "lucide-react";
 import { Requirement } from "./frontierTribesman";
 
 export const tradesmanRequirements: Requirement[] = [
@@ -171,5 +171,3 @@ export const tradesmanRequirements: Requirement[] = [
     ]
   }
 ];
-
-function ShoppingBag(props: any) { return <Info {...props} /> }

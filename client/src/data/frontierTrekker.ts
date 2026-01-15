@@ -1,5 +1,5 @@
 
-import { Shirt, ShoppingBag, Map, Fish, Flame, Compass, Snowflakes, Mountain, Anchor, Utensils, Droplets, Navigation } from "lucide-react";
+import { Shirt, ShoppingBag, Map, Fish, Flame, Compass, Snowflake, Mountain, Anchor, Utensils, Droplets, Navigation } from "lucide-react";
 import { Requirement } from "./frontierTribesman";
 
 export const trekkerRequirements: Requirement[] = [
@@ -97,7 +97,7 @@ export const trekkerRequirements: Requirement[] = [
     title: "Snowshoes",
     points: 2,
     category: "Gear",
-    icon: Snowflakes,
+    icon: Snowflake,
     whatToDo: "Build snowshoes and use them on a winter trek.",
     whatItBuilds: ["Craftsmanship", "Winter skills"],
     materials: [
@@ -179,8 +179,3 @@ export const trekkerRequirements: Requirement[] = [
     ]
   }
 ];
-
-// Mock components
-function ShoppingBag(props: any) { return <Map {...props} /> }
-function Snowflakes(props: any) { return <Map {...props} /> }
-function Navigation(props: any) { return <Compass {...props} /> }

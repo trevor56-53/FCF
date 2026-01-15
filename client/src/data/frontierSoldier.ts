@@ -171,5 +171,3 @@ export const soldierRequirements: Requirement[] = [
     ]
   }
 ];
-
-function Music(props: any) { return <Info {...props} /> }

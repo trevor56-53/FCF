@@ -1,5 +1,5 @@
 
-import { Crosshair, Shirt, BookOpen, Map, Hammer, Scissors, Search, Hand, Tent, Shield, Sun, Info } from "lucide-react";
+import { Crosshair, Shirt, BookOpen, Map, Hammer, Scissors, Search, Hand, Tent, Shield, Sun, Info, Users, Target } from "lucide-react";
 import { Requirement } from "./frontierTribesman";
 
 export const skinnerRequirements: Requirement[] = [
@@ -173,10 +173,3 @@ export const skinnerRequirements: Requirement[] = [
     ]
   }
 ];
-
-// Mock components
-function Crosshair(props: any) { return <Target {...props} /> }
-function Scissors(props: any) { return <Info {...props} /> }
-function Hand(props: any) { return <Info {...props} /> }
-function Users(props: any) { return <Info {...props} /> }
-function Target(props: any) { return <Info {...props} /> }
