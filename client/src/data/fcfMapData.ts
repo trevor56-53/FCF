@@ -1,13 +1,7 @@
 
-export type TerritoryId = 
-  | "mountainmen"
-  | "trappers"
-  | "plainsmen"
-  | "explorers"
-  | "voyagers_rivermen"
-  | "riflemen"
-  | "colonials"
-  | "unassigned";
+import { TerritoryId } from "./fcfTerritories";
+
+export type { TerritoryId } from "./fcfTerritories";
 
 export interface LeadershipRole {
   role: string;
@@ -57,7 +51,7 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
     color: "#8B4513", // SaddleBrown
     leadership: blankLeadership(),
     contact: { email: "", phone: "" },
-    chapters: [], // Notes: first FCF chapter organized in SoCal
+    chapters: [], 
     camps: []
   },
   trappers: {
@@ -66,7 +60,7 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
     color: "#5F9EA0", // CadetBlue
     leadership: blankLeadership(),
     contact: { email: "", phone: "" },
-    chapters: [], // Notes: chapters are local to districts
+    chapters: [],
     camps: []
   },
   plainsmen: {
@@ -102,7 +96,7 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
     color: "#556B2F", // DarkOliveGreen
     leadership: blankLeadership(),
     contact: { email: "", phone: "" },
-    chapters: [], // Notes: chapters are local to districts
+    chapters: [], 
     camps: ["Camp Dubois (Illinois)"]
   },
   riflemen: {
@@ -136,25 +130,27 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
   }
 };
 
-// Strict state assignment based on the request
-// Unassigned states will default to 'unassigned' via logic
+// Strict state assignment covering ALL 50 states
+// Derived from the user's specific request
 export const TERRITORY_TO_STATES: Partial<Record<TerritoryId, string[]>> = {
-  plainsmen: ["OK", "KS", "TX", "LA", "NM"],
-  trappers: ["OR", "WA", "ID"],
-  mountainmen: ["CA", "AZ", "NV", "UT", "HI"], // CA mapped fully to Mountainmen for now (Southern CA specified)
-  explorers: ["MO"],
-  riflemen: ["FL"],
-  voyagers_rivermen: ["IL"],
-  colonials: ["NY", "PA", "ME", "NH", "VT", "MA", "RI", "CT"], // NY, PA districts, New England
+  plainsmen: ["OK", "KS", "TX", "LA", "NM", "AR"],
+  voyagers_rivermen: ["IL", "IN", "OH", "MI", "WI", "MN"],
+  colonials: ["ME", "NH", "VT", "MA", "RI", "CT", "NY", "PA", "NJ", "DE", "MD", "VA", "WV"],
+  riflemen: ["FL", "GA", "AL", "MS", "TN", "NC", "SC"],
+  explorers: ["MO", "IA", "NE", "ND", "SD", "KY"],
+  trappers: ["WA", "OR", "ID", "MT", "WY", "AK"],
+  mountainmen: ["CA", "AZ", "NV", "UT", "CO", "HI"]
 };
 
 export const STATE_TO_TERRITORY: Record<string, TerritoryId> = {};
 
 // Build map
 Object.entries(TERRITORY_TO_STATES).forEach(([tId, states]) => {
-  states.forEach(state => {
-    STATE_TO_TERRITORY[state] = tId as TerritoryId;
-  });
+  if (states) {
+    states.forEach(state => {
+      STATE_TO_TERRITORY[state] = tId as TerritoryId;
+    });
+  }
 });
 
 export function getTerritoryByState(stateCode: string): TerritoryMeta {

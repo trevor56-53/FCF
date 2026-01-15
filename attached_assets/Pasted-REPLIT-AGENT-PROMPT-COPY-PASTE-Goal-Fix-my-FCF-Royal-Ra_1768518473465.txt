@@ -1,0 +1,115 @@
+REPLIT AGENT PROMPT (COPY/PASTE)
+
+Goal:
+Fix my FCF Royal Rangers Territory Map so it uses ALL 50 STATES with strict borders, removes the animal icons, and replaces them with “Leadership Info” + Chapters + Camps.
+
+Must-haves:
+- Every state must belong to exactly ONE territory (no gaps, no overlaps).
+- Use real state boundaries (TopoJSON/GeoJSON or existing SVG state paths) so borders are detailed.
+- Remove/stop using animal icons everywhere.
+- Clicking a state shows Territory Leadership Info + Chapters + Camps (when known).
+
+Territories (FINAL, ALL 50 STATES ASSIGNED):
+1) PLAINS MEN (South Central)
+States: OK, KS, TX, LA, NM, AR
+
+Known Chapters (Plains Men):
+- El Rio Colorado (Central Latin)
+- Azteca (Texas Louisiana)
+- Hawken Rifle (Kansas)
+- Jedediah Strong Smith (New Mexico)
+- Shawnee Trail (North Texas)
+- Indian Nation (Oklahoma)
+- Texas Independence (South Texas)
+- Palo Duro (West Texas)
+
+2) VOYAGERS & RIVERMEN (Great Lakes & Gulf)
+States: IL, IN, OH, MI, WI, MN
+
+Notes / Camps:
+- Camp Dubois (Illinois)
+
+3) COLONIALS (Northeast & Mid-Atlantic)
+States: ME, NH, VT, MA, RI, CT, NY, PA, NJ, DE, MD, VA, WV
+
+Known Chapter (Colonials):
+- George Washington Chapter
+
+4) RIFLEMEN (Southeast)
+States: FL, GA, AL, MS, TN, NC, SC
+
+Notes / Camps:
+- Camp Wilderness (Fort Meade, FL)
+
+5) EXPLORERS (North Central)
+States: MO, IA, NE, ND, SD, KY
+
+Notes / Camps:
+- Camp Jo-Ota (Clarence, MO)
+
+6) TRAPPERS (Northwest + Alaska)
+States: WA, OR, ID, MT, WY, AK
+
+7) MOUNTAINMEN (Southwest / Mountain West)
+States: CA, AZ, NV, UT, CO, HI
+NOTE: The original note says “Southern California”, but for the US state map assign the full state CA to Mountainmen.
+
+Leadership Info (replace animal icons with this):
+For each territory, display placeholders in the info panel:
+- Territory President: (blank)
+- Territory Vice President: (blank)
+- Territory Scribe: (blank)
+- Territory Treasurer: (blank)
+- Territory Chaplain: (blank)
+- Territory Advisor / Ranger Rep: (blank)
+- Contact Email: (blank)
+- Contact Phone: (blank)
+
+For each Chapter listed above, show placeholders:
+- Chapter Chairman: (blank)
+- Chapter President: (blank)
+- Chapter Scribe: (blank)
+- Chapter Contact: (blank)
+
+UI:
+- Add top tabs: [ TERRITORIES ] [ CHAPTERS ]
+- Default tab: TERRITORIES
+- TERRITORIES view:
+  - US map colored by territory
+  - thin strokes for state borders (detailed look)
+  - hover tooltip: “State Name (XX) — Territory”
+  - click state opens right-side panel (or modal) showing:
+    - Territory Name
+    - Leadership Info section
+    - List of states in that territory
+    - Known chapters for that territory
+    - Camps/locations (if any)
+- CHAPTERS view:
+  - List chapters grouped by territory
+  - Clicking a chapter opens a simple detail card (with the leadership placeholders)
+
+Data architecture (source of truth):
+Create /src/data/fcfMapData.ts (or .js) exporting:
+- TERRITORY_META (id, name, color, leadership placeholders, camps, chapters)
+- TERRITORY_TO_STATES
+- STATE_TO_TERRITORY (derived automatically)
+- getTerritoryByState(stateCode)
+- getTerritoryData(territoryId)
+
+Map rendering:
+- Use the project’s current US map implementation.
+- If we don’t have a geometry file yet, add a TopoJSON US states file via a common package (us-atlas) and render from geometry so borders are accurate.
+- Cache any heavy computations.
+
+Remove animal icons:
+- Delete or disable any “animals per territory” code and UI.
+- Replace legend icons with small text labels or simple symbols (optional).
+
+Deliverables:
+1) Updated territory assignments covering ALL 50 states
+2) Animal icon system removed
+3) Leadership Info + Chapters + Camps integrated into the click panel
+4) Tabs + legend + tooltip working
+5) Print the file paths created/edited and point to the single data module where future border edits happen
+
+Go implement now.

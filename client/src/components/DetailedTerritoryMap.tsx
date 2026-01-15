@@ -7,14 +7,11 @@ import {
   TERRITORY_META, 
   getTerritoryByState, 
   STATE_TO_TERRITORY,
-  TerritoryMeta,
-  getTerritoryData
+  TerritoryMeta
 } from "@/data/fcfMapData";
-import { Map as MapIcon, Info, X, ChevronRight, Tent, Users, Mail, Phone, User } from "lucide-react";
+import { Map as MapIcon, X, ChevronRight, Tent, Users, Mail, Phone } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 
 const US_ATLAS_URL = "https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json";
 
