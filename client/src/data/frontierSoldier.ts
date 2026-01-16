@@ -1,5 +1,5 @@
 
-import { BookOpen, Shirt, Shield, Utensils, Flag, Music, Star, Hammer, Users, Tent, Info } from "lucide-react";
+import { BookOpen, Shirt, Shield, Utensils, Flag, Music, Star, Hammer, Users, Tent, Info, Map as MapIcon } from "lucide-react";
 import { Requirement } from "./frontierTribesman";
 
 export const soldierRequirements: Requirement[] = [
@@ -144,7 +144,7 @@ export const soldierRequirements: Requirement[] = [
     title: "Maneuver Diorama",
     points: 2,
     category: "Project",
-    icon: Map,
+    icon: MapIcon,
     whatToDo: "Create a diorama of a historical maneuver.",
     whatItBuilds: ["Tactical understanding", "Creativity"],
     materials: [

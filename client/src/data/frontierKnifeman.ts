@@ -1,5 +1,5 @@
 
-import { Crosshair, Target, Hammer, Flame, Map, Disc, Shield, BookOpen, Users, Info } from "lucide-react";
+import { Crosshair, Target, Hammer, Flame, Map as MapIcon, Disc, Shield, BookOpen, Users, Info } from "lucide-react";
 import { Requirement } from "./frontierTribesman";
 
 export const knifemanRequirements: Requirement[] = [
@@ -37,7 +37,7 @@ export const knifemanRequirements: Requirement[] = [
     title: "Knife-Throwing Trail Walk",
     points: 2,
     category: "Event",
-    icon: Map,
+    icon: MapIcon,
     whatToDo: "Participate in or organize a knife-throwing trail walk.",
     whatItBuilds: ["Participation", "Event skills"],
     materials: [

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Flame, Map, Calendar, BookOpen, Menu, X, History, Lock, Users } from "lucide-react";
+import { Flame, Map as MapIcon, Calendar, BookOpen, Menu, X, History, Lock, Users } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
@@ -41,7 +41,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { href: "/fcf-docs", label: "FCF Docs", icon: <BookOpen className="w-5 h-5" /> },
     { href: "/resources", label: "Resources", icon: <BookOpen className="w-5 h-5" /> },
     { href: "/leadership", label: "Leadership", icon: <Users className="w-5 h-5" /> },
-    { href: "/trail", label: "Trail of the Grizzly", icon: <Map className="w-5 h-5" /> },
+    { href: "/trail", label: "Trail of the Grizzly", icon: <MapIcon className="w-5 h-5" /> },
     { href: "/about", label: "About FCF", icon: <Flame className="w-5 h-5" /> },
   ];
 
@@ -75,7 +75,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-4">
             <Link href="/chapters">
               <div className="hidden sm:flex bg-white/10 hover:bg-white/20 text-white font-bold py-2 px-6 rounded-sm uppercase tracking-wider transition-all border border-white/20 items-center gap-2 cursor-pointer">
-                <Map className="w-4 h-4" /> Map
+                <MapIcon className="w-4 h-4" /> Map
               </div>
             </Link>
             <button 
@@ -137,7 +137,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     className="md:hidden w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold py-4 rounded-sm uppercase tracking-wider transition-all border border-white/20 cursor-pointer"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    <Map className="w-5 h-5" /> Find a Chapter
+                    <MapIcon className="w-5 h-5" /> Find a Chapter
                   </div>
                 </Link>
                 <Link href="/trail">

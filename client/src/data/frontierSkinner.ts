@@ -1,5 +1,5 @@
 
-import { Crosshair, Shirt, BookOpen, Map, Hammer, Scissors, Search, Hand, Tent, Shield, Sun, Info, Users, Target } from "lucide-react";
+import { Crosshair, Shirt, BookOpen, Map as MapIcon, Hammer, Scissors, Search, Hand, Tent, Shield, Sun, Info, Users, Target } from "lucide-react";
 import { Requirement } from "./frontierTribesman";
 
 export const skinnerRequirements: Requirement[] = [
@@ -51,7 +51,7 @@ export const skinnerRequirements: Requirement[] = [
     title: "Trap Types & Baiting",
     points: 1,
     category: "Knowledge",
-    icon: Map,
+    icon: MapIcon,
     whatToDo: "Explain spring trap types and the baiting process.",
     whatItBuilds: ["Technical knowledge", "Strategy"],
     materials: [
@@ -120,7 +120,7 @@ export const skinnerRequirements: Requirement[] = [
     title: "Identify Tracks",
     points: 1,
     category: "Tracking",
-    icon: Map,
+    icon: MapIcon,
     whatToDo: "Identify 10 animal tracks.",
     whatItBuilds: ["Observation", "Nature study"],
     materials: [

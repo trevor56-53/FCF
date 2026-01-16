@@ -1,5 +1,5 @@
 
-import { Crosshair, Flame, Map, Hammer, Target, Shield, Disc, BookOpen, Users, Info } from "lucide-react";
+import { Crosshair, Flame, Map as MapIcon, Hammer, Target, Shield, Disc, BookOpen, Users, Info } from "lucide-react";
 import { Requirement } from "./frontierTribesman";
 
 export const hawkmanRequirements: Requirement[] = [
@@ -36,7 +36,7 @@ export const hawkmanRequirements: Requirement[] = [
     title: "Hawk-Throwing Trail Walk",
     points: 2,
     category: "Event",
-    icon: Map,
+    icon: MapIcon,
     whatToDo: "Participate in or organize a hawk-throwing trail walk.",
     whatItBuilds: ["Participation", "Event skills"],
     materials: [

@@ -1,5 +1,5 @@
 
-import { BookOpen, Shirt, PenTool, Feather, Map, Scroll, Mic, Hammer, Users, Calendar, Flag, Briefcase, Mail } from "lucide-react";
+import { BookOpen, Shirt, PenTool, Feather, Map as MapIcon, Scroll, Mic, Hammer, Users, Calendar, Flag, Briefcase, Mail } from "lucide-react";
 import { Requirement } from "./frontierTribesman";
 
 export const scrivenerRequirements: Requirement[] = [

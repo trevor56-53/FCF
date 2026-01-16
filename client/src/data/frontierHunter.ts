@@ -1,5 +1,5 @@
 
-import { BookOpen, Info, Crosshair, Map, Shield, Target, Fish, Mountain, ArrowUp, Utensils } from "lucide-react";
+import { BookOpen, Info, Crosshair, Map as MapIcon, Shield, Target, Fish, Mountain, ArrowUp, Utensils } from "lucide-react";
 import { Requirement } from "./frontierTribesman";
 
 export const hunterRequirements: Requirement[] = [
@@ -32,7 +32,7 @@ export const hunterRequirements: Requirement[] = [
     title: "Animal Track Identification",
     points: 1,
     category: "Tracking",
-    icon: Map,
+    icon: MapIcon,
     whatToDo: "Identify animal tracks.",
     whatItBuilds: ["Observation", "Tracking skills"],
     materials: [

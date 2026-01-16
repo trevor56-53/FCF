@@ -1,5 +1,5 @@
 
-import { Shirt, ShoppingBag, Map, Fish, Flame, Compass, Snowflake, Mountain, Anchor, Utensils, Droplets, Navigation } from "lucide-react";
+import { Shirt, ShoppingBag, Map as MapIcon, Fish, Flame, Compass, Snowflake, Mountain, Anchor, Utensils, Droplets, Navigation } from "lucide-react";
 import { Requirement } from "./frontierTribesman";
 
 export const trekkerRequirements: Requirement[] = [
@@ -37,7 +37,7 @@ export const trekkerRequirements: Requirement[] = [
     title: "3-Day Trek",
     points: 3,
     category: "Adventure",
-    icon: Map,
+    icon: MapIcon,
     whatToDo: "Complete a 3-day/2-night trek (5+ miles) with your outfit and pack.",
     whatItBuilds: ["Endurance", "Field testing"],
     materials: [

@@ -1,5 +1,5 @@
 
-import { BookOpen, Shirt, Hammer, Gem, Tent, Heart, Users, Utensils, Flame, Map } from "lucide-react";
+import { BookOpen, Shirt, Hammer, Gem, Tent, Heart, Users, Utensils, Flame, Map as MapIcon } from "lucide-react";
 
 export type RequirementStatus = "not_started" | "in_progress" | "completed";
 

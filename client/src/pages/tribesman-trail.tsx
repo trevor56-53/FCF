@@ -20,7 +20,7 @@ import { archerRequirements } from "@/data/frontierArcher";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { CheckCircle2, Circle, Clock, Flame, Info, Lock, Map, RefreshCw, Trophy, Download } from "lucide-react";
+import { CheckCircle2, Circle, Clock, Flame, Info, Lock, Map as MapIcon, RefreshCw, Trophy, Download } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";

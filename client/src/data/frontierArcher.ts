@@ -1,5 +1,5 @@
 
-import { Target, Wrench, Hammer, Map, Trophy, Search, Shield } from "lucide-react";
+import { Target, Wrench, Hammer, Map as MapIcon, Trophy, Search, Shield } from "lucide-react";
 import { Requirement } from "./frontierTribesman";
 
 export const archerRequirements: Requirement[] = [
@@ -146,7 +146,7 @@ export const archerRequirements: Requirement[] = [
     title: "Archery Trail Walk",
     points: 2,
     category: "Activity",
-    icon: Map,
+    icon: MapIcon,
     whatToDo: "Participate in an archery trail walk.",
     whatItBuilds: ["Field skills", "Movement"],
     materials: [

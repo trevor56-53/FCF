@@ -1,5 +1,5 @@
 
-import { Crosshair, PenTool, Shield, Target, Flag, Hammer, BookOpen, Users, Award, Map, Info, Briefcase } from "lucide-react";
+import { Crosshair, PenTool, Shield, Target, Flag, Hammer, BookOpen, Users, Award, Map as MapIcon, Info, Briefcase } from "lucide-react";
 import { Requirement } from "./frontierTribesman";
 
 export const riflemanRequirements: Requirement[] = [
@@ -127,7 +127,7 @@ export const riflemanRequirements: Requirement[] = [
     title: "Develop Trail Walk",
     points: 2,
     category: "Leadership",
-    icon: Map,
+    icon: MapIcon,
     whatToDo: "Develop a black powder trail walk with 5 stations.",
     whatItBuilds: ["Event planning", "Creativity"],
     materials: [
