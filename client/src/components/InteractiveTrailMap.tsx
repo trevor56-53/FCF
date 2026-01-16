@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Lock, Info, X, MapPin, Flame } from "lucide-react";
+import { Check, Lock, Info, X, MapPin, Flame, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import mapImage from "@assets/generated_images/detailed_vertical_fantasy_map_with_river_waterfalls_and_three_distinct_regions.png";
@@ -14,6 +14,19 @@ export const InteractiveTrailMap = () => {
   const [selectedStep, setSelectedStep] = useState<TrailStep | null>(null);
   const [showSummitMessage, setShowSummitMessage] = useState(false);
   const [steps, setSteps] = useState<TrailStep[]>(DEFAULT_TRAIL_STEPS);
+
+  const workbooks = [
+    {
+      title: "Frontiersmen Workbook (2023)",
+      url: "http://www.nationalfcf.com/files/workbooks/Frontiersmen%20Workbook%202023.pdf",
+      level: "frontiersman"
+    },
+    {
+      title: "Buckskin Workbook (2017)",
+      url: "http://www.nationalfcf.com/files/workbooks/Buckskin%20Workbook%202017.pdf",
+      level: "buckskin"
+    }
+  ];
 
   // Load steps from local storage (admin edits)
   useEffect(() => {
@@ -76,7 +89,7 @@ export const InteractiveTrailMap = () => {
   return (
     <div className="relative w-full bg-black min-h-screen overflow-hidden flex flex-col items-center">
       {/* Progress HUD */}
-      <div className="absolute top-4 left-4 right-4 z-20 flex flex-col md:flex-row justify-between gap-4 pointer-events-none">
+      <div className="absolute top-4 left-4 right-4 z-20 flex flex-col md:flex-row justify-between items-start gap-4 pointer-events-none">
         <div className="bg-black/60 backdrop-blur-md p-4 rounded-lg border border-white/10 pointer-events-auto">
           <h2 className="text-white font-display font-bold mb-2">Trail Progress</h2>
           <div className="space-y-3 w-64">
@@ -101,6 +114,34 @@ export const InteractiveTrailMap = () => {
               </div>
               <Progress value={getLevelProgress("wilderness")} className="h-2 bg-emerald-950" indicatorClassName="bg-emerald-600" />
             </div>
+          </div>
+        </div>
+
+        {/* Workbooks HUD */}
+        <div className="bg-primary/20 backdrop-blur-md p-4 rounded-lg border border-primary/50 pointer-events-auto shadow-[0_0_20px_rgba(234,88,12,0.3)] max-w-xs animate-in slide-in-from-right-5">
+          <div className="flex items-center gap-2 mb-3 text-primary">
+            <BookOpen className="w-5 h-5" />
+            <h2 className="font-display font-bold uppercase tracking-wider text-sm">Required Workbooks</h2>
+          </div>
+          <div className="space-y-2">
+            {workbooks.map((wb, i) => (
+              <a 
+                key={i}
+                href={wb.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center justify-between p-2 bg-black/40 hover:bg-primary/10 rounded border border-white/5 hover:border-primary/50 transition-all text-left"
+              >
+                <div className="flex flex-col">
+                  <span className="text-xs font-bold text-white group-hover:text-primary transition-colors">{wb.title}</span>
+                  <span className="text-[10px] text-gray-400 uppercase tracking-widest">{wb.level}</span>
+                </div>
+                <div className="p-1 bg-white/5 rounded group-hover:bg-primary/20 transition-colors">
+                  <X className="w-3 h-3 text-white rotate-45" />
+                </div>
+              </a>
+            ))}
+            <p className="text-[10px] text-gray-500 italic mt-2">Download these to track your progress offline.</p>
           </div>
         </div>
       </div>
