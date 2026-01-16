@@ -97,7 +97,7 @@ export default function Leadership() {
           {/* Header */}
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
             <div>
-              <h1 className="text-4xl md:text-5xl font-display font-bold text-white mb-2">Chapter Leadership</h1>
+              <h1 className="text-4xl md:text-5xl font-display font-bold text-white mb-2">National Leadership</h1>
               <p className="text-gray-400 font-serif">
                 {isEditing ? "Update roster information below." : "Click Edit Mode to update leadership information."}
               </p>
