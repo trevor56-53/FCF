@@ -446,25 +446,63 @@ export default function DetailedTerritoryMap() {
                       {isEditing && editForm ? (
                          // Edit Mode
                          editForm.leadership.map((leader, i) => (
-                          <div key={i} className="flex flex-col gap-1 pb-2 border-b border-[#5c4033]/5 last:border-0">
-                            <Label className="text-[10px] text-[#5c4033]/70 uppercase tracking-wide font-bold">{leader.role}</Label>
-                            <Input 
-                              className="h-7 text-sm bg-white/80 border-[#5c4033]/20 focus:border-[#5c4033] text-[#3a2718]"
-                              value={leader.name}
-                              onChange={(e) => {
-                                const newLeadership = [...editForm.leadership];
-                                newLeadership[i] = { ...newLeadership[i], name: e.target.value };
-                                setEditForm({ ...editForm, leadership: newLeadership });
-                              }}
-                            />
+                          <div key={i} className="flex flex-col gap-2 pb-3 border-b border-[#5c4033]/5 last:border-0 bg-white/40 p-2 rounded">
+                            <Label className="text-xs text-[#5c4033] uppercase tracking-wide font-bold">{leader.role}</Label>
+                            
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <Label className="text-[9px] text-[#5c4033]/60 uppercase">Name</Label>
+                                <Input 
+                                  className="h-7 text-sm bg-white/80 border-[#5c4033]/20 focus:border-[#5c4033] text-[#3a2718]"
+                                  value={leader.name}
+                                  placeholder="Name"
+                                  onChange={(e) => {
+                                    const newLeadership = [...editForm.leadership];
+                                    newLeadership[i] = { ...newLeadership[i], name: e.target.value };
+                                    setEditForm({ ...editForm, leadership: newLeadership });
+                                  }}
+                                />
+                              </div>
+                              <div>
+                                <Label className="text-[9px] text-[#5c4033]/60 uppercase">FCF Name</Label>
+                                <Input 
+                                  className="h-7 text-sm bg-white/80 border-[#5c4033]/20 focus:border-[#5c4033] text-[#3a2718]"
+                                  value={leader.fcfName || ""}
+                                  placeholder="FCF Name"
+                                  onChange={(e) => {
+                                    const newLeadership = [...editForm.leadership];
+                                    newLeadership[i] = { ...newLeadership[i], fcfName: e.target.value };
+                                    setEditForm({ ...editForm, leadership: newLeadership });
+                                  }}
+                                />
+                              </div>
+                            </div>
+                            
+                            <div>
+                              <Label className="text-[9px] text-[#5c4033]/60 uppercase">Notes</Label>
+                              <Input 
+                                className="h-7 text-sm bg-white/80 border-[#5c4033]/20 focus:border-[#5c4033] text-[#3a2718]"
+                                value={leader.notes || ""}
+                                placeholder="Notes"
+                                onChange={(e) => {
+                                  const newLeadership = [...editForm.leadership];
+                                  newLeadership[i] = { ...newLeadership[i], notes: e.target.value };
+                                  setEditForm({ ...editForm, leadership: newLeadership });
+                                }}
+                              />
+                            </div>
                           </div>
                         ))
                       ) : (
                         // View Mode
                         selectedTerritory.leadership.map((leader, i) => (
-                          <div key={i} className="flex flex-col border-b border-[#5c4033]/5 last:border-0 pb-1 last:pb-0">
-                            <span className="text-xs text-[#5c4033]/70 uppercase tracking-wide">{leader.role}</span>
-                            <span className="text-[#3a2718] font-serif font-bold">{leader.name || "Vacant"}</span>
+                          <div key={i} className="flex flex-col border-b border-[#5c4033]/5 last:border-0 pb-2 last:pb-0 mb-1">
+                            <span className="text-xs text-[#5c4033]/70 uppercase tracking-wide mb-1 block">{leader.role}</span>
+                            <div className="grid grid-cols-[1fr_auto] items-baseline gap-2">
+                                <span className="text-[#3a2718] font-serif font-bold">{leader.name || "Vacant"}</span>
+                                {leader.fcfName && <span className="text-[#5c4033] font-serif italic text-sm">"{leader.fcfName}"</span>}
+                            </div>
+                            {leader.notes && <span className="text-[10px] text-[#5c4033]/60 mt-0.5 block">{leader.notes}</span>}
                           </div>
                         ))
                       )}

@@ -6,6 +6,8 @@ export type { TerritoryId } from "./fcfTerritories";
 export interface LeadershipRole {
   role: string;
   name: string;
+  fcfName?: string;
+  notes?: string;
 }
 
 export interface ChapterInfo {
@@ -29,16 +31,20 @@ export interface TerritoryMeta {
 
 // Helper to create blank leadership structure
 const blankLeadership = (): LeadershipRole[] => [
-  { role: "Chairman", name: "" },
-  { role: "President", name: "" },
-  { role: "Vice President", name: "" },
-  { role: "Scribe", name: "" },
-  { role: "Historian", name: "" },
-  { role: "Field Advisor", name: "" },
-  { role: "Emeritus Member", name: "" },
-  { role: "Territorial Representative", name: "" },
-  { role: "National Scout", name: "" },
-  { role: "Territorial Scout", name: "" }
+  { role: "Chairman", name: "", fcfName: "", notes: "" },
+  { role: "President", name: "", fcfName: "", notes: "" },
+  { role: "Scribe", name: "", fcfName: "", notes: "" },
+  { role: "Vice President", name: "", fcfName: "", notes: "" },
+  { role: "Company Clerk", name: "", fcfName: "", notes: "" },
+  { role: "Historian", name: "", fcfName: "", notes: "" },
+  { role: "Frontiersman Rep", name: "", fcfName: "", notes: "" },
+  { role: "Buckskin Rep", name: "", fcfName: "", notes: "" },
+  { role: "Wilderness Rep", name: "", fcfName: "", notes: "" },
+  { role: "Cookie", name: "", fcfName: "", notes: "" },
+  { role: "Range Master", name: "", fcfName: "", notes: "" },
+  { role: "Field Advisor", name: "", fcfName: "", notes: "" },
+  { role: "Scout", name: "", fcfName: "", notes: "" },
+  { role: "Assistant Scout", name: "", fcfName: "", notes: "" }
 ];
 
 const blankChapterLeadership = (): LeadershipRole[] => [
