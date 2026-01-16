@@ -119,7 +119,7 @@ export default function FCFDocuments() {
                           <DocIcon iconKey={doc.iconKey} className="group-hover:scale-110 transition-transform duration-300" />
                           <div className="flex-grow space-y-2">
                             <h3 className="text-xl font-display font-bold text-white leading-tight group-hover:text-primary transition-colors">{doc.title}</h3>
-                            <p className="text-gray-400 text-sm font-serif leading-relaxed line-clamp-2">{doc.description}</p>
+                            <p className="text-gray-400 text-sm font-serif leading-relaxed">{doc.description}</p>
                           </div>
                         </div>
                         
