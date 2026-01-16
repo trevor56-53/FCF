@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Flame, Map, Calendar, BookOpen, Menu, X, History, Lock } from "lucide-react";
+import { Flame, Map, Calendar, BookOpen, Menu, X, History, Lock, Users } from "lucide-react";
 import { useState, useEffect } from "react";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { DEFAULT_CONTACT, ContactInfo } from "@/data/siteSettings";
@@ -26,13 +26,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   }, []);
 
   const navLinks = [
-    { href: "/", label: "Home" },
-    { href: "/events", label: "Events" },
-    { href: "/fcf-docs", label: "FCF Docs" },
-    { href: "/resources", label: "Resources" },
-    { href: "/leadership", label: "Leadership" },
-    { href: "/trail", label: "Trail of the Grizzly" },
-    { href: "/about", label: "About FCF" },
+    { href: "/", label: "Home", icon: <Flame className="w-5 h-5" /> },
+    { href: "/events", label: "Events", icon: <Calendar className="w-5 h-5" /> },
+    { href: "/fcf-docs", label: "FCF Docs", icon: <BookOpen className="w-5 h-5" /> },
+    { href: "/resources", label: "Resources", icon: <BookOpen className="w-5 h-5" /> },
+    { href: "/leadership", label: "Leadership", icon: <Users className="w-5 h-5" /> },
+    { href: "/trail", label: "Trail of the Grizzly", icon: <Map className="w-5 h-5" /> },
+    { href: "/about", label: "About FCF", icon: <Flame className="w-5 h-5" /> },
   ];
 
   return (
@@ -46,81 +46,106 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <div className="container mx-auto px-6 flex justify-between items-center pointer-events-auto">
           <div className="flex items-center gap-4">
             <Link href="/">
-              <a className="flex items-center gap-2 group cursor-pointer relative z-[110]">
+              <div className="flex items-center gap-2 group cursor-pointer relative z-[110]">
                 <div className="p-2 bg-primary/20 rounded-full border border-primary/50 group-hover:bg-primary/40 transition-colors">
                   <Flame className="w-6 h-6 text-primary animate-pulse" />
                 </div>
                 <span className="text-xl font-display font-bold tracking-widest text-white uppercase group-hover:text-primary transition-colors">
                   FCF
                 </span>
-              </a>
+              </div>
             </Link>
             <Link href="/admin">
-              <a className="text-white/20 hover:text-primary transition-colors p-1 relative z-[110]" aria-label="Admin Dashboard">
+              <div className="text-white/20 hover:text-primary transition-colors p-1 relative z-[110] cursor-pointer" aria-label="Admin Dashboard">
                 <Lock className="w-4 h-4" />
-              </a>
+              </div>
             </Link>
           </div>
 
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-8 relative z-[110]">
-            {navLinks.map((link) => (
-              <Link key={link.href} href={link.href}>
-                <a
-                  className={`text-sm font-medium tracking-wide transition-colors uppercase ${
-                    location === link.href
-                      ? "text-primary font-bold border-b-2 border-primary pb-1"
-                      : "text-gray-300 hover:text-white"
-                  }`}
-                >
-                  {link.label}
-                </a>
-              </Link>
-            ))}
+          <div className="flex items-center gap-4">
             <Link href="/chapters">
-              <a className="bg-white/10 hover:bg-white/20 text-white font-bold py-2 px-6 rounded-sm uppercase tracking-wider transition-all border border-white/20 flex items-center gap-2">
+              <div className="hidden sm:flex bg-white/10 hover:bg-white/20 text-white font-bold py-2 px-6 rounded-sm uppercase tracking-wider transition-all border border-white/20 items-center gap-2 cursor-pointer">
                 <Map className="w-4 h-4" /> Map
-              </a>
+              </div>
             </Link>
-            <Link href="/trail">
-              <a className="bg-primary hover:bg-primary/90 text-white font-bold py-2 px-6 rounded-sm uppercase tracking-wider transition-all transform hover:scale-105 shadow-lg shadow-primary/20">
-                Join Now
-              </a>
-            </Link>
+            <button 
+              className="flex items-center gap-3 bg-primary hover:bg-primary/90 text-white font-bold py-2 px-5 rounded-sm uppercase tracking-widest transition-all group relative z-[110] shadow-lg shadow-primary/20"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              <span className="hidden md:inline text-xs tracking-[0.2em]">Menu</span>
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
-
-          {/* Mobile Menu Button */}
-          <button 
-            className="md:hidden text-white relative z-[110]"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
-            {mobileMenuOpen ? <X /> : <Menu />}
-          </button>
         </div>
 
-        {/* Mobile Nav */}
-        {mobileMenuOpen && (
-          <div className="md:hidden absolute top-full left-0 right-0 bg-background border-b border-border p-6 flex flex-col gap-4 animate-in slide-in-from-top-5 z-[100]">
-            {navLinks.map((link) => (
-              <Link key={link.href} href={link.href}>
-                <a 
-                  className="text-lg font-medium text-white py-2 border-b border-white/5"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {link.label}
-                </a>
-              </Link>
-            ))}
-            <Link href="/trail">
-              <a 
-                className="bg-primary text-center text-white font-bold py-3 px-6 rounded-sm uppercase tracking-wider mt-2"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Join Now
-              </a>
-            </Link>
+        {/* Retractable Sidebar Nav */}
+        <div className={`fixed inset-0 z-[90] transition-all duration-500 ${mobileMenuOpen ? "visible" : "invisible"}`}>
+          {/* Backdrop */}
+          <div 
+            className={`absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity duration-500 ${mobileMenuOpen ? "opacity-100" : "opacity-0"}`}
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          
+          {/* Side Drawer */}
+          <div className={`absolute top-0 right-0 h-full w-full max-w-sm bg-[#1a1410] border-l border-white/10 shadow-2xl transition-transform duration-500 transform ${mobileMenuOpen ? "translate-x-0" : "translate-x-full"} flex flex-col`}>
+            <div 
+              className="absolute inset-0 opacity-5 pointer-events-none"
+              style={{
+                backgroundImage: `url(${woodTexture})`,
+                backgroundSize: 'cover'
+              }}
+            />
+            
+            <div className="p-8 flex-grow flex flex-col justify-center relative z-10">
+              <div className="mb-12">
+                <p className="text-primary font-bold uppercase tracking-[0.3em] text-xs mb-2">The Frontier Awaits</p>
+                <h2 className="text-3xl font-display font-bold text-white uppercase">Navigation</h2>
+                <div className="w-12 h-1 bg-primary mt-4" />
+              </div>
+
+              <div className="space-y-2">
+                {navLinks.map((link) => (
+                  <Link key={link.href} href={link.href}>
+                    <div 
+                      className={`flex items-center gap-4 py-4 px-6 rounded transition-all cursor-pointer group ${
+                        location === link.href ? "bg-primary text-white" : "text-gray-400 hover:text-white hover:bg-white/5"
+                      }`}
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      <span className={`${location === link.href ? "text-white" : "text-primary"} group-hover:scale-110 transition-transform`}>
+                        {link.icon || <Flame className="w-5 h-5" />}
+                      </span>
+                      <span className="text-lg font-display font-bold uppercase tracking-widest">{link.label}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+
+              <div className="mt-12 space-y-4">
+                <Link href="/chapters">
+                  <div 
+                    className="md:hidden w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold py-4 rounded-sm uppercase tracking-wider transition-all border border-white/20 cursor-pointer"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <Map className="w-5 h-5" /> Find a Chapter
+                  </div>
+                </Link>
+                <Link href="/trail">
+                  <div 
+                    className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-sm uppercase tracking-wider transition-all shadow-lg shadow-primary/20 cursor-pointer"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Join the Brotherhood
+                  </div>
+                </Link>
+              </div>
+            </div>
+
+            <div className="p-8 border-t border-white/5 relative z-10 text-center">
+              <p className="text-[10px] text-gray-500 uppercase tracking-widest">© {new Date().getFullYear()} Frontiersmen Camping Fellowship</p>
+            </div>
           </div>
-        )}
+        </div>
       </nav>
 
       {/* Main Content */}
