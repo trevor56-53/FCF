@@ -9,9 +9,12 @@ import {
   STATE_TO_TERRITORY,
   TerritoryMeta
 } from "@/data/fcfMapData";
-import { Map as MapIcon, X, ChevronRight, Tent, Users, Mail, Phone } from "lucide-react";
+import { Map as MapIcon, X, ChevronRight, Tent, Users, Mail, Phone, Edit2, Save, XCircle } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 
 const US_ATLAS_URL = "https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json";
 
@@ -26,6 +29,54 @@ export default function DetailedTerritoryMap() {
   const [hoveredState, setHoveredState] = useState<any>(null);
   const [selectedTerritory, setSelectedTerritory] = useState<TerritoryMeta | null>(null);
   const [selectedChapter, setSelectedChapter] = useState<any>(null);
+
+  // Edit Mode State
+  const [isEditing, setIsEditing] = useState(false);
+  const [editForm, setEditForm] = useState<TerritoryMeta | null>(null);
+  
+  // Local Data State (merged with static data)
+  const [localTerritoryData, setLocalTerritoryData] = useState<Record<string, TerritoryMeta>>(TERRITORY_META);
+
+  // Load from localStorage on mount
+  useEffect(() => {
+    const savedData = localStorage.getItem("fcf_territory_data");
+    if (savedData) {
+      try {
+        const parsed = JSON.parse(savedData);
+        // Merge with static data structure to ensure new fields/structure updates exist
+        const merged = { ...TERRITORY_META };
+        Object.keys(parsed).forEach(key => {
+          if (merged[key as any]) {
+             // We only want to preserve leadership and contact info really, but full object replacement is easier for now
+             merged[key as any] = { ...merged[key as any], ...parsed[key] };
+          }
+        });
+        setLocalTerritoryData(merged);
+      } catch (e) {
+        console.error("Failed to parse saved territory data", e);
+      }
+    }
+  }, []);
+
+  // Save changes
+  const handleSave = () => {
+    if (!editForm || !selectedTerritory) return;
+    
+    const newData = {
+      ...localTerritoryData,
+      [selectedTerritory.id]: editForm
+    };
+    
+    setLocalTerritoryData(newData);
+    localStorage.setItem("fcf_territory_data", JSON.stringify(newData));
+    setSelectedTerritory(editForm); // Update current view
+    setIsEditing(false);
+  };
+
+  // Helper to get data from local state instead of static
+  const getTerritoryDataSafe = (tId: string) => {
+    return localTerritoryData[tId] || TERRITORY_META[tId as any];
+  };
 
   // Fetch TopoJSON
   useEffect(() => {
@@ -117,8 +168,12 @@ export default function DetailedTerritoryMap() {
   const handleStateClick = (feature: any) => {
     if (activeTab !== "territories") return;
     const code = feature.properties.code;
-    const territory = getTerritoryByState(code);
-    if (territory) setSelectedTerritory(territory);
+    const tId = STATE_TO_TERRITORY[code];
+    // Use local data state
+    if (tId && localTerritoryData[tId]) {
+      setSelectedTerritory(localTerritoryData[tId]);
+      setIsEditing(false); // Reset edit mode on selection change
+    }
   };
 
   return (
@@ -174,7 +229,8 @@ export default function DetailedTerritoryMap() {
                   {/* 1. Base States (Colored) */}
                   {states.map((feature: any) => {
                     const code = feature.properties.code;
-                    const territory = getTerritoryByState(code);
+                    const tId = STATE_TO_TERRITORY[code];
+                    const territory = tId ? localTerritoryData[tId] || TERRITORY_META[tId] : undefined;
                     const isHovered = hoveredState === code;
                     
                     return (
@@ -222,7 +278,7 @@ export default function DetailedTerritoryMap() {
           ) : (
             <ScrollArea className="h-[600px] w-full p-6 relative z-20">
                <div className="grid gap-6">
-                 {Object.values(TERRITORY_META)
+                 {Object.values(localTerritoryData)
                    .filter(t => t.id !== 'unassigned')
                    .map(territory => (
                    <div key={territory.id} className="mb-6">
@@ -348,16 +404,70 @@ export default function DetailedTerritoryMap() {
                 <div className="space-y-6">
                   {/* Leadership Block */}
                   <div className="bg-white/50 p-4 rounded border border-[#5c4033]/20">
-                    <h3 className="text-sm font-bold uppercase tracking-widest text-[#5c4033] mb-3 flex items-center gap-2">
-                      <Users className="w-4 h-4" /> Leadership Info
-                    </h3>
-                    <div className="space-y-2">
-                      {selectedTerritory.leadership.map((leader, i) => (
-                        <div key={i} className="flex flex-col border-b border-[#5c4033]/5 last:border-0 pb-1 last:pb-0">
-                          <span className="text-xs text-[#5c4033]/70 uppercase tracking-wide">{leader.role}</span>
-                          <span className="text-[#3a2718] font-serif font-bold">{leader.name || "Vacant"}</span>
+                    <div className="flex justify-between items-center mb-3">
+                      <h3 className="text-sm font-bold uppercase tracking-widest text-[#5c4033] flex items-center gap-2">
+                        <Users className="w-4 h-4" /> Leadership Info
+                      </h3>
+                      {!isEditing ? (
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-6 w-6 p-0 text-[#5c4033] hover:text-[#3a2718]"
+                          onClick={() => {
+                            setEditForm(selectedTerritory);
+                            setIsEditing(true);
+                          }}
+                        >
+                          <Edit2 className="w-3 h-3" />
+                        </Button>
+                      ) : (
+                        <div className="flex gap-1">
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="h-6 w-6 p-0 text-red-600 hover:text-red-800"
+                            onClick={() => setIsEditing(false)}
+                          >
+                            <XCircle className="w-4 h-4" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="h-6 w-6 p-0 text-green-700 hover:text-green-900"
+                            onClick={handleSave}
+                          >
+                            <Save className="w-4 h-4" />
+                          </Button>
                         </div>
-                      ))}
+                      )}
+                    </div>
+                    
+                    <div className="space-y-3">
+                      {isEditing && editForm ? (
+                         // Edit Mode
+                         editForm.leadership.map((leader, i) => (
+                          <div key={i} className="flex flex-col gap-1 pb-2 border-b border-[#5c4033]/5 last:border-0">
+                            <Label className="text-[10px] text-[#5c4033]/70 uppercase tracking-wide font-bold">{leader.role}</Label>
+                            <Input 
+                              className="h-7 text-sm bg-white/80 border-[#5c4033]/20 focus:border-[#5c4033] text-[#3a2718]"
+                              value={leader.name}
+                              onChange={(e) => {
+                                const newLeadership = [...editForm.leadership];
+                                newLeadership[i] = { ...newLeadership[i], name: e.target.value };
+                                setEditForm({ ...editForm, leadership: newLeadership });
+                              }}
+                            />
+                          </div>
+                        ))
+                      ) : (
+                        // View Mode
+                        selectedTerritory.leadership.map((leader, i) => (
+                          <div key={i} className="flex flex-col border-b border-[#5c4033]/5 last:border-0 pb-1 last:pb-0">
+                            <span className="text-xs text-[#5c4033]/70 uppercase tracking-wide">{leader.role}</span>
+                            <span className="text-[#3a2718] font-serif font-bold">{leader.name || "Vacant"}</span>
+                          </div>
+                        ))
+                      )}
                     </div>
                   </div>
 
@@ -367,14 +477,37 @@ export default function DetailedTerritoryMap() {
                       <Mail className="w-4 h-4" /> Contact
                     </h3>
                     <div className="space-y-2 text-sm text-[#3a2718]">
-                       <div className="flex items-center gap-2">
-                         <Mail className="w-3 h-3 text-[#5c4033]" />
-                         <span>{selectedTerritory.contact.email || "—"}</span>
-                       </div>
-                       <div className="flex items-center gap-2">
-                         <Phone className="w-3 h-3 text-[#5c4033]" />
-                         <span>{selectedTerritory.contact.phone || "—"}</span>
-                       </div>
+                       {isEditing && editForm ? (
+                          <div className="space-y-3">
+                             <div>
+                               <Label className="text-[10px] text-[#5c4033]/70 uppercase tracking-wide font-bold">Email</Label>
+                               <Input 
+                                 className="h-7 text-sm bg-white/80 border-[#5c4033]/20 text-[#3a2718]"
+                                 value={editForm.contact.email}
+                                 onChange={(e) => setEditForm({ ...editForm, contact: { ...editForm.contact, email: e.target.value } })}
+                               />
+                             </div>
+                             <div>
+                               <Label className="text-[10px] text-[#5c4033]/70 uppercase tracking-wide font-bold">Phone</Label>
+                               <Input 
+                                 className="h-7 text-sm bg-white/80 border-[#5c4033]/20 text-[#3a2718]"
+                                 value={editForm.contact.phone}
+                                 onChange={(e) => setEditForm({ ...editForm, contact: { ...editForm.contact, phone: e.target.value } })}
+                               />
+                             </div>
+                          </div>
+                       ) : (
+                         <>
+                           <div className="flex items-center gap-2">
+                             <Mail className="w-3 h-3 text-[#5c4033]" />
+                             <span>{selectedTerritory.contact.email || "—"}</span>
+                           </div>
+                           <div className="flex items-center gap-2">
+                             <Phone className="w-3 h-3 text-[#5c4033]" />
+                             <span>{selectedTerritory.contact.phone || "—"}</span>
+                           </div>
+                         </>
+                       )}
                     </div>
                   </div>
 
