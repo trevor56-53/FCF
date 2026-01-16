@@ -114,7 +114,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </nav>
 
       {/* Main Content */}
-      <main className="flex-grow pt-0 relative z-0">{children}</main>
+      <main className="flex-grow pt-28 md:pt-32 relative z-0">{children}</main>
 
       {/* Footer */}
       <footer 

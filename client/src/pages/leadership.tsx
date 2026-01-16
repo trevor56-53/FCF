@@ -36,10 +36,10 @@ export default function Leadership() {
           backgroundAttachment: 'fixed'
         }}
       >
-        <div className="container mx-auto px-6 py-12 relative z-10">
+        <div className="container mx-auto px-6 py-12 relative z-[10]">
           
           {/* Header */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6 relative z-[20]">
             <div>
               <h1 className="text-4xl md:text-5xl font-display font-bold text-white mb-2">National Leadership</h1>
               <p className="text-gray-400 font-serif">
@@ -47,17 +47,17 @@ export default function Leadership() {
               </p>
             </div>
 
-            <div className="flex gap-3">
+            <div className="flex gap-3 relative z-[30]">
                <Link href="/history">
                 <Button 
-                  className="bg-[#d4b483]/10 hover:bg-[#d4b483]/20 text-[#d4b483] border border-[#d4b483]/30"
+                  className="bg-[#d4b483]/10 hover:bg-[#d4b483]/20 text-[#d4b483] border border-[#d4b483]/30 pointer-events-auto"
                 >
                   <History className="w-4 h-4 mr-2" /> View Archives
                 </Button>
                </Link>
                <Link href="/admin">
                 <Button 
-                  className="bg-white/10 hover:bg-white/20 text-white border border-white/10"
+                  className="bg-white/10 hover:bg-white/20 text-white border border-white/10 pointer-events-auto"
                 >
                   <Lock className="w-4 h-4 mr-2" /> Admin Dashboard
                 </Button>
