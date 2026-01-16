@@ -171,13 +171,54 @@ function EventsEditor() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-gray-400">Image URL (Poster/Banner)</Label>
-                  <Input 
-                    className="bg-black/20 border-[#5c4033]/50 text-white"
-                    placeholder="https://example.com/image.jpg"
-                    value={event.imageUrl || ""}
-                    onChange={e => updateEvent(event.id, 'imageUrl', e.target.value)}
-                  />
+                  <Label className="text-gray-400">Event Image</Label>
+                  <div 
+                    className="border-2 border-dashed border-[#5c4033]/50 rounded-lg p-4 bg-black/20 text-center hover:border-primary transition-colors cursor-pointer"
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const file = e.dataTransfer.files[0];
+                      if (file && file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = (readerEvent) => {
+                          updateEvent(event.id, 'imageUrl', readerEvent.target?.result as string);
+                          toast.success("Image dropped and ready!");
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                    onClick={() => {
+                      const input = document.createElement('input');
+                      input.type = 'file';
+                      input.accept = 'image/*';
+                      input.onchange = (e: any) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onload = (readerEvent) => {
+                            updateEvent(event.id, 'imageUrl', readerEvent.target?.result as string);
+                            toast.success("Image selected and ready!");
+                          };
+                          reader.readAsDataURL(file);
+                        }
+                      };
+                      input.click();
+                    }}
+                  >
+                    {event.imageUrl ? (
+                      <div className="relative group">
+                        <img src={event.imageUrl} alt="Preview" className="h-20 mx-auto rounded border border-[#5c4033]" />
+                        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity rounded">
+                          <span className="text-[10px] uppercase font-bold text-white">Change Image</span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-1">
+                        <Plus className="w-6 h-6 mx-auto text-gray-500" />
+                        <p className="text-[10px] text-gray-500 uppercase font-bold">Drop Image or Click</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
