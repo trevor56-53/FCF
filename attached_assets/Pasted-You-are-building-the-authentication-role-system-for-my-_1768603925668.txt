@@ -1,0 +1,153 @@
+You are building the authentication + role system for my FCF / Royal Rangers website.
+
+PHASE 1 GOAL:
+- Implement Levels 1–4 fully for district testing.
+- Keep Level 5 (National / Super Admin) in the codebase but DORMANT for now (role exists; access is restricted).
+- HOWEVER: there must be ONE Super Admin account available to access the secure “credentials/admin vault” area and global resets (this can be created only through server env/config, not public signup).
+
+NAMING RULE:
+- Use plain English spellings everywhere (no accents/special characters).
+
+ROLE MODEL (Royal Rangers aligned):
+- Level 1 = Public Viewer (no account required; view-only)
+- Level 2 = Member (Boy/Man in an Outpost) (can sign up/login; no editing)
+- Level 2.5 = Outpost Coordinator (Commander / Outpost Staff) (local outpost leader)
+- Level 3 = District/Chapter Staff (chapter = district)
+- Level 4 = Territory/Regional Staff (territory = region)
+- Level 5 = National Staff / Super Admin (DORMANT except for a single Super Admin account created via config/env)
+
+CRITICAL SECURITY RULES:
+1) NEVER store or display plain-text passwords anywhere. Store only password hashes (bcrypt/argon2) or use the auth provider securely.
+2) Leaders must NEVER be able to “see” passwords. They can only trigger password resets (reset link or temporary password).
+3) All permission checks must be enforced server-side (API + pages), not only UI.
+
+REQUIRED LOGIN/SIGNUP FIELDS (MANDATORY):
+- Everyone who creates an account must provide:
+  - name
+  - email
+  - password
+  - district/chapter (required)
+  - outpost_number (required)
+- Role assignment rules:
+  - Default signup role = Level 2 (Member)
+  - Level 2.5/3/4/5 roles cannot be self-selected; only assigned by authorized admins.
+
+OUTPOST LINKING / “MATCHING” LOGIC:
+- Create an Outpost record model:
+  outposts: id, outpost_number, district_id, territory_id, created_at
+- On signup/login profile completion:
+  - Validate the user’s outpost_number exists for the selected district (or create it if authorized).
+  - Link the user to outpost_id.
+- OUTPOST “LINKED ACCOUNTS” VIEW:
+  - If an Outpost Coordinator (Level 2.5) is assigned to outpost_number X,
+    they must see a roster of all users whose outpost_number == X (members in that outpost).
+  - This roster shows: name, email, role, district, outpost_number, last_login_at (or created_at).
+  - Do NOT show passwords.
+
+“WHO CAN SEE WHO” VISIBILITY RULES (NO PASSWORDS):
+- Level 2 Member:
+  - Can only see their own profile.
+- Level 2.5 Outpost Coordinator:
+  - Can see all accounts in their own outpost (same outpost_number).
+- Level 3 District/Chapter Staff:
+  - Can see all outposts in their district AND all accounts in those outposts.
+- Level 4 Territory/Regional Staff:
+  - Can see all districts in their territory AND all outposts + accounts under them.
+- Level 5 Super Admin:
+  - Can see everything.
+
+IMPORTANT CLARIFICATION ABOUT “LOGGED IN”:
+- Build a directory of all accounts that exist / have logged in (use created_at + last_login_at).
+- Show counts and lists (users/outposts/districts/territories).
+- Do not expose active session data publicly.
+
+PASSWORD RESET PERMISSION CHAIN (NO PASSWORD VIEWING):
+- Level 2.5 Outpost Coordinator can reset passwords for:
+  - Level 2 Members in their outpost only.
+- Level 3 District/Chapter Staff can reset passwords for:
+  - Level 2.5 Outpost Coordinators within their district (and optionally Level 2 Members).
+- Level 4 Territory/Regional Staff can reset passwords for:
+  - Level 3 District/Chapter Staff within their territory.
+- Level 5 Super Admin can reset passwords for anyone.
+
+Reset method:
+- Preferred: send reset email link.
+- Alternative: generate a one-time temporary password and force change on next login.
+
+DATA MODELS REQUIRED:
+1) users:
+- id
+- name
+- email
+- role (2, 2.5, 3, 4, 5)
+- status (active/pending/disabled)
+- territory_id
+- district_id
+- outpost_id
+- outpost_number (stored for convenience, but source of truth is outposts table)
+- last_login_at
+- created_at
+
+2) territories:
+- id, name
+
+3) districts (chapters):
+- id, name, territory_id
+
+4) outposts:
+- id, outpost_number, district_id, territory_id
+
+5) change_requests (for content edits):
+- id
+- submitted_by_user_id
+- scope_type ("district")
+- scope_id (district_id)
+- target ("staff", "events", "chapter_page", etc.)
+- payload JSON
+- status ("pending","approved","rejected")
+- reviewed_by_user_id
+- review_notes
+- created_at, reviewed_at
+
+6) audit_log:
+- actor_user_id
+- action_type (login, role_change, reset_password, submit_change, approve_change, reject_change, publish_change)
+- target_user_id or target_id
+- timestamp
+- metadata JSON
+
+CONTENT WORKFLOW (same as before):
+- Level 3 cannot edit live content; they submit change_requests.
+- Level 4 can approve/reject change_requests in their territory.
+- Level 5 can override (but keep Level 5 mostly dormant in Phase 1 except for Super Admin access).
+
+ADMIN/VISIBILITY DASHBOARDS REQUIRED:
+- Member dashboard (Level 2): profile + outpost/district shown.
+- Outpost dashboard (Level 2.5): outpost roster + reset member passwords (in-scope).
+- District dashboard (Level 3): view all outposts + all accounts in district + reset outpost coordinator passwords + manage role assignments within district (only if allowed).
+- Territory dashboard (Level 4): view all districts/outposts/accounts in territory + reset district staff passwords + review queue for district change_requests.
+- Super Admin vault/dashboard (Level 5):
+  - Can view all accounts and manage roles.
+  - Can access a secure “admin-only” section for account management.
+  - BUT STILL must not show plaintext passwords (only reset actions and security events).
+
+SUPER ADMIN ACCOUNT CREATION RULE:
+- Super Admin cannot be created from signup.
+- It must be created via environment config / seed script / server-side admin setup only.
+
+OUTPUT REQUIREMENTS:
+- Provide folder structure + README
+- Provide seed/demo data:
+  - One Territory (example: Plainsmen)
+  - One District (example: Indian Nation)
+  - One Outpost (example outpost_number: 1234)
+  - Demo users for Level 4, Level 3, Level 2.5, Level 2
+- Clear instructions for testing:
+  - Member signup and linking to outpost_number
+  - Outpost Coordinator seeing roster
+  - District seeing all outposts/accounts
+  - Territory seeing all districts/outposts/accounts
+  - Password reset chain
+  - Change request submit/review flow
+
+Build it clean and production-style, optimized to ship quickly for Phase 1 district testing.

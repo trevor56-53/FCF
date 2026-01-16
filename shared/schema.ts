@@ -1,21 +1,117 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, serial, jsonb, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, serial, jsonb, integer, timestamp, real } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const authTerritories = pgTable("auth_territories", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const insertAuthTerritorySchema = createInsertSchema(authTerritories).omit({ id: true, createdAt: true });
+export type InsertAuthTerritory = z.infer<typeof insertAuthTerritorySchema>;
+export type AuthTerritory = typeof authTerritories.$inferSelect;
+
+export const authDistricts = pgTable("auth_districts", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  territoryId: integer("territory_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertAuthDistrictSchema = createInsertSchema(authDistricts).omit({ id: true, createdAt: true });
+export type InsertAuthDistrict = z.infer<typeof insertAuthDistrictSchema>;
+export type AuthDistrict = typeof authDistricts.$inferSelect;
+
+export const authOutposts = pgTable("auth_outposts", {
+  id: serial("id").primaryKey(),
+  outpostNumber: text("outpost_number").notNull(),
+  districtId: integer("district_id").notNull(),
+  territoryId: integer("territory_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertAuthOutpostSchema = createInsertSchema(authOutposts).omit({ id: true, createdAt: true });
+export type InsertAuthOutpost = z.infer<typeof insertAuthOutpostSchema>;
+export type AuthOutpost = typeof authOutposts.$inferSelect;
+
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  password: text("password").notNull(),
+  role: real("role").notNull().default(2),
+  status: text("status").notNull().default("active"),
+  territoryId: integer("territory_id"),
+  districtId: integer("district_id"),
+  outpostId: integer("outpost_id"),
+  outpostNumber: text("outpost_number"),
+  lastLoginAt: timestamp("last_login_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertUserSchema = createInsertSchema(users).omit({ 
+  id: true, 
+  createdAt: true, 
+  lastLoginAt: true 
+}).extend({
+  role: z.number().optional(),
+  status: z.string().optional(),
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+
+export const changeRequests = pgTable("change_requests", {
+  id: serial("id").primaryKey(),
+  submittedByUserId: varchar("submitted_by_user_id").notNull(),
+  scopeType: text("scope_type").notNull(),
+  scopeId: integer("scope_id").notNull(),
+  target: text("target").notNull(),
+  payload: jsonb("payload").notNull(),
+  status: text("status").notNull().default("pending"),
+  reviewedByUserId: varchar("reviewed_by_user_id"),
+  reviewNotes: text("review_notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  reviewedAt: timestamp("reviewed_at"),
+});
+
+export const insertChangeRequestSchema = createInsertSchema(changeRequests).omit({ 
+  id: true, 
+  createdAt: true, 
+  reviewedAt: true,
+  status: true,
+  reviewedByUserId: true,
+  reviewNotes: true
+});
+export type InsertChangeRequest = z.infer<typeof insertChangeRequestSchema>;
+export type ChangeRequest = typeof changeRequests.$inferSelect;
+
+export const auditLog = pgTable("audit_log", {
+  id: serial("id").primaryKey(),
+  actorUserId: varchar("actor_user_id"),
+  actionType: text("action_type").notNull(),
+  targetUserId: varchar("target_user_id"),
+  targetId: text("target_id"),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertAuditLogSchema = createInsertSchema(auditLog).omit({ id: true, createdAt: true });
+export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
+export type AuditLog = typeof auditLog.$inferSelect;
+
+export const sessions = pgTable("sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertSessionSchema = createInsertSchema(sessions).omit({ id: true, createdAt: true });
+export type InsertSession = z.infer<typeof insertSessionSchema>;
+export type Session = typeof sessions.$inferSelect;
 
 export const leadershipSlots = pgTable("leadership_slots", {
   id: serial("id").primaryKey(),

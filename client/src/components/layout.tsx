@@ -183,19 +183,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <div>
             <h4 className="font-display font-bold text-lg mb-6 text-primary">Explore</h4>
             <ul className="space-y-3 text-gray-400 text-sm">
-              <li><Link href="/"><a className="hover:text-white transition-colors">Home</a></Link></li>
-              <li><Link href="/trail"><a className="hover:text-white transition-colors">Trail of the Grizzly</a></Link></li>
-              <li><Link href="/history"><a className="hover:text-white transition-colors">History Archive</a></Link></li>
-              <li><Link href="/resources"><a className="hover:text-white transition-colors">Resources</a></Link></li>
-              <li><Link href="/fcf-docs"><a className="hover:text-white transition-colors">FCF Docs</a></Link></li>
-              <li><Link href="/events"><a className="hover:text-white transition-colors">Events</a></Link></li>
+              <li><Link href="/" className="hover:text-white transition-colors">Home</Link></li>
+              <li><Link href="/trail" className="hover:text-white transition-colors">Trail of the Grizzly</Link></li>
+              <li><Link href="/history" className="hover:text-white transition-colors">History Archive</Link></li>
+              <li><Link href="/resources" className="hover:text-white transition-colors">Resources</Link></li>
+              <li><Link href="/fcf-docs" className="hover:text-white transition-colors">FCF Docs</Link></li>
+              <li><Link href="/events" className="hover:text-white transition-colors">Events</Link></li>
             </ul>
           </div>
 
           <div>
             <h4 className="font-display font-bold text-lg mb-6 text-primary">Contact</h4>
             <ul className="space-y-3 text-gray-400 text-sm">
-              <li><Link href="/chapters"><a className="hover:text-white transition-colors">Find a Chapter</a></Link></li>
+              <li><Link href="/chapters" className="hover:text-white transition-colors">Find a Chapter</Link></li>
               <li>District Leaders</li>
               <li>National Office</li>
               <li>{contact.email}</li>
