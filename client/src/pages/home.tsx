@@ -196,7 +196,7 @@ export default function Home() {
                <label className="text-sm font-bold text-gray-400 uppercase tracking-wider block mb-2">I am interested in:</label>
                {[
                  "Joining FCF",
-                 "Starting a Chapter",
+                 "Inquiring about Membership",
                  "Helping at an Event"
                ].map((opt, i) => (
                  <label key={i} className="flex items-center gap-3 p-3 bg-background rounded border border-white/5 cursor-pointer hover:border-primary/50 transition-colors">
