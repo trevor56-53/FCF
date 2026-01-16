@@ -1,0 +1,167 @@
+
+import { useState } from "react";
+import Layout from "@/components/layout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
+import { toast } from "sonner";
+import { Search, ExternalLink, Copy, Download } from "lucide-react";
+import { FCF_DOCUMENTS, DocItem } from "@/data/fcfDocuments";
+import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
+
+const ICON_SIZE = 128;
+const GRID_COLUMNS = 8;
+
+const ICON_MAP: Record<string, { row: number; col: number }> = {
+  // Row 0
+  membership: { row: 0, col: 0 },
+  buckskinApp: { row: 0, col: 1 },
+  wildernessApp: { row: 0, col: 2 },
+  trappers: { row: 0, col: 3 },
+  serviceAward: { row: 0, col: 4 },
+  flameHonor: { row: 0, col: 5 },
+  flamePolicies: { row: 0, col: 6 },
+  // Row 1
+  frontiersmenWb: { row: 1, col: 0 },
+  buckskinWb: { row: 1, col: 1 },
+  wildernessWb: { row: 1, col: 2 },
+  mentorsGuide: { row: 1, col: 3 },
+  // Row 2
+  scoutPacket: { row: 2, col: 0 },
+  referenceForm: { row: 2, col: 1 },
+  scoutHandbook: { row: 2, col: 2 },
+  // Row 3
+  juniorAdvisor: { row: 3, col: 0 },
+  // Row 4
+  blackPowderTarget: { row: 4, col: 0 },
+  campsiteJudging: { row: 4, col: 1 },
+  cookingScore: { row: 4, col: 2 },
+  knifePermission: { row: 4, col: 4 },
+  frontierTrek: { row: 4, col: 6 },
+};
+
+function DocIcon({ iconKey, className = "" }: { iconKey: string; className?: string }) {
+  const pos = ICON_MAP[iconKey] || { row: 0, col: 0 };
+  
+  return (
+    <div 
+      className={`w-16 h-16 flex-shrink-0 bg-no-repeat ${className}`}
+      style={{
+        backgroundImage: 'url(/icons/fcf-doc-icons.png)',
+        backgroundSize: `${ICON_SIZE * GRID_COLUMNS}px`,
+        backgroundPosition: `-${pos.col * ICON_SIZE}px -${pos.row * ICON_SIZE}px`,
+        imageRendering: 'pixelated'
+      }}
+    />
+  );
+}
+
+export default function FCFDocuments() {
+  const [search, setSearch] = useState("");
+
+  const filteredDocs = FCF_DOCUMENTS.map(section => ({
+    ...section,
+    items: section.items.filter(item => 
+      item.title.toLowerCase().includes(search.toLowerCase()) || 
+      item.description.toLowerCase().includes(search.toLowerCase())
+    )
+  })).filter(section => section.items.length > 0);
+
+  const handleCopy = (url: string) => {
+    navigator.clipboard.writeText(url);
+    toast.success("Link copied to clipboard!");
+  };
+
+  return (
+    <Layout>
+      <div 
+        className="min-h-screen bg-background relative"
+        style={{
+          backgroundImage: `linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.9)), url(${woodTexture})`,
+          backgroundSize: 'cover',
+          backgroundAttachment: 'fixed'
+        }}
+      >
+        <div className="container mx-auto px-6 py-20 relative z-10">
+          <div className="text-center mb-16">
+            <h1 className="text-5xl md:text-6xl font-display font-bold text-white mb-4">FCF Documents</h1>
+            <p className="text-gray-400 font-serif text-lg max-w-2xl mx-auto">
+              Access the official applications, workbooks, and resource materials for the Frontiersmen Camping Fellowship.
+            </p>
+          </div>
+
+          <div className="max-w-2xl mx-auto mb-12 relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5" />
+            <Input 
+              placeholder="Search documents by title or description..."
+              className="bg-black/40 border-[#5c4033]/50 text-white pl-12 h-14 text-lg focus:border-primary"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+
+          <div className="space-y-16">
+            {filteredDocs.map((section) => (
+              <div key={section.section}>
+                <div className="flex items-center gap-4 mb-8">
+                  <h2 className="text-2xl font-display font-bold text-primary tracking-widest uppercase">{section.section}</h2>
+                  <div className="h-px bg-[#5c4033]/30 flex-grow"></div>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-6">
+                  {section.items.map((doc) => (
+                    <Card 
+                      key={doc.id} 
+                      className="bg-[#2a1e16] border border-[#5c4033]/50 hover:border-primary/50 transition-all duration-300 group overflow-hidden"
+                    >
+                      <CardContent className="p-0">
+                        <div className="p-6 flex gap-6 items-start">
+                          <DocIcon iconKey={doc.iconKey} className="group-hover:scale-110 transition-transform duration-300" />
+                          <div className="flex-grow space-y-2">
+                            <h3 className="text-xl font-display font-bold text-white leading-tight group-hover:text-primary transition-colors">{doc.title}</h3>
+                            <p className="text-gray-400 text-sm font-serif leading-relaxed line-clamp-2">{doc.description}</p>
+                          </div>
+                        </div>
+                        
+                        <div className="bg-black/20 p-4 border-t border-[#5c4033]/30 flex flex-wrap gap-2">
+                          <Button 
+                            className="bg-primary hover:bg-primary/90 text-white font-bold uppercase tracking-widest text-[10px] h-9 px-4 flex items-center gap-2 flex-grow sm:flex-grow-0"
+                            onClick={() => window.open(doc.url, '_blank')}
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                            Open PDF
+                          </Button>
+                          <Button 
+                            variant="outline"
+                            className="border-[#5c4033]/50 text-gray-400 hover:text-white hover:bg-white/5 uppercase tracking-widest text-[10px] h-9 px-4 flex items-center gap-2"
+                            onClick={() => handleCopy(doc.url)}
+                          >
+                            <Copy className="w-3 h-3" />
+                            Copy Link
+                          </Button>
+                          <Button 
+                            variant="ghost"
+                            className="text-gray-500 hover:text-white uppercase tracking-widest text-[10px] h-9 px-4 flex items-center gap-2 ml-auto"
+                            onClick={() => {
+                              const link = document.createElement('a');
+                              link.href = doc.url;
+                              link.download = doc.title;
+                              link.click();
+                            }}
+                          >
+                            <Download className="w-3 h-3" />
+                            Download
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Layout>
+  );
+}

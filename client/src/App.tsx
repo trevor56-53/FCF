@@ -15,12 +15,14 @@ import HistoryPage from "@/pages/history";
 import About from "@/pages/about";
 import Register from "@/pages/register";
 import EventsPage from "@/pages/events";
+import FCFDocuments from "@/pages/fcf-docs";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/events" component={EventsPage} />
+      <Route path="/fcf-docs" component={FCFDocuments} />
       <Route path="/trail" component={Trail} />
       <Route path="/resources" component={Resources} />
       <Route path="/leadership" component={Leadership} />
