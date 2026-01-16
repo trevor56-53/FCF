@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Flame, Map, Calendar, BookOpen, Menu, X } from "lucide-react";
+import { Flame, Map, Calendar, BookOpen, Menu, X, History, Lock } from "lucide-react";
 import { useState, useEffect } from "react";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
@@ -18,12 +18,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   const navLinks = [
     { href: "/", label: "Home" },
-    { href: "/trail", label: "Trail of the Grizzly" },
     { href: "/resources", label: "Resources" },
     { href: "/leadership", label: "Leadership" },
-    { href: "/history", label: "History" },
     { href: "/#events", label: "Events" },
-    { href: "/#about", label: "About FCF" },
+    { href: "/trail", label: "Trail of the Grizzly" },
+    { href: "/about", label: "About FCF" },
   ];
 
   return (
@@ -35,16 +34,23 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         }`}
       >
         <div className="container mx-auto px-6 flex justify-between items-center">
-          <Link href="/">
-            <a className="flex items-center gap-2 group cursor-pointer">
-              <div className="p-2 bg-primary/20 rounded-full border border-primary/50 group-hover:bg-primary/40 transition-colors">
-                <Flame className="w-6 h-6 text-primary animate-pulse" />
-              </div>
-              <span className="text-xl font-display font-bold tracking-widest text-white uppercase group-hover:text-primary transition-colors">
-                FCF
-              </span>
-            </a>
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link href="/">
+              <a className="flex items-center gap-2 group cursor-pointer">
+                <div className="p-2 bg-primary/20 rounded-full border border-primary/50 group-hover:bg-primary/40 transition-colors">
+                  <Flame className="w-6 h-6 text-primary animate-pulse" />
+                </div>
+                <span className="text-xl font-display font-bold tracking-widest text-white uppercase group-hover:text-primary transition-colors">
+                  FCF
+                </span>
+              </a>
+            </Link>
+            <Link href="/admin">
+              <a className="text-white/20 hover:text-primary transition-colors p-1" aria-label="Admin Dashboard">
+                <Lock className="w-4 h-4" />
+              </a>
+            </Link>
+          </div>
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-8">
@@ -66,7 +72,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <Map className="w-4 h-4" /> Map
               </a>
             </Link>
-            <Link href="/#join">
+            <Link href="/trail">
               <a className="bg-primary hover:bg-primary/90 text-white font-bold py-2 px-6 rounded-sm uppercase tracking-wider transition-all transform hover:scale-105 shadow-lg shadow-primary/20">
                 Join Now
               </a>
@@ -95,7 +101,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 </a>
               </Link>
             ))}
-            <Link href="/#join">
+            <Link href="/trail">
               <a 
                 className="bg-primary text-center text-white font-bold py-3 px-6 rounded-sm uppercase tracking-wider mt-2"
                 onClick={() => setMobileMenuOpen(false)}
@@ -134,6 +140,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <ul className="space-y-3 text-gray-400 text-sm">
               <li><Link href="/"><a className="hover:text-white transition-colors">Home</a></Link></li>
               <li><Link href="/trail"><a className="hover:text-white transition-colors">Trail of the Grizzly</a></Link></li>
+              <li><Link href="/history"><a className="hover:text-white transition-colors">History Archive</a></Link></li>
               <li><Link href="/resources"><a className="hover:text-white transition-colors">Resources</a></Link></li>
               <li><Link href="/#events"><a className="hover:text-white transition-colors">Events</a></Link></li>
             </ul>
@@ -142,7 +149,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <div>
             <h4 className="font-display font-bold text-lg mb-6 text-primary">Contact</h4>
             <ul className="space-y-3 text-gray-400 text-sm">
-              <li>Find a Chapter</li>
+              <li><Link href="/chapters"><a className="hover:text-white transition-colors">Find a Chapter</a></Link></li>
               <li>District Leaders</li>
               <li>National Office</li>
               <li>support@fcf.org</li>
