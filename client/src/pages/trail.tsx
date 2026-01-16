@@ -1,10 +1,11 @@
-
 import Layout from "@/components/layout";
+import ProtectedPage from "@/components/ProtectedPage";
 import { InteractiveTrailMap } from "@/components/InteractiveTrailMap";
 import heroImage from "@assets/generated_images/dark_forest_campfire_scene_with_rugged_atmosphere.png";
 
 export default function Trail() {
   return (
+    <ProtectedPage title="Trail Access Required" description="Login to track your advancement on the Trail of the Grizzly.">
     <Layout>
        {/* Hero Mini */}
        <section className="relative h-[30vh] min-h-[250px] flex items-center justify-center overflow-hidden">
@@ -22,5 +23,6 @@ export default function Trail() {
         <InteractiveTrailMap />
       </section>
     </Layout>
+    </ProtectedPage>
   );
 }

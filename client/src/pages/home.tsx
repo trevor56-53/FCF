@@ -3,12 +3,15 @@ import { useQuery } from "@tanstack/react-query";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { Flame } from "lucide-react";
+import { Flame, LogIn } from "lucide-react";
 import heroImage from "@assets/generated_images/dark_forest_campfire_scene_with_rugged_atmosphere.png";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Home() {
+  const { user } = useAuth();
+  
   const { data: eventsData } = useQuery({
     queryKey: ["/api/events"],
     queryFn: async () => {
@@ -64,14 +67,14 @@ export default function Home() {
             </p>
             
             <div className="flex flex-col md:flex-row gap-4 justify-center items-center">
-              <Link href="/trail">
-                <Button size="lg" className="bg-primary hover:bg-primary/90 text-white font-bold tracking-wider uppercase px-8 py-6 text-lg rounded-sm shadow-[0_0_20px_rgba(234,88,12,0.3)] border border-white/20">
-                  Start the Trail
+              <Link href={user ? "/trail" : "/login?returnTo=/trail"}>
+                <Button size="lg" className="bg-primary hover:bg-primary/90 text-white font-bold tracking-wider uppercase px-8 py-6 text-lg rounded-sm shadow-[0_0_20px_rgba(234,88,12,0.3)] border border-white/20" data-testid="button-start-trail">
+                  {user ? "Start the Trail" : <><LogIn className="w-4 h-4 mr-2" />Login to Start</>}
                 </Button>
               </Link>
-              <Link href="/chapters">
-                <Button variant="outline" size="lg" className="bg-white/5 backdrop-blur-sm hover:bg-white/10 text-white border-white/30 font-bold tracking-wider uppercase px-8 py-6 text-lg rounded-sm">
-                  Find a Chapter
+              <Link href={user ? "/chapters" : "/login?returnTo=/chapters"}>
+                <Button variant="outline" size="lg" className="bg-white/5 backdrop-blur-sm hover:bg-white/10 text-white border-white/30 font-bold tracking-wider uppercase px-8 py-6 text-lg rounded-sm" data-testid="button-find-chapter">
+                  {user ? "Find a Chapter" : <><LogIn className="w-4 h-4 mr-2" />Login to Explore</>}
                 </Button>
               </Link>
             </div>

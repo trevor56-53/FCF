@@ -1,6 +1,6 @@
-
 import { useState, useRef, useEffect } from "react";
 import Layout from "@/components/layout";
+import ProtectedPage from "@/components/ProtectedPage";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { History, Search, BookOpen, ChevronRight } from "lucide-react";
@@ -58,6 +58,7 @@ export default function HistoryPage() {
   );
 
   return (
+    <ProtectedPage title="Archives Access" description="Login to access the FCF Archives and leadership history.">
     <Layout>
       <div 
         className="min-h-screen bg-background relative"
@@ -140,6 +141,7 @@ export default function HistoryPage() {
         </DialogContent>
       </Dialog>
     </Layout>
+    </ProtectedPage>
   );
 }
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import Layout from "@/components/layout";
+import ProtectedPage from "@/components/ProtectedPage";
 import { Requirement, RequirementStatus, tribesmanRequirements } from "@/data/frontierTribesman";
 import { scrivenerRequirements } from "@/data/frontierScrivener";
 import { riflemanRequirements } from "@/data/frontierRifleman";
@@ -574,6 +575,7 @@ export default function TribesmanTrail() {
   };
 
   return (
+    <ProtectedPage title="Trail Access Required" description="Login to track your advancement on this merit trail.">
     <Layout>
       <div className="min-h-screen bg-background relative overflow-hidden">
          <div 
@@ -689,5 +691,6 @@ export default function TribesmanTrail() {
         }}
       />
     </Layout>
+    </ProtectedPage>
   );
 }

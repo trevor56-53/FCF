@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import Layout from "@/components/layout";
+import ProtectedPage from "@/components/ProtectedPage";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
 import { useAuth } from "@/hooks/use-auth";
@@ -32,6 +33,7 @@ export default function EventsPage() {
     : DEFAULT_EVENTS;
 
   return (
+    <ProtectedPage title="Events Access" description="Login to view upcoming events and register.">
     <Layout>
       <div 
         className="min-h-screen bg-background relative"
@@ -119,5 +121,6 @@ export default function EventsPage() {
         </div>
       </div>
     </Layout>
+    </ProtectedPage>
   );
 }

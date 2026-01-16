@@ -1,10 +1,11 @@
-
 import Layout from "@/components/layout";
+import ProtectedPage from "@/components/ProtectedPage";
 import DetailedTerritoryMap from "@/components/DetailedTerritoryMap";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
 export default function ChaptersPage() {
   return (
+    <ProtectedPage title="Members Only" description="Login to explore territories and find chapters near you.">
     <Layout>
       <div 
         className="min-h-screen bg-background relative"
@@ -28,5 +29,6 @@ export default function ChaptersPage() {
         </div>
       </div>
     </Layout>
+    </ProtectedPage>
   );
 }
