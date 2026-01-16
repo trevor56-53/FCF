@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { Flame, Map, Calendar, BookOpen, Menu, X, History, Lock, Users } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { DEFAULT_CONTACT, ContactInfo } from "@/data/siteSettings";
 
@@ -8,7 +9,23 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [contact, setContact] = useState<ContactInfo>(DEFAULT_CONTACT);
+
+  const { data: settingsData } = useQuery({
+    queryKey: ["/api/settings"],
+    queryFn: async () => {
+      const res = await fetch("/api/settings");
+      if (!res.ok) return null;
+      return res.json();
+    }
+  });
+
+  const contact: ContactInfo = settingsData ? {
+    email: settingsData.email,
+    phone: settingsData.phone,
+    address: settingsData.address,
+    motto: settingsData.motto,
+    mottoTranslation: settingsData.mottoTranslation
+  } : DEFAULT_CONTACT;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -16,13 +33,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("fcf_site_contact");
-    if (saved) {
-      setContact(JSON.parse(saved));
-    }
   }, []);
 
   const navLinks = [

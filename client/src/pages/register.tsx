@@ -1,6 +1,6 @@
-
 import { useState, useEffect } from "react";
 import { useRoute, useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,6 @@ import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 export default function Register() {
   const [match, params] = useRoute("/register/:id");
   const [, setLocation] = useLocation();
-  const [event, setEvent] = useState<Event | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -22,12 +21,29 @@ export default function Register() {
     outpost: ""
   });
 
-  useEffect(() => {
-    const saved = localStorage.getItem("fcf_site_events");
-    const events = saved ? JSON.parse(saved) : DEFAULT_EVENTS;
-    const found = events.find((e: Event) => e.id === params?.id);
-    setEvent(found);
-  }, [params?.id]);
+  const { data: eventsData } = useQuery({
+    queryKey: ["/api/events"],
+    queryFn: async () => {
+      const res = await fetch("/api/events");
+      if (!res.ok) return [];
+      return res.json();
+    }
+  });
+
+  const events: Event[] = eventsData && eventsData.length > 0
+    ? eventsData.map((e: any) => ({
+        id: e.id,
+        title: e.title,
+        date: e.date,
+        type: e.type,
+        location: e.location,
+        price: e.price,
+        imageUrl: e.imageUrl,
+        joiningTerritories: e.joiningTerritories
+      }))
+    : DEFAULT_EVENTS;
+
+  const event = events.find((e: Event) => e.id === params?.id) || null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

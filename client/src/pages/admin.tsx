@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,9 +10,8 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Save, RefreshCw, ChevronDown, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { Save, RefreshCw, ChevronDown, ChevronRight, Plus, Trash2, Loader2 } from "lucide-react";
 
-// Types
 import { DEFAULT_LEADERSHIP_SLOTS, Slot } from "@/data/chapterLeadershipDefaults";
 import { TERRITORY_META, TerritoryMeta } from "@/data/fcfMapData";
 import { DEFAULT_TRAIL_STEPS, TrailStep } from "@/data/trailData";
@@ -20,41 +21,207 @@ import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
-  const [leadership, setLeadership] = useState<Slot[]>([]);
+  const queryClient = useQueryClient();
+  const [leadership, setLeadership] = useState<Slot[]>(DEFAULT_LEADERSHIP_SLOTS);
   const [territories, setTerritories] = useState<Record<string, TerritoryMeta>>(TERRITORY_META);
   const [trail, setTrail] = useState<TrailStep[]>(DEFAULT_TRAIL_STEPS);
-  const [events, setEvents] = useState<Event[]>([]);
+  const [events, setEvents] = useState<Event[]>(DEFAULT_EVENTS);
   const [contact, setContact] = useState<ContactInfo>(DEFAULT_CONTACT);
 
+  const { data: leadershipData, isLoading: leadershipLoading } = useQuery({
+    queryKey: ["/api/leadership"],
+    queryFn: async () => {
+      const res = await fetch("/api/leadership");
+      if (!res.ok) return [];
+      return res.json();
+    }
+  });
+
+  const { data: territoriesData, isLoading: territoriesLoading } = useQuery({
+    queryKey: ["/api/territories"],
+    queryFn: async () => {
+      const res = await fetch("/api/territories");
+      if (!res.ok) return [];
+      return res.json();
+    }
+  });
+
+  const { data: trailData, isLoading: trailLoading } = useQuery({
+    queryKey: ["/api/trail"],
+    queryFn: async () => {
+      const res = await fetch("/api/trail");
+      if (!res.ok) return [];
+      return res.json();
+    }
+  });
+
+  const { data: eventsData, isLoading: eventsLoading } = useQuery({
+    queryKey: ["/api/events"],
+    queryFn: async () => {
+      const res = await fetch("/api/events");
+      if (!res.ok) return [];
+      return res.json();
+    }
+  });
+
+  const { data: settingsData, isLoading: settingsLoading } = useQuery({
+    queryKey: ["/api/settings"],
+    queryFn: async () => {
+      const res = await fetch("/api/settings");
+      if (!res.ok) return null;
+      return res.json();
+    }
+  });
+
   useEffect(() => {
-    // Load all data
-    const savedL = localStorage.getItem("fcf_chapter_leadership");
-    if (savedL) setLeadership(JSON.parse(savedL));
-    else setLeadership(DEFAULT_LEADERSHIP_SLOTS);
+    if (leadershipData && leadershipData.length > 0) {
+      const slots: Slot[] = leadershipData.map((s: any) => ({
+        id: s.slotId,
+        title: s.title,
+        personName: s.personName,
+        nickname: s.nickname,
+        notes: s.notes
+      }));
+      setLeadership(slots);
+    }
+  }, [leadershipData]);
 
-    const savedT = localStorage.getItem("fcf_territory_data");
-    if (savedT) setTerritories(JSON.parse(savedT));
+  useEffect(() => {
+    if (territoriesData && territoriesData.length > 0) {
+      const terrsMap: Record<string, TerritoryMeta> = {};
+      for (const t of territoriesData) {
+        terrsMap[t.id] = t as TerritoryMeta;
+      }
+      setTerritories({ ...TERRITORY_META, ...terrsMap });
+    }
+  }, [territoriesData]);
 
-    const savedTr = localStorage.getItem("fcf_trail_data");
-    if (savedTr) setTrail(JSON.parse(savedTr));
+  useEffect(() => {
+    if (trailData && trailData.length > 0) {
+      setTrail(trailData.map((s: any) => ({
+        ...s,
+        position: typeof s.position === 'string' ? JSON.parse(s.position) : s.position
+      })));
+    }
+  }, [trailData]);
 
-    const savedE = localStorage.getItem("fcf_site_events");
-    if (savedE) setEvents(JSON.parse(savedE));
-    else setEvents(DEFAULT_EVENTS);
+  useEffect(() => {
+    if (eventsData && eventsData.length > 0) {
+      setEvents(eventsData.map((e: any) => ({
+        id: e.id,
+        title: e.title,
+        date: e.date,
+        type: e.type,
+        location: e.location,
+        price: e.price,
+        imageUrl: e.imageUrl,
+        joiningTerritories: e.joiningTerritories
+      })));
+    }
+  }, [eventsData]);
 
-    const savedC = localStorage.getItem("fcf_site_contact");
-    if (savedC) setContact(JSON.parse(savedC));
-  }, []);
+  useEffect(() => {
+    if (settingsData) {
+      setContact({
+        email: settingsData.email,
+        phone: settingsData.phone,
+        address: settingsData.address,
+        motto: settingsData.motto,
+        mottoTranslation: settingsData.mottoTranslation
+      });
+    }
+  }, [settingsData]);
+
+  const saveMutation = useMutation({
+    mutationFn: async () => {
+      console.log("Starting save operation...");
+      
+      const leadershipPayload = leadership.map(s => ({
+        slotId: s.id,
+        title: s.title,
+        personName: s.personName,
+        nickname: s.nickname,
+        notes: s.notes
+      }));
+      
+      const territoriesPayload = Object.values(territories).map(t => ({
+        id: t.id,
+        name: t.name,
+        color: t.color,
+        leadership: t.leadership,
+        contact: t.contact,
+        chapters: t.chapters,
+        camps: t.camps
+      }));
+      
+      const trailPayload = trail.map(s => ({
+        id: s.id,
+        title: s.title,
+        description: s.description,
+        level: s.level,
+        position: s.position,
+        requirements: s.requirements || null,
+        fee: s.fee || null
+      }));
+      
+      const eventsPayload = events.map(e => ({
+        id: e.id,
+        title: e.title,
+        date: e.date,
+        type: e.type,
+        location: e.location,
+        price: e.price,
+        imageUrl: e.imageUrl || null,
+        joiningTerritories: e.joiningTerritories || null
+      }));
+      
+      const settingsPayload = {
+        email: contact.email,
+        phone: contact.phone,
+        address: contact.address,
+        motto: contact.motto,
+        mottoTranslation: contact.mottoTranslation
+      };
+      
+      const results = await Promise.all([
+        fetch("/api/leadership", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(leadershipPayload) }),
+        fetch("/api/territories", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(territoriesPayload) }),
+        fetch("/api/trail", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(trailPayload) }),
+        fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(eventsPayload) }),
+        fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(settingsPayload) })
+      ]);
+      
+      for (const res of results) {
+        if (!res.ok) {
+          const error = await res.text();
+          console.error("Save failed:", error);
+          throw new Error("Failed to save some data");
+        }
+      }
+      
+      console.log("Save operation completed successfully");
+      return true;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/leadership"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/territories"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/trail"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/events"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
+      toast.success("Site settings saved successfully!");
+      setLocation("/");
+    },
+    onError: (error) => {
+      console.error("Save error:", error);
+      toast.error("Failed to save some settings. Please try again.");
+    }
+  });
 
   const handleSaveAll = () => {
-    localStorage.setItem("fcf_chapter_leadership", JSON.stringify(leadership));
-    localStorage.setItem("fcf_territory_data", JSON.stringify(territories));
-    localStorage.setItem("fcf_trail_data", JSON.stringify(trail));
-    localStorage.setItem("fcf_site_events", JSON.stringify(events));
-    localStorage.setItem("fcf_site_contact", JSON.stringify(contact));
-    toast.success("Site settings updated successfully!");
-    setLocation("/");
+    saveMutation.mutate();
   };
+
+  const isLoading = leadershipLoading || territoriesLoading || trailLoading || eventsLoading || settingsLoading;
 
   return (
     <Layout>
@@ -74,10 +241,20 @@ export default function AdminDashboard() {
             </div>
             <Button 
               onClick={handleSaveAll}
-              className="bg-primary hover:bg-primary/90 text-white font-bold tracking-widest uppercase px-8 py-6 h-auto flex items-center gap-2 shadow-[0_0_20px_rgba(139,69,19,0.3)] border border-primary/20"
+              disabled={saveMutation.isPending || isLoading}
+              className="bg-primary hover:bg-primary/90 text-white font-bold tracking-widest uppercase px-8 py-6 h-auto flex items-center gap-2 shadow-[0_0_20px_rgba(139,69,19,0.3)] border border-primary/20 disabled:opacity-50"
             >
-              <Save className="w-5 h-5" />
-              Save Changes
+              {saveMutation.isPending ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="w-5 h-5" />
+                  Save Changes
+                </>
+              )}
             </Button>
           </div>
           
@@ -506,23 +683,13 @@ function TrailEditor({ steps, setSteps }: { steps: TrailStep[], setSteps: React.
                   onChange={e => updateStep(idx, 'requirements', e.target.value)}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-gray-400">Membership Fee</Label>
-                  <Input 
-                    className="bg-black/20 border-[#5c4033]/50 text-white"
-                    value={step.fee || ""}
-                    onChange={e => updateStep(idx, 'fee', e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-gray-400">Status</Label>
-                  <Input 
-                    className="bg-black/20 border-[#5c4033]/50 text-white"
-                    value={step.status || ""}
-                    onChange={e => updateStep(idx, 'status', e.target.value)}
-                  />
-                </div>
+              <div className="space-y-2">
+                <Label className="text-gray-400">Membership Fee</Label>
+                <Input 
+                  className="bg-black/20 border-[#5c4033]/50 text-white"
+                  value={step.fee || ""}
+                  onChange={e => updateStep(idx, 'fee', e.target.value)}
+                />
               </div>
             </CardContent>
           </Card>

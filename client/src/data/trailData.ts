@@ -5,7 +5,9 @@ export interface TrailStep {
   title: string;
   description: string;
   level: StepLevel;
-  position: { top: number; left: number }; // Percentage coordinates
+  position: { top: number; left: number };
+  requirements?: string;
+  fee?: string;
 }
 
 export const DEFAULT_TRAIL_STEPS: TrailStep[] = [

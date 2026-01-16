@@ -1,30 +1,33 @@
-
-import { useState, useEffect } from "react";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { useQuery } from "@tanstack/react-query";
 import { LeadershipSlotCard } from "@/components/LeadershipSlotCard";
 import { DEFAULT_LEADERSHIP_SLOTS, Slot } from "@/data/chapterLeadershipDefaults";
-import { Lock, Unlock, RefreshCw, Save, ShieldAlert, History } from "lucide-react";
-import { toast } from "sonner";
+import { Lock, History } from "lucide-react";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
-
 import { Link, useLocation } from "wouter";
 
 export default function Leadership() {
-  const [slots, setSlots] = useState<Slot[]>([]);
   const [_, setLocation] = useLocation();
   
-  // Load data on mount
-  useEffect(() => {
-    const saved = localStorage.getItem("fcf_chapter_leadership");
-    if (saved) {
-      setSlots(JSON.parse(saved));
-    } else {
-      setSlots(DEFAULT_LEADERSHIP_SLOTS);
+  const { data: leadershipData } = useQuery({
+    queryKey: ["/api/leadership"],
+    queryFn: async () => {
+      const res = await fetch("/api/leadership");
+      if (!res.ok) return [];
+      return res.json();
     }
-  }, []);
+  });
+
+  const slots: Slot[] = leadershipData && leadershipData.length > 0
+    ? leadershipData.map((s: any) => ({
+        id: s.slotId,
+        title: s.title,
+        personName: s.personName,
+        nickname: s.nickname,
+        notes: s.notes
+      }))
+    : DEFAULT_LEADERSHIP_SLOTS;
 
   return (
     <Layout>

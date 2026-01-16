@@ -1,20 +1,32 @@
-
-import { useState, useEffect } from "react";
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
 export default function EventsPage() {
-  const [events, setEvents] = useState<Event[]>(DEFAULT_EVENTS);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("fcf_site_events");
-    if (saved) {
-      setEvents(JSON.parse(saved));
+  const { data: eventsData } = useQuery({
+    queryKey: ["/api/events"],
+    queryFn: async () => {
+      const res = await fetch("/api/events");
+      if (!res.ok) return [];
+      return res.json();
     }
-  }, []);
+  });
+
+  const events: Event[] = eventsData && eventsData.length > 0 
+    ? eventsData.map((e: any) => ({
+        id: e.id,
+        title: e.title,
+        date: e.date,
+        type: e.type,
+        location: e.location,
+        price: e.price,
+        imageUrl: e.imageUrl,
+        joiningTerritories: e.joiningTerritories
+      }))
+    : DEFAULT_EVENTS;
 
   return (
     <Layout>

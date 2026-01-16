@@ -1,9 +1,9 @@
-
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Lock, Info, X, MapPin, Flame, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { useQuery } from "@tanstack/react-query";
 import mapImage from "@assets/generated_images/detailed_vertical_fantasy_map_with_river_waterfalls_and_three_distinct_regions.png";
 import confetti from "canvas-confetti";
 
@@ -13,7 +13,22 @@ export const InteractiveTrailMap = () => {
   const [completedSteps, setCompletedSteps] = useState<string[]>([]);
   const [selectedStep, setSelectedStep] = useState<TrailStep | null>(null);
   const [showSummitMessage, setShowSummitMessage] = useState(false);
-  const [steps, setSteps] = useState<TrailStep[]>(DEFAULT_TRAIL_STEPS);
+
+  const { data: trailData } = useQuery({
+    queryKey: ["/api/trail"],
+    queryFn: async () => {
+      const res = await fetch("/api/trail");
+      if (!res.ok) return [];
+      return res.json();
+    }
+  });
+
+  const steps: TrailStep[] = trailData && trailData.length > 0
+    ? trailData.map((s: any) => ({
+        ...s,
+        position: typeof s.position === 'string' ? JSON.parse(s.position) : s.position
+      }))
+    : DEFAULT_TRAIL_STEPS;
 
   const workbooks = [
     {
@@ -32,18 +47,6 @@ export const InteractiveTrailMap = () => {
       level: "wilderness"
     }
   ];
-
-  // Load steps from local storage (admin edits)
-  useEffect(() => {
-    const savedSteps = localStorage.getItem("fcf_trail_data");
-    if (savedSteps) {
-      try {
-        setSteps(JSON.parse(savedSteps));
-      } catch (e) {
-        console.error("Failed to parse saved trail steps", e);
-      }
-    }
-  }, []);
 
   // Load progress
   useEffect(() => {
