@@ -56,6 +56,14 @@ export default function HistoryPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedItem, setSelectedItem] = useState<HistoryItem | null>(null);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q");
+    if (q) {
+      setSearchTerm(q);
+    }
+  }, []);
+
   const filteredHistory = HISTORY_DATA.filter(item => 
     item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     item.fcfName.toLowerCase().includes(searchTerm.toLowerCase()) ||

@@ -21,6 +21,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { href: "/trail", label: "Trail of the Grizzly" },
     { href: "/resources", label: "Resources" },
     { href: "/leadership", label: "Leadership" },
+    { href: "/history", label: "History" },
     { href: "/#events", label: "Events" },
     { href: "/#about", label: "About FCF" },
   ];

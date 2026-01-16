@@ -10,10 +10,11 @@ import { Lock, Unlock, RefreshCw, Save, ShieldAlert, History } from "lucide-reac
 import { toast } from "sonner";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 export default function Leadership() {
   const [slots, setSlots] = useState<Slot[]>([]);
+  const [_, setLocation] = useLocation();
   
   // Load data on mount
   useEffect(() => {
@@ -72,6 +73,7 @@ export default function Leadership() {
                 slot={slot}
                 isEditing={false}
                 onChange={() => {}} 
+                onClick={() => setLocation(`/history?q=${encodeURIComponent(slot.title)}`)}
               />
             ))}
           </div>

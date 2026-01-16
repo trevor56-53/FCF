@@ -6,11 +6,17 @@ interface LeadershipSlotCardProps {
   slot: Slot;
   isEditing: boolean;
   onChange: (id: string, field: keyof Slot, value: string) => void;
+  onClick?: () => void;
 }
 
-export const LeadershipSlotCard = ({ slot, isEditing, onChange }: LeadershipSlotCardProps) => {
+export const LeadershipSlotCard = ({ slot, isEditing, onChange, onClick }: LeadershipSlotCardProps) => {
   return (
-    <div className="bg-card border border-white/10 rounded-lg p-6 hover:border-primary/30 transition-all shadow-lg h-full flex flex-col">
+    <div 
+      onClick={!isEditing && onClick ? onClick : undefined}
+      className={`bg-card border border-white/10 rounded-lg p-6 transition-all shadow-lg h-full flex flex-col 
+        ${!isEditing && onClick ? "cursor-pointer hover:border-primary/50 hover:scale-[1.02] hover:bg-white/5" : "hover:border-primary/30"}
+      `}
+    >
       <div className="mb-4 pb-2 border-b border-white/5">
         <h3 className="text-xl font-display font-bold text-primary tracking-wide">
           {slot.title}
