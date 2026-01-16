@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +19,43 @@ import { LeadershipSlotCard } from "@/components/LeadershipSlotCard";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
 export default function AdminDashboard() {
+  const [, setLocation] = useLocation();
+  const [leadership, setLeadership] = useState<Slot[]>([]);
+  const [territories, setTerritories] = useState<Record<string, TerritoryMeta>>(TERRITORY_META);
+  const [trail, setTrail] = useState<TrailStep[]>(DEFAULT_TRAIL_STEPS);
+  const [events, setEvents] = useState<Event[]>([]);
+  const [contact, setContact] = useState<ContactInfo>(DEFAULT_CONTACT);
+
+  useEffect(() => {
+    // Load all data
+    const savedL = localStorage.getItem("fcf_chapter_leadership");
+    if (savedL) setLeadership(JSON.parse(savedL));
+    else setLeadership(DEFAULT_LEADERSHIP_SLOTS);
+
+    const savedT = localStorage.getItem("fcf_territory_data");
+    if (savedT) setTerritories(JSON.parse(savedT));
+
+    const savedTr = localStorage.getItem("fcf_trail_data");
+    if (savedTr) setTrail(JSON.parse(savedTr));
+
+    const savedE = localStorage.getItem("fcf_site_events");
+    if (savedE) setEvents(JSON.parse(savedE));
+    else setEvents(DEFAULT_EVENTS);
+
+    const savedC = localStorage.getItem("fcf_site_contact");
+    if (savedC) setContact(JSON.parse(savedC));
+  }, []);
+
+  const handleSaveAll = () => {
+    localStorage.setItem("fcf_chapter_leadership", JSON.stringify(leadership));
+    localStorage.setItem("fcf_territory_data", JSON.stringify(territories));
+    localStorage.setItem("fcf_trail_data", JSON.stringify(trail));
+    localStorage.setItem("fcf_site_events", JSON.stringify(events));
+    localStorage.setItem("fcf_site_contact", JSON.stringify(contact));
+    toast.success("Site settings updated successfully!");
+    setLocation("/");
+  };
+
   return (
     <Layout>
       <div 
@@ -28,8 +66,20 @@ export default function AdminDashboard() {
           backgroundAttachment: 'fixed'
         }}
       >
-        <div className="container mx-auto px-6 py-12 relative z-10">
-          <h1 className="text-4xl font-display font-bold text-white mb-6">Admin Dashboard</h1>
+        <div className="container mx-auto px-6 py-20 relative z-10">
+          <div className="flex justify-between items-center mb-12">
+            <div>
+              <h1 className="text-4xl font-display font-bold text-white mb-2 uppercase tracking-widest">Admin Dashboard</h1>
+              <p className="text-gray-400 font-serif">Manage the frontier archives and current events.</p>
+            </div>
+            <Button 
+              onClick={handleSaveAll}
+              className="bg-primary hover:bg-primary/90 text-white font-bold tracking-widest uppercase px-8 py-6 h-auto flex items-center gap-2 shadow-[0_0_20px_rgba(139,69,19,0.3)] border border-primary/20"
+            >
+              <Save className="w-5 h-5" />
+              Save Changes
+            </Button>
+          </div>
           
           <Tabs defaultValue="national" className="w-full">
             <TabsList className="bg-[#3a2718]/50 border border-[#5c4033] mb-8 overflow-x-auto h-auto p-1 flex-wrap">
@@ -41,23 +91,23 @@ export default function AdminDashboard() {
             </TabsList>
             
             <TabsContent value="national">
-              <NationalLeadershipEditor />
+              <NationalLeadershipEditor slots={leadership} setSlots={setLeadership} />
             </TabsContent>
             
             <TabsContent value="territories">
-              <TerritoryEditor />
+              <TerritoryEditor territories={territories} setTerritories={setTerritories} />
             </TabsContent>
             
             <TabsContent value="trail">
-              <TrailEditor />
+              <TrailEditor steps={trail} setSteps={setTrail} />
             </TabsContent>
 
             <TabsContent value="events">
-              <EventsEditor />
+              <EventsEditor events={events} setEvents={setEvents} />
             </TabsContent>
 
             <TabsContent value="contact">
-              <ContactEditor />
+              <ContactEditor contact={contact} setContact={setContact} />
             </TabsContent>
           </Tabs>
         </div>
@@ -68,23 +118,7 @@ export default function AdminDashboard() {
 
 // --- Subcomponents ---
 
-function EventsEditor() {
-  const [events, setEvents] = useState<Event[]>([]);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("fcf_site_events");
-    if (saved) {
-      setEvents(JSON.parse(saved));
-    } else {
-      setEvents(DEFAULT_EVENTS);
-    }
-  }, []);
-
-  const handleSave = () => {
-    localStorage.setItem("fcf_site_events", JSON.stringify(events));
-    toast.success("Events Saved Successfully");
-  };
-
+function EventsEditor({ events, setEvents }: { events: Event[], setEvents: React.Dispatch<React.SetStateAction<Event[]>> }) {
   const updateEvent = (id: string, field: keyof Event, value: any) => {
     setEvents(prev => prev.map(e => e.id === id ? { ...e, [field]: value } : e));
   };
@@ -109,14 +143,9 @@ function EventsEditor() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-display font-bold text-[#d4b483] uppercase">Manage Events</h2>
-        <div className="flex gap-2">
-          <Button onClick={addEvent} variant="outline" className="border-primary/50 text-primary">
-            <Plus className="w-4 h-4 mr-2" /> Add Event
-          </Button>
-          <Button onClick={handleSave} className="bg-primary text-white">
-            <Save className="w-4 h-4 mr-2" /> Save Events
-          </Button>
-        </div>
+        <Button onClick={addEvent} variant="outline" className="border-primary/50 text-primary">
+          <Plus className="w-4 h-4 mr-2" /> Add Event
+        </Button>
       </div>
       <div className="grid gap-6">
         {events.map((event) => (
@@ -146,7 +175,7 @@ function EventsEditor() {
                   <select 
                     className="w-full bg-black/20 border border-[#5c4033]/50 text-white rounded-md p-2"
                     value={event.type}
-                    onChange={e => updateEvent(event.id, 'type', e.target.value)}
+                    onChange={e => updateEvent(event.id, 'type', e.target.value as any)}
                   >
                     <option value="Trace">Trace</option>
                     <option value="Rendezvous">Rendezvous</option>
@@ -182,7 +211,6 @@ function EventsEditor() {
                         const reader = new FileReader();
                         reader.onload = (readerEvent) => {
                           updateEvent(event.id, 'imageUrl', readerEvent.target?.result as string);
-                          toast.success("Image dropped and ready!");
                         };
                         reader.readAsDataURL(file);
                       }
@@ -197,7 +225,6 @@ function EventsEditor() {
                           const reader = new FileReader();
                           reader.onload = (readerEvent) => {
                             updateEvent(event.id, 'imageUrl', readerEvent.target?.result as string);
-                            toast.success("Image selected and ready!");
                           };
                           reader.readAsDataURL(file);
                         }
@@ -241,28 +268,11 @@ function EventsEditor() {
   );
 }
 
-function ContactEditor() {
-  const [contact, setContact] = useState<ContactInfo>(DEFAULT_CONTACT);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("fcf_site_contact");
-    if (saved) {
-      setContact(JSON.parse(saved));
-    }
-  }, []);
-
-  const handleSave = () => {
-    localStorage.setItem("fcf_site_contact", JSON.stringify(contact));
-    toast.success("Contact Info Saved Successfully");
-  };
-
+function ContactEditor({ contact, setContact }: { contact: ContactInfo, setContact: React.Dispatch<React.SetStateAction<ContactInfo>> }) {
   return (
     <Card className="bg-[#2a1e16] border border-[#5c4033]">
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader>
         <CardTitle className="text-white font-display text-xl uppercase tracking-widest">Global Site Settings</CardTitle>
-        <Button onClick={handleSave} className="bg-primary text-white">
-          <Save className="w-4 h-4 mr-2" /> Save Settings
-        </Button>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="grid md:grid-cols-2 gap-6">
@@ -314,18 +324,7 @@ function ContactEditor() {
   );
 }
 
-function NationalLeadershipEditor() {
-  const [slots, setSlots] = useState<Slot[]>([]);
-  
-  useEffect(() => {
-    const saved = localStorage.getItem("fcf_chapter_leadership");
-    if (saved) {
-      setSlots(JSON.parse(saved));
-    } else {
-      setSlots(DEFAULT_LEADERSHIP_SLOTS);
-    }
-  }, []);
-
+function NationalLeadershipEditor({ slots, setSlots }: { slots: Slot[], setSlots: React.Dispatch<React.SetStateAction<Slot[]>> }) {
   const handleFieldChange = (id: string, field: keyof Slot, value: string) => {
     setSlots(current => 
       current.map(slot => 
@@ -334,27 +333,18 @@ function NationalLeadershipEditor() {
     );
   };
 
-  const handleSave = () => {
-    localStorage.setItem("fcf_chapter_leadership", JSON.stringify(slots));
-    toast.success("Finalized and added to FCF National Leadership! All changes are good to go.");
-  };
-
   const handleReset = () => {
     if (confirm("Reset to default?")) {
       setSlots(DEFAULT_LEADERSHIP_SLOTS);
-      localStorage.removeItem("fcf_chapter_leadership");
-      toast.info("Reset to defaults");
+      toast.info("Reset to defaults (click save to finalize)");
     }
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end">
         <Button variant="outline" onClick={handleReset} className="border-red-900/50 text-red-400">
-          <RefreshCw className="w-4 h-4 mr-2" /> Reset
-        </Button>
-        <Button onClick={handleSave} className="bg-primary text-white">
-          <Save className="w-4 h-4 mr-2" /> Save Changes
+          <RefreshCw className="w-4 h-4 mr-2" /> Reset Defaults
         </Button>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -371,34 +361,8 @@ function NationalLeadershipEditor() {
   );
 }
 
-function TerritoryEditor() {
-  const [territories, setTerritories] = useState<Record<string, TerritoryMeta>>(TERRITORY_META);
+function TerritoryEditor({ territories, setTerritories }: { territories: Record<string, TerritoryMeta>, setTerritories: React.Dispatch<React.SetStateAction<Record<string, TerritoryMeta>>> }) {
   const [expanded, setExpanded] = useState<string | null>(null);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("fcf_territory_data");
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        // Merge
-        const merged = { ...TERRITORY_META };
-        Object.keys(parsed).forEach(key => {
-          if (Object.prototype.hasOwnProperty.call(merged, key)) {
-             // @ts-ignore
-             merged[key] = { ...merged[key], ...parsed[key] };
-          }
-        });
-        setTerritories(merged);
-      } catch (e) {
-        console.error("Failed", e);
-      }
-    }
-  }, []);
-
-  const handleSave = () => {
-    localStorage.setItem("fcf_territory_data", JSON.stringify(territories));
-    toast.success("Territories Saved");
-  };
 
   const updateTerritory = (tId: string, newData: TerritoryMeta) => {
     setTerritories(prev => ({
@@ -408,124 +372,100 @@ function TerritoryEditor() {
   };
 
   return (
-    <div className="space-y-6 pb-20">
-      <div className="flex justify-end">
-        <Button onClick={handleSave} className="bg-primary text-white">
-          <Save className="w-4 h-4 mr-2" /> Save All Territories
-        </Button>
-      </div>
+    <div className="space-y-4 pb-20">
+      {Object.values(territories).filter(t => t.id !== 'unassigned').map(territory => (
+        <Card key={territory.id} className="bg-[#2a1e16] border border-[#5c4033]">
+          <CardHeader 
+            className="cursor-pointer hover:bg-white/5 transition-colors flex flex-row items-center justify-between"
+            onClick={() => setExpanded(expanded === territory.id ? null : territory.id)}
+          >
+            <div className="flex items-center gap-3">
+               <div className="w-4 h-4 rounded-full" style={{ backgroundColor: territory.color }}></div>
+               <CardTitle className="text-white font-display text-xl">{territory.name}</CardTitle>
+            </div>
+            {expanded === territory.id ? <ChevronDown className="text-[#5c4033]" /> : <ChevronRight className="text-[#5c4033]" />}
+          </CardHeader>
+          
+          {expanded === territory.id && (
+            <CardContent className="pt-0 space-y-6">
+               <div className="grid grid-cols-2 gap-4 border-t border-[#5c4033]/30 pt-4">
+                  <div>
+                    <Label className="text-gray-400">Email</Label>
+                    <Input 
+                      className="bg-black/20 border-[#5c4033]/50 text-white"
+                      value={territory.contact.email}
+                      onChange={e => updateTerritory(territory.id, {
+                        ...territory,
+                        contact: { ...territory.contact, email: e.target.value }
+                      })}
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-gray-400">Phone</Label>
+                    <Input 
+                      className="bg-black/20 border-[#5c4033]/50 text-white"
+                      value={territory.contact.phone}
+                      onChange={e => updateTerritory(territory.id, {
+                        ...territory,
+                        contact: { ...territory.contact, phone: e.target.value }
+                      })}
+                    />
+                  </div>
+               </div>
 
-      <div className="space-y-4">
-        {Object.values(territories).filter(t => t.id !== 'unassigned').map(territory => (
-          <Card key={territory.id} className="bg-[#2a1e16] border border-[#5c4033]">
-            <CardHeader 
-              className="cursor-pointer hover:bg-white/5 transition-colors flex flex-row items-center justify-between"
-              onClick={() => setExpanded(expanded === territory.id ? null : territory.id)}
-            >
-              <div className="flex items-center gap-3">
-                 <div className="w-4 h-4 rounded-full" style={{ backgroundColor: territory.color }}></div>
-                 <CardTitle className="text-white font-display text-xl">{territory.name}</CardTitle>
-              </div>
-              {expanded === territory.id ? <ChevronDown className="text-[#5c4033]" /> : <ChevronRight className="text-[#5c4033]" />}
-            </CardHeader>
-            
-            {expanded === territory.id && (
-              <CardContent className="pt-0 space-y-6">
-                 {/* Contact */}
-                 <div className="grid grid-cols-2 gap-4 border-t border-[#5c4033]/30 pt-4">
-                    <div>
-                      <Label className="text-gray-400">Email</Label>
-                      <Input 
-                        className="bg-black/20 border-[#5c4033]/50 text-white"
-                        value={territory.contact.email}
-                        onChange={e => updateTerritory(territory.id, {
-                          ...territory,
-                          contact: { ...territory.contact, email: e.target.value }
-                        })}
-                      />
-                    </div>
-                    <div>
-                      <Label className="text-gray-400">Phone</Label>
-                      <Input 
-                        className="bg-black/20 border-[#5c4033]/50 text-white"
-                        value={territory.contact.phone}
-                        onChange={e => updateTerritory(territory.id, {
-                          ...territory,
-                          contact: { ...territory.contact, phone: e.target.value }
-                        })}
-                      />
-                    </div>
-                 </div>
-
-                 {/* Leadership */}
-                 <div className="border-t border-[#5c4033]/30 pt-4">
-                   <h3 className="text-[#d4b483] font-bold mb-4 uppercase tracking-widest text-sm">Leadership Roles</h3>
-                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                     {territory.leadership.map((role, idx) => (
-                       <div key={idx} className="bg-black/20 p-3 rounded border border-[#5c4033]/30">
-                          <Label className="text-[#d4b483] text-xs uppercase mb-2 block">{role.role}</Label>
-                          <div className="space-y-2">
+               <div className="border-t border-[#5c4033]/30 pt-4">
+                 <h3 className="text-[#d4b483] font-bold mb-4 uppercase tracking-widest text-sm">Leadership Roles</h3>
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                   {territory.leadership.map((role, idx) => (
+                     <div key={idx} className="bg-black/20 p-3 rounded border border-[#5c4033]/30">
+                        <Label className="text-[#d4b483] text-xs uppercase mb-2 block">{role.role}</Label>
+                        <div className="space-y-2">
+                           <Input 
+                             placeholder="Name"
+                             className="h-8 bg-transparent border-[#5c4033]/30 text-white text-sm"
+                             value={role.name}
+                             onChange={e => {
+                               const newL = [...territory.leadership];
+                               newL[idx] = { ...newL[idx], name: e.target.value };
+                               updateTerritory(territory.id, { ...territory, leadership: newL });
+                             }}
+                           />
+                           <div className="grid grid-cols-2 gap-2">
                              <Input 
-                               placeholder="Name"
-                               className="h-8 bg-transparent border-[#5c4033]/30 text-white text-sm"
-                               value={role.name}
-                               onChange={e => {
-                                 const newL = [...territory.leadership];
-                                 newL[idx] = { ...newL[idx], name: e.target.value };
-                                 updateTerritory(territory.id, { ...territory, leadership: newL });
-                               }}
+                                placeholder="FCF Name"
+                                className="h-8 bg-transparent border-[#5c4033]/30 text-white text-xs"
+                                value={role.fcfName || ""}
+                                onChange={e => {
+                                  const newL = [...territory.leadership];
+                                  newL[idx] = { ...newL[idx], fcfName: e.target.value };
+                                  updateTerritory(territory.id, { ...territory, leadership: newL });
+                                }}
                              />
-                             <div className="grid grid-cols-2 gap-2">
-                               <Input 
-                                  placeholder="FCF Name"
-                                  className="h-8 bg-transparent border-[#5c4033]/30 text-white text-xs"
-                                  value={role.fcfName || ""}
-                                  onChange={e => {
-                                    const newL = [...territory.leadership];
-                                    newL[idx] = { ...newL[idx], fcfName: e.target.value };
-                                    updateTerritory(territory.id, { ...territory, leadership: newL });
-                                  }}
-                               />
-                               <Input 
-                                  placeholder="Notes"
-                                  className="h-8 bg-transparent border-[#5c4033]/30 text-white text-xs"
-                                  value={role.notes || ""}
-                                  onChange={e => {
-                                    const newL = [...territory.leadership];
-                                    newL[idx] = { ...newL[idx], notes: e.target.value };
-                                    updateTerritory(territory.id, { ...territory, leadership: newL });
-                                  }}
-                               />
-                             </div>
-                          </div>
-                       </div>
-                     ))}
-                   </div>
+                             <Input 
+                                placeholder="Notes"
+                                className="h-8 bg-transparent border-[#5c4033]/30 text-white text-xs"
+                                value={role.notes || ""}
+                                onChange={e => {
+                                  const newL = [...territory.leadership];
+                                  newL[idx] = { ...newL[idx], notes: e.target.value };
+                                  updateTerritory(territory.id, { ...territory, leadership: newL });
+                                }}
+                             />
+                           </div>
+                        </div>
+                     </div>
+                   ))}
                  </div>
-              </CardContent>
-            )}
-          </Card>
-        ))}
-      </div>
+               </div>
+            </CardContent>
+          )}
+        </Card>
+      ))}
     </div>
   );
 }
 
-function TrailEditor() {
-  const [steps, setSteps] = useState<TrailStep[]>(DEFAULT_TRAIL_STEPS);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("fcf_trail_data");
-    if (saved) {
-      setSteps(JSON.parse(saved));
-    }
-  }, []);
-
-  const handleSave = () => {
-    localStorage.setItem("fcf_trail_data", JSON.stringify(steps));
-    toast.success("Trail Data Saved");
-  };
-
+function TrailEditor({ steps, setSteps }: { steps: TrailStep[], setSteps: React.Dispatch<React.SetStateAction<TrailStep[]>> }) {
   const updateStep = (idx: number, field: keyof TrailStep, value: any) => {
     const newSteps = [...steps];
     newSteps[idx] = { ...newSteps[idx], [field]: value };
@@ -535,19 +475,15 @@ function TrailEditor() {
   const handleReset = () => {
     if (confirm("Reset Trail data to defaults?")) {
       setSteps(DEFAULT_TRAIL_STEPS);
-      localStorage.removeItem("fcf_trail_data");
-      toast.info("Reset to defaults");
+      toast.info("Reset to defaults (click save to finalize)");
     }
   };
 
   return (
     <div className="space-y-6 pb-20">
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end">
         <Button variant="outline" onClick={handleReset} className="border-red-900/50 text-red-400">
           <RefreshCw className="w-4 h-4 mr-2" /> Reset Defaults
-        </Button>
-        <Button onClick={handleSave} className="bg-primary text-white">
-          <Save className="w-4 h-4 mr-2" /> Save Trail Data
         </Button>
       </div>
 
@@ -555,28 +491,39 @@ function TrailEditor() {
         {steps.map((step, idx) => (
           <Card key={step.id} className="bg-[#2a1e16] border border-[#5c4033]">
             <CardHeader>
-              <div className="flex justify-between items-center">
-                 <CardTitle className="text-white text-lg font-display">Step {idx + 1}: {step.id}</CardTitle>
-                 <span className={`px-2 py-1 text-xs uppercase rounded bg-black/40 text-[#d4b483]`}>{step.level}</span>
-              </div>
+              <Input 
+                className="bg-transparent border-none text-xl font-display font-bold text-[#d4b483] focus-visible:ring-0 p-0 h-auto"
+                value={step.title}
+                onChange={e => updateStep(idx, 'title', e.target.value)}
+              />
             </CardHeader>
             <CardContent className="space-y-4">
-               <div>
-                 <Label className="text-gray-400">Title</Label>
-                 <Input 
-                   className="bg-black/20 border-[#5c4033]/50 text-white"
-                   value={step.title}
-                   onChange={e => updateStep(idx, 'title', e.target.value)}
-                 />
-               </div>
-               <div>
-                 <Label className="text-gray-400">Description</Label>
-                 <Textarea 
-                   className="bg-black/20 border-[#5c4033]/50 text-white"
-                   value={step.description}
-                   onChange={e => updateStep(idx, 'description', e.target.value)}
-                 />
-               </div>
+              <div className="space-y-2">
+                <Label className="text-gray-400">Requirements Summary</Label>
+                <Textarea 
+                  className="bg-black/20 border-[#5c4033]/50 text-white min-h-[100px]"
+                  value={step.requirements}
+                  onChange={e => updateStep(idx, 'requirements', e.target.value)}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-gray-400">Membership Fee</Label>
+                  <Input 
+                    className="bg-black/20 border-[#5c4033]/50 text-white"
+                    value={step.fee || ""}
+                    onChange={e => updateStep(idx, 'fee', e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-gray-400">Status</Label>
+                  <Input 
+                    className="bg-black/20 border-[#5c4033]/50 text-white"
+                    value={step.status || ""}
+                    onChange={e => updateStep(idx, 'status', e.target.value)}
+                  />
+                </div>
+              </div>
             </CardContent>
           </Card>
         ))}
