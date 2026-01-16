@@ -25,6 +25,11 @@ export const InteractiveTrailMap = () => {
       title: "Buckskin Workbook (2017)",
       url: "http://www.nationalfcf.com/files/workbooks/Buckskin%20Workbook%202017.pdf",
       level: "buckskin"
+    },
+    {
+      title: "Wilderness Workbook (2017)",
+      url: "http://www.nationalfcf.com/files/workbooks/Wilderness%20Workbook%202017.pdf",
+      level: "wilderness"
     }
   ];
 
