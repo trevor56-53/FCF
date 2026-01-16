@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import Layout from "@/components/layout";
@@ -14,8 +14,12 @@ import type { AuthTerritory, AuthDistrict } from "@shared/schema";
 
 export default function SignupPage() {
   const [, navigate] = useLocation();
+  const searchString = useSearch();
   const { signup, isSigningUp, user } = useAuth();
   const { toast } = useToast();
+  
+  const params = new URLSearchParams(searchString);
+  const returnTo = params.get("returnTo") || "/dashboard";
   
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -51,8 +55,13 @@ export default function SignupPage() {
     setSelectedDistrictId("");
   }, [selectedTerritoryId]);
 
+  useEffect(() => {
+    if (user) {
+      navigate(returnTo);
+    }
+  }, [user, navigate, returnTo]);
+
   if (user) {
-    navigate("/dashboard");
     return null;
   }
 
@@ -90,7 +99,7 @@ export default function SignupPage() {
         title: "Account Created!",
         description: "Welcome to FCF! Your account has been created successfully.",
       });
-      navigate("/dashboard");
+      navigate(returnTo);
     } catch (error: any) {
       toast({
         title: "Signup Failed",

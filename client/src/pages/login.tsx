@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useLocation } from "wouter";
+import { useState, useEffect } from "react";
+import { useLocation, useSearch } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
@@ -11,14 +11,23 @@ import { Loader2, LogIn } from "lucide-react";
 
 export default function LoginPage() {
   const [, navigate] = useLocation();
+  const searchString = useSearch();
   const { login, isLoggingIn, user } = useAuth();
   const { toast } = useToast();
   
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  
+  const params = new URLSearchParams(searchString);
+  const returnTo = params.get("returnTo") || "/dashboard";
+
+  useEffect(() => {
+    if (user) {
+      navigate(returnTo);
+    }
+  }, [user, navigate, returnTo]);
 
   if (user) {
-    navigate("/dashboard");
     return null;
   }
 
@@ -31,7 +40,7 @@ export default function LoginPage() {
         title: "Welcome back!",
         description: "You have been logged in successfully.",
       });
-      navigate("/dashboard");
+      navigate(returnTo);
     } catch (error: any) {
       toast({
         title: "Login Failed",

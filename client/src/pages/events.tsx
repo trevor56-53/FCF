@@ -3,9 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
+import { useAuth } from "@/hooks/use-auth";
+import { LogIn } from "lucide-react";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
 export default function EventsPage() {
+  const { user, isLoading: authLoading } = useAuth();
   const { data: eventsData } = useQuery({
     queryKey: ["/api/events"],
     queryFn: async () => {
@@ -94,11 +97,20 @@ export default function EventsPage() {
                   )}
 
                   <div className="mt-auto">
-                    <Link href={`/register/${event.id}`}>
-                      <Button className="w-full bg-primary hover:bg-primary/90 text-white font-bold tracking-widest uppercase py-6">
-                        Register for Event
-                      </Button>
-                    </Link>
+                    {user ? (
+                      <Link href={`/register/${event.id}`}>
+                        <Button className="w-full bg-primary hover:bg-primary/90 text-white font-bold tracking-widest uppercase py-6" data-testid={`button-register-${event.id}`}>
+                          Register for Event
+                        </Button>
+                      </Link>
+                    ) : (
+                      <Link href={`/login?returnTo=/register/${event.id}`}>
+                        <Button className="w-full bg-secondary hover:bg-secondary/90 text-white font-bold tracking-widest uppercase py-6 flex items-center justify-center gap-2" data-testid={`button-login-to-register-${event.id}`}>
+                          <LogIn className="w-4 h-4" />
+                          Login to Register
+                        </Button>
+                      </Link>
+                    )}
                   </div>
                 </div>
               </div>
