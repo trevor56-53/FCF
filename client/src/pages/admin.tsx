@@ -260,7 +260,7 @@ function NationalLeadershipEditor() {
 
   const handleSave = () => {
     localStorage.setItem("fcf_chapter_leadership", JSON.stringify(slots));
-    toast.success("National Leadership Saved");
+    toast.success("Finalized and added to FCF National Leadership! All changes are good to go.");
   };
 
   const handleReset = () => {
