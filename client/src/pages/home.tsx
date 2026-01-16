@@ -83,8 +83,9 @@ export default function Home() {
                 <div className="h-48 bg-secondary/30 relative">
                   {/* Placeholder for event image */}
                   <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
-                  <div className="absolute bottom-4 left-4">
-                    <span className="bg-primary text-white text-xs font-bold px-2 py-1 rounded uppercase tracking-wider">{event.type}</span>
+                  <div className="absolute bottom-4 left-4 flex flex-col gap-1">
+                    <span className="bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider w-fit">{event.type}</span>
+                    <span className="bg-black/60 text-[#d4b483] text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider w-fit">{event.price}</span>
                   </div>
                   <div className="absolute top-4 right-4 bg-background/80 backdrop-blur px-3 py-1 rounded text-center border border-white/10">
                     <span className="block text-sm font-bold text-white">{event.date.split(" ")[0]}</span>
@@ -92,9 +93,21 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="p-6">
-                  <h4 className="text-xl font-display font-bold text-white mb-2 group-hover:text-primary transition-colors">{event.title}</h4>
-                  <p className="text-gray-400 text-sm mb-6 line-clamp-2">{event.desc}</p>
-                  <Button className="w-full bg-white/5 hover:bg-white/10 text-white border border-white/10">Event Details</Button>
+                  <h4 className="text-xl font-display font-bold text-white mb-1 group-hover:text-primary transition-colors">{event.title}</h4>
+                  <p className="text-primary/80 text-xs font-bold mb-2 uppercase tracking-widest">{event.location}</p>
+                  {event.joiningTerritories && event.joiningTerritories.length > 0 && (
+                    <div className="mb-4">
+                      <p className="text-[10px] text-gray-500 uppercase font-bold mb-1">Joining Territories:</p>
+                      <div className="flex flex-wrap gap-1">
+                        {event.joiningTerritories.map(t => (
+                          <span key={t} className="text-[9px] bg-white/5 px-1.5 py-0.5 rounded text-gray-400 border border-white/10">{t}</span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <Link href={`/register/${event.id}`}>
+                    <Button className="w-full bg-white/5 hover:bg-white/10 text-white border border-white/10">Register Now</Button>
+                  </Link>
                 </div>
               </div>
             ))}

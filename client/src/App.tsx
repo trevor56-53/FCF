@@ -13,6 +13,7 @@ import ChaptersPage from "@/pages/chapters";
 import AdminDashboard from "@/pages/admin";
 import HistoryPage from "@/pages/history";
 import About from "@/pages/about";
+import Register from "@/pages/register";
 
 function Router() {
   return (
@@ -41,6 +42,7 @@ function Router() {
       <Route path="/cook-trail" component={TribesmanTrail} />
       <Route path="/blacksmith-trail" component={TribesmanTrail} />
       <Route path="/archer-trail" component={TribesmanTrail} />
+      <Route path="/register/:id" component={Register} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -85,7 +85,7 @@ function EventsEditor() {
     toast.success("Events Saved Successfully");
   };
 
-  const updateEvent = (id: string, field: keyof Event, value: string) => {
+  const updateEvent = (id: string, field: keyof Event, value: any) => {
     setEvents(prev => prev.map(e => e.id === id ? { ...e, [field]: value } : e));
   };
 
@@ -93,9 +93,10 @@ function EventsEditor() {
     const newEvent: Event = {
       id: Date.now().toString(),
       title: "New Event",
-      date: "Month Day",
-      type: "Gathering",
-      desc: "Event description..."
+      date: "Month Day, Year",
+      type: "Trace",
+      location: "Event Location",
+      price: "$0.00"
     };
     setEvents([...events, newEvent]);
   };
@@ -133,7 +134,7 @@ function EventsEditor() {
             <CardContent className="space-y-4">
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-gray-400">Date (e.g., Oct 12-14)</Label>
+                  <Label className="text-gray-400">Date</Label>
                   <Input 
                     className="bg-black/20 border-[#5c4033]/50 text-white"
                     value={event.date}
@@ -141,22 +142,47 @@ function EventsEditor() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-gray-400">Type (e.g., Training, Gathering)</Label>
-                  <Input 
-                    className="bg-black/20 border-[#5c4033]/50 text-white"
+                  <Label className="text-gray-400">Type</Label>
+                  <select 
+                    className="w-full bg-black/20 border border-[#5c4033]/50 text-white rounded-md p-2"
                     value={event.type}
                     onChange={e => updateEvent(event.id, 'type', e.target.value)}
+                  >
+                    <option value="Trace">Trace</option>
+                    <option value="Rendezvous">Rendezvous</option>
+                    <option value="Territorial Rendezvous">Territorial Rendezvous</option>
+                    <option value="Joint Territorial">Joint Territorial</option>
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-gray-400">Location</Label>
+                  <Input 
+                    className="bg-black/20 border-[#5c4033]/50 text-white"
+                    value={event.location}
+                    onChange={e => updateEvent(event.id, 'location', e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-gray-400">Price</Label>
+                  <Input 
+                    className="bg-black/20 border-[#5c4033]/50 text-white"
+                    value={event.price}
+                    onChange={e => updateEvent(event.id, 'price', e.target.value)}
                   />
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label className="text-gray-400">Description</Label>
-                <Textarea 
-                  className="bg-black/20 border-[#5c4033]/50 text-white"
-                  value={event.desc}
-                  onChange={e => updateEvent(event.id, 'desc', e.target.value)}
-                />
-              </div>
+
+              {event.type === "Joint Territorial" && (
+                <div className="space-y-2">
+                  <Label className="text-gray-400">Joining Territories (Comma separated)</Label>
+                  <Input 
+                    className="bg-black/20 border-[#5c4033]/50 text-white"
+                    placeholder="Explorers, Plainsmen, etc."
+                    value={event.joiningTerritories?.join(", ") || ""}
+                    onChange={e => updateEvent(event.id, 'joiningTerritories', e.target.value.split(",").map(t => t.trim()))}
+                  />
+                </div>
+              )}
             </CardContent>
           </Card>
         ))}

@@ -1,0 +1,111 @@
+
+import { useState, useEffect } from "react";
+import { useRoute } from "wouter";
+import Layout from "@/components/layout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { toast } from "sonner";
+import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
+import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
+
+export default function Register() {
+  const [match, params] = useRoute("/register/:id");
+  const [event, setEvent] = useState<Event | null>(null);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    chapter: "",
+    outpost: ""
+  });
+
+  useEffect(() => {
+    const saved = localStorage.getItem("fcf_site_events");
+    const events = saved ? JSON.parse(saved) : DEFAULT_EVENTS;
+    const found = events.find((e: Event) => e.id === params?.id);
+    setEvent(found);
+  }, [params?.id]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    toast.success(`Registration submitted for ${event?.title}! We will contact you soon.`);
+    window.location.href = "/";
+  };
+
+  if (!event) return null;
+
+  return (
+    <Layout>
+      <div 
+        className="min-h-screen bg-background relative flex items-center justify-center py-20"
+        style={{
+          backgroundImage: `linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url(${woodTexture})`,
+          backgroundSize: 'cover'
+        }}
+      >
+        <Card className="w-full max-w-lg bg-[#2a1e16] border border-[#5c4033] text-white">
+          <CardHeader>
+            <div className="flex justify-between items-start">
+              <div>
+                <p className="text-primary font-bold uppercase tracking-widest text-xs mb-1">{event.type}</p>
+                <CardTitle className="text-3xl font-display font-bold">{event.title}</CardTitle>
+              </div>
+              <div className="text-right">
+                <p className="text-2xl font-display font-bold text-[#d4b483]">{event.price}</p>
+                <p className="text-xs text-gray-400 uppercase tracking-widest">{event.date}</p>
+              </div>
+            </div>
+            <p className="text-gray-300 italic mt-2">Location: {event.location}</p>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label>Full Name</Label>
+                <Input 
+                  required
+                  className="bg-black/20 border-[#5c4033]/50 text-white"
+                  value={formData.name}
+                  onChange={e => setFormData({...formData, name: e.target.value})}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Email Address</Label>
+                <Input 
+                  required
+                  type="email"
+                  className="bg-black/20 border-[#5c4033]/50 text-white"
+                  value={formData.email}
+                  onChange={e => setFormData({...formData, email: e.target.value})}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Chapter</Label>
+                  <Input 
+                    required
+                    className="bg-black/20 border-[#5c4033]/50 text-white"
+                    value={formData.chapter}
+                    onChange={e => setFormData({...formData, chapter: e.target.value})}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Outpost #</Label>
+                  <Input 
+                    required
+                    className="bg-black/20 border-[#5c4033]/50 text-white"
+                    value={formData.outpost}
+                    onChange={e => setFormData({...formData, outpost: e.target.value})}
+                  />
+                </div>
+              </div>
+              <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-white font-bold tracking-widest uppercase py-6 mt-4">
+                Confirm Registration
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </Layout>
+  );
+}

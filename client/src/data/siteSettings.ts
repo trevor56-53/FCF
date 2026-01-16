@@ -2,14 +2,38 @@ export interface Event {
   id: string;
   title: string;
   date: string;
-  type: string;
-  desc: string;
+  type: "Trace" | "Rendezvous" | "Territorial Rendezvous" | "Joint Territorial";
+  location: string;
+  price: string;
+  joiningTerritories?: string[];
 }
 
 export const DEFAULT_EVENTS: Event[] = [
-  { id: "e1", title: "Frontier Adventure", date: "Oct 12-14", type: "Training", desc: "The entry point for all new members. Prove your skills." },
-  { id: "e2", title: "Buckskin Challenge", date: "Nov 05-07", type: "Advancement", desc: "Take your woodsmanship to the next level." },
-  { id: "e3", title: "Winter Trace", date: "Jan 15-17", type: "Gathering", desc: "Cold weather camping, trading, and black powder shoots." }
+  { 
+    id: "e1", 
+    title: "National Trace", 
+    date: "Oct 12-14, 2026", 
+    type: "Trace", 
+    location: "Eagle Rock Outpost", 
+    price: "$45.00" 
+  },
+  { 
+    id: "e2", 
+    title: "Regional Rendezvous", 
+    date: "Nov 05-07, 2026", 
+    type: "Rendezvous", 
+    location: "Timberline Ridge", 
+    price: "$35.00" 
+  },
+  { 
+    id: "e3", 
+    title: "Western Joint Territorial", 
+    date: "Jan 15-17, 2027", 
+    type: "Joint Territorial", 
+    location: "Canyon River Camp", 
+    price: "$60.00",
+    joiningTerritories: ["Explorers", "Plainsmen", "Trappers"]
+  }
 ];
 
 export interface ContactInfo {
