@@ -36,6 +36,8 @@ export default function AdminDashboard() {
               <TabsTrigger value="national" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">National Leadership</TabsTrigger>
               <TabsTrigger value="territories" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Territory Management</TabsTrigger>
               <TabsTrigger value="trail" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Trail of the Grizzly</TabsTrigger>
+              <TabsTrigger value="events" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Events</TabsTrigger>
+              <TabsTrigger value="contact" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Contact Info</TabsTrigger>
             </TabsList>
             
             <TabsContent value="national">
@@ -48,6 +50,20 @@ export default function AdminDashboard() {
             
             <TabsContent value="trail">
               <TrailEditor />
+            </TabsContent>
+
+            <TabsContent value="events">
+              <div className="bg-[#2a1e16] border border-[#5c4033] p-8 rounded-lg text-center">
+                <h2 className="text-xl font-display font-bold text-[#d4b483] mb-4 uppercase">Event Management</h2>
+                <p className="text-gray-400 font-serif">Integration for live event management is coming soon. You can currently edit existing events in the home page code.</p>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="contact">
+              <div className="bg-[#2a1e16] border border-[#5c4033] p-8 rounded-lg text-center">
+                <h2 className="text-xl font-display font-bold text-[#d4b483] mb-4 uppercase">National Contact Info</h2>
+                <p className="text-gray-400 font-serif">Global contact settings management is currently being finalized.</p>
+              </div>
             </TabsContent>
           </Tabs>
         </div>

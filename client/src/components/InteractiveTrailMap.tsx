@@ -106,12 +106,12 @@ export const InteractiveTrailMap = () => {
       </div>
 
       {/* Map Container */}
-      <div className="relative w-full max-w-5xl aspect-[4/5] md:aspect-[16/9] shadow-2xl rounded-xl overflow-hidden mt-20 md:mt-8 mx-4 border-4 border-[#3a2718]">
+      <div className="relative w-full max-w-6xl aspect-[16/9] shadow-2xl rounded-xl overflow-hidden mt-20 md:mt-8 mx-4 border-4 border-[#3a2718]">
         {/* Background Image */}
         <img 
           src={mapImage} 
           alt="Trail Map" 
-          className="absolute inset-0 w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover scale-110"
         />
 
         {/* Overlay Gradients for Mood */}
@@ -130,9 +130,9 @@ export const InteractiveTrailMap = () => {
         </svg>
 
         {/* Region Labels */}
-        <div className="absolute pointer-events-none z-0" style={{ top: '85%', left: '25%' }}>
-          <div className="bg-[#d4b483] text-[#3a2718] px-4 py-2 rounded-sm shadow-lg border-2 border-[#5c4033] transform -rotate-2 text-center opacity-90">
-            <h3 className="font-display font-bold text-lg md:text-2xl uppercase tracking-widest leading-none">Frontiersman</h3>
+        <div className="absolute pointer-events-none z-0" style={{ top: '82%', left: '30%' }}>
+          <div className="bg-[#d4b483] text-[#3a2718] px-4 py-2 rounded-sm shadow-lg border-2 border-[#5c4033] text-center opacity-90">
+            <h3 className="font-display font-bold text-lg md:text-2xl uppercase tracking-widest leading-none">Frontiersmen</h3>
             <p className="font-serif italic text-xs md:text-sm font-bold">Enter the Trail</p>
           </div>
         </div>
@@ -144,7 +144,7 @@ export const InteractiveTrailMap = () => {
           </div>
         </div>
 
-        <div className="absolute pointer-events-none z-0" style={{ top: '25%', left: '30%' }}>
+        <div className="absolute pointer-events-none z-0" style={{ top: '25%', left: '20%' }}>
           <div className="bg-[#d4b483] text-[#3a2718] px-4 py-2 rounded-sm shadow-lg border-2 border-[#5c4033] transform -rotate-1 text-center opacity-90">
             <h3 className="font-display font-bold text-lg md:text-2xl uppercase tracking-widest leading-none">Wilderness</h3>
             <p className="font-serif italic text-xs md:text-sm font-bold">Lead the Way</p>
