@@ -1,17 +1,19 @@
 
 import { useState, useEffect } from "react";
-import { useRoute } from "wouter";
+import { useRoute, useLocation } from "wouter";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
+import { X } from "lucide-react";
 import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
 export default function Register() {
   const [match, params] = useRoute("/register/:id");
+  const [, setLocation] = useLocation();
   const [event, setEvent] = useState<Event | null>(null);
   const [formData, setFormData] = useState({
     name: "",
@@ -30,7 +32,11 @@ export default function Register() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     toast.success(`Registration submitted for ${event?.title}! We will contact you soon.`);
-    window.location.href = "/";
+    setLocation("/");
+  };
+
+  const handleClose = () => {
+    setLocation("/");
   };
 
   if (!event) return null;
@@ -38,15 +44,25 @@ export default function Register() {
   return (
     <Layout>
       <div 
-        className="min-h-screen bg-background relative flex items-center justify-center py-20"
+        className="min-h-screen bg-background relative flex items-center justify-center py-20 px-4"
+        onClick={handleClose}
         style={{
           backgroundImage: `linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url(${woodTexture})`,
           backgroundSize: 'cover'
         }}
       >
-        <Card className="w-full max-w-lg bg-[#2a1e16] border border-[#5c4033] text-white">
+        <Card 
+          className="w-full max-w-lg bg-[#2a1e16] border border-[#5c4033] text-white relative z-10"
+          onClick={e => e.stopPropagation()}
+        >
+          <button 
+            onClick={handleClose}
+            className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors p-1"
+          >
+            <X className="w-6 h-6" />
+          </button>
           <CardHeader>
-            <div className="flex justify-between items-start">
+            <div className="flex justify-between items-start mr-8">
               <div>
                 <p className="text-primary font-bold uppercase tracking-widest text-xs mb-1">{event.type}</p>
                 <CardTitle className="text-3xl font-display font-bold">{event.title}</CardTitle>

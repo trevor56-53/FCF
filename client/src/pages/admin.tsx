@@ -170,6 +170,15 @@ function EventsEditor() {
                     onChange={e => updateEvent(event.id, 'price', e.target.value)}
                   />
                 </div>
+                <div className="space-y-2">
+                  <Label className="text-gray-400">Image URL (Poster/Banner)</Label>
+                  <Input 
+                    className="bg-black/20 border-[#5c4033]/50 text-white"
+                    placeholder="https://example.com/image.jpg"
+                    value={event.imageUrl || ""}
+                    onChange={e => updateEvent(event.id, 'imageUrl', e.target.value)}
+                  />
+                </div>
               </div>
 
               {event.type === "Joint Territorial" && (

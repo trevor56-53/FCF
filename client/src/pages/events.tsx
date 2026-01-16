@@ -1,0 +1,99 @@
+
+import { useState, useEffect } from "react";
+import { Link } from "wouter";
+import Layout from "@/components/layout";
+import { Button } from "@/components/ui/button";
+import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
+import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
+
+export default function EventsPage() {
+  const [events, setEvents] = useState<Event[]>(DEFAULT_EVENTS);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("fcf_site_events");
+    if (saved) {
+      setEvents(JSON.parse(saved));
+    }
+  }, []);
+
+  return (
+    <Layout>
+      <div 
+        className="min-h-screen bg-background relative"
+        style={{
+          backgroundImage: `linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.9)), url(${woodTexture})`,
+          backgroundSize: 'cover',
+          backgroundAttachment: 'fixed'
+        }}
+      >
+        <div className="container mx-auto px-6 py-20 relative z-10">
+          <div className="text-center mb-16">
+            <h1 className="text-5xl md:text-6xl font-display font-bold text-white mb-4">Upcoming Events</h1>
+            <p className="text-gray-400 font-serif text-lg">Join the brotherhood in the next frontier gathering.</p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            {events.map((event) => (
+              <div key={event.id} className="group bg-[#2a1e16] border border-[#5c4033] rounded-lg overflow-hidden hover:border-primary transition-all flex flex-col h-full shadow-2xl">
+                <div className="h-56 relative overflow-hidden">
+                  {event.imageUrl ? (
+                    <img 
+                      src={event.imageUrl} 
+                      alt={event.title} 
+                      className="w-full h-full object-cover transition-transform group-hover:scale-110 duration-500"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-secondary/30 flex items-center justify-center">
+                      <span className="text-[#5c4033] font-display text-2xl uppercase tracking-widest">{event.type}</span>
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#2a1e16] to-transparent opacity-80" />
+                  <div className="absolute bottom-4 left-4">
+                    <span className="bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">{event.type}</span>
+                  </div>
+                </div>
+                
+                <div className="p-6 flex-grow flex flex-col">
+                  <div className="flex justify-between items-start mb-4">
+                    <h3 className="text-2xl font-display font-bold text-white leading-none">{event.title}</h3>
+                    <span className="text-[#d4b483] font-bold">{event.price}</span>
+                  </div>
+                  
+                  <div className="space-y-2 mb-6 text-sm">
+                    <div className="flex justify-between border-b border-[#5c4033]/30 pb-1">
+                      <span className="text-gray-400 uppercase tracking-tighter">Date</span>
+                      <span className="text-white font-medium">{event.date}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-[#5c4033]/30 pb-1">
+                      <span className="text-gray-400 uppercase tracking-tighter">Location</span>
+                      <span className="text-white font-medium">{event.location}</span>
+                    </div>
+                  </div>
+
+                  {event.joiningTerritories && event.joiningTerritories.length > 0 && (
+                    <div className="mb-6">
+                      <p className="text-[10px] text-gray-500 uppercase font-bold mb-2">Joining Territories:</p>
+                      <div className="flex flex-wrap gap-1">
+                        {event.joiningTerritories.map(t => (
+                          <span key={t} className="text-[10px] bg-black/40 px-2 py-0.5 rounded text-[#d4b483] border border-[#5c4033]/50">{t}</span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mt-auto">
+                    <Link href={`/register/${event.id}`}>
+                      <Button className="w-full bg-primary hover:bg-primary/90 text-white font-bold tracking-widest uppercase py-6">
+                        Register for Event
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Layout>
+  );
+}

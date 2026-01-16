@@ -81,8 +81,17 @@ export default function Home() {
             {events.map((event, i) => (
               <div key={event.id || i} className="group bg-card border border-white/5 rounded-lg overflow-hidden hover:border-primary/50 transition-all">
                 <div className="h-48 bg-secondary/30 relative">
-                  {/* Placeholder for event image */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
+                  {/* Background Image */}
+                  {event.imageUrl ? (
+                    <img 
+                      src={event.imageUrl} 
+                      alt={event.title} 
+                      className="absolute inset-0 w-full h-full object-cover transition-transform group-hover:scale-110 duration-500"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
+                  )}
+                  <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors duration-300" />
                   <div className="absolute bottom-4 left-4 flex flex-col gap-1">
                     <span className="bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider w-fit">{event.type}</span>
                     <span className="bg-black/60 text-[#d4b483] text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider w-fit">{event.price}</span>

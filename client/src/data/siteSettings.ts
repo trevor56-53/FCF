@@ -5,6 +5,7 @@ export interface Event {
   type: "Trace" | "Rendezvous" | "Territorial Rendezvous" | "Joint Territorial";
   location: string;
   price: string;
+  imageUrl?: string;
   joiningTerritories?: string[];
 }
 
