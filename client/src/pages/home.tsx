@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
@@ -6,8 +6,18 @@ import { motion } from "framer-motion";
 import { Flame } from "lucide-react";
 import heroImage from "@assets/generated_images/dark_forest_campfire_scene_with_rugged_atmosphere.png";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
+import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
 
 export default function Home() {
+  const [events, setEvents] = useState<Event[]>(DEFAULT_EVENTS);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("fcf_site_events");
+    if (saved) {
+      setEvents(JSON.parse(saved));
+    }
+  }, []);
+
   return (
     <Layout>
       {/* Hero Section */}
@@ -68,12 +78,8 @@ export default function Home() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              { title: "Frontier Adventure", date: "Oct 12-14", type: "Training", desc: "The entry point for all new members. Prove your skills." },
-              { title: "Buckskin Challenge", date: "Nov 05-07", type: "Advancement", desc: "Take your woodsmanship to the next level." },
-              { title: "Winter Trace", date: "Jan 15-17", type: "Gathering", desc: "Cold weather camping, trading, and black powder shoots." }
-            ].map((event, i) => (
-              <div key={i} className="group bg-card border border-white/5 rounded-lg overflow-hidden hover:border-primary/50 transition-all">
+            {events.map((event, i) => (
+              <div key={event.id || i} className="group bg-card border border-white/5 rounded-lg overflow-hidden hover:border-primary/50 transition-all">
                 <div className="h-48 bg-secondary/30 relative">
                   {/* Placeholder for event image */}
                   <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
@@ -87,7 +93,7 @@ export default function Home() {
                 </div>
                 <div className="p-6">
                   <h4 className="text-xl font-display font-bold text-white mb-2 group-hover:text-primary transition-colors">{event.title}</h4>
-                  <p className="text-gray-400 text-sm mb-6">{event.desc}</p>
+                  <p className="text-gray-400 text-sm mb-6 line-clamp-2">{event.desc}</p>
                   <Button className="w-full bg-white/5 hover:bg-white/10 text-white border border-white/10">Event Details</Button>
                 </div>
               </div>

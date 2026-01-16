@@ -2,11 +2,13 @@ import { Link, useLocation } from "wouter";
 import { Flame, Map, Calendar, BookOpen, Menu, X, History, Lock } from "lucide-react";
 import { useState, useEffect } from "react";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
+import { DEFAULT_CONTACT, ContactInfo } from "@/data/siteSettings";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [contact, setContact] = useState<ContactInfo>(DEFAULT_CONTACT);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -14,6 +16,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("fcf_site_contact");
+    if (saved) {
+      setContact(JSON.parse(saved));
+    }
   }, []);
 
   const navLinks = [
@@ -152,14 +161,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <li><Link href="/chapters"><a className="hover:text-white transition-colors">Find a Chapter</a></Link></li>
               <li>District Leaders</li>
               <li>National Office</li>
-              <li>support@fcf.org</li>
+              <li>{contact.email}</li>
             </ul>
           </div>
 
           <div>
             <h4 className="font-display font-bold text-lg mb-6 text-primary">Motto</h4>
-            <p className="text-xl font-display italic text-white/90">"Ad Dare Servire"</p>
-            <p className="text-sm text-primary mt-2 uppercase tracking-widest font-bold">To Give and To Serve</p>
+            <p className="text-xl font-display italic text-white/90">"{contact.motto}"</p>
+            <p className="text-sm text-primary mt-2 uppercase tracking-widest font-bold">{contact.mottoTranslation}</p>
           </div>
         </div>
         <div className="container mx-auto px-6 mt-16 pt-8 border-t border-white/10 text-center text-gray-500 text-xs">
