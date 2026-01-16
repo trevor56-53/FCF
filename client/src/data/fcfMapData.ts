@@ -61,7 +61,16 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
       { role: "Territorial Scout", name: "Ezekiel Taylor", fcfName: "Sparrow", notes: "Sierra Grizzley (2025-2027)" }
     ],
     contact: { email: "", phone: "" },
-    chapters: [], 
+    chapters: [
+      { name: "El Dorado", location: "Southern Pacific Latin", leadership: blankChapterLeadership() },
+      { name: "Gila River", location: "Arizona", leadership: blankChapterLeadership() },
+      { name: "Grand Canyon", location: "Southwest", leadership: blankChapterLeadership() },
+      { name: "High Sierra", location: "Northern Pacific Latin", leadership: blankChapterLeadership() },
+      { name: "Kamehameha", location: "Hawaii", leadership: blankChapterLeadership() },
+      { name: "Kit Carson", location: "Rocky Mountain", leadership: blankChapterLeadership() },
+      { name: "Sequoia", location: "Southern California", leadership: blankChapterLeadership() },
+      { name: "Sierra Grizzly", location: "Northern California/Nevada", leadership: blankChapterLeadership() }
+    ], 
     camps: []
   },
   trappers: {
@@ -74,7 +83,14 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
       { role: "Territorial Scout", name: "", fcfName: "", notes: "No 2025-2027 entry listed" }
     ],
     contact: { email: "", phone: "" },
-    chapters: [],
+    chapters: [
+      { name: "Chief Washakie", location: "Wyoming", leadership: blankChapterLeadership() },
+      { name: "Denali Frontiersmen", location: "Alaska", leadership: blankChapterLeadership() },
+      { name: "Hudson Bay", location: "Oregon", leadership: blankChapterLeadership() },
+      { name: "Jim Bridger", location: "Southern Idaho", leadership: blankChapterLeadership() },
+      { name: "Little Big Horn", location: "Montana", leadership: blankChapterLeadership() },
+      { name: "Marcus Whitman", location: "Northwest", leadership: blankChapterLeadership() }
+    ],
     camps: []
   },
   plainsmen: {
@@ -88,14 +104,16 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
     ],
     contact: { email: "", phone: "" },
     chapters: [
-      { name: "El Rio Colorado", location: "Central Latin", leadership: blankChapterLeadership() },
-      { name: "Azteca", location: "Texas Louisiana", leadership: blankChapterLeadership() },
+      { name: "Los Azteca", location: "South Central Hispanic", leadership: blankChapterLeadership() },
+      { name: "El Rio Colorado", location: "Central", leadership: blankChapterLeadership() },
+      { name: "El Vaquero", location: "Texas Gulf Hispanic", leadership: blankChapterLeadership() },
       { name: "Hawken Rifle", location: "Kansas", leadership: blankChapterLeadership() },
-      { name: "Jedediah Strong Smith", location: "New Mexico", leadership: blankChapterLeadership() },
-      { name: "Shawnee Trail", location: "North Texas", leadership: blankChapterLeadership() },
       { name: "Indian Nation", location: "Oklahoma", leadership: blankChapterLeadership() },
-      { name: "Texas Independence", location: "South Texas", leadership: blankChapterLeadership() },
-      { name: "Palo Duro", location: "West Texas", leadership: blankChapterLeadership() }
+      { name: "Jedediah Strong Smith", location: "New Mexico", leadership: blankChapterLeadership() },
+      { name: "Juan Sequin", location: "Texas Louisiana Hispanic", leadership: blankChapterLeadership() },
+      { name: "Palo Duro", location: "West Texas", leadership: blankChapterLeadership() },
+      { name: "Shawnee Trail", location: "North Texas", leadership: blankChapterLeadership() },
+      { name: "Texas Independence", location: "South Texas", leadership: blankChapterLeadership() }
     ],
     camps: []
   },
@@ -109,7 +127,15 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
       { role: "Territorial Scout", name: "", fcfName: "", notes: "No 2025-2027 entry listed" }
     ],
     contact: { email: "", phone: "" },
-    chapters: [],
+    chapters: [
+      { name: "Chippewa", location: "Wisconsin/N. Michigan", leadership: blankChapterLeadership() },
+      { name: "Davy Crockett", location: "Iowa", leadership: blankChapterLeadership() },
+      { name: "Fort Kearney", location: "Nebraska", leadership: blankChapterLeadership() },
+      { name: "Hugh Glass", location: "South Dakota", leadership: blankChapterLeadership() },
+      { name: "Lewis and Clark", location: "Northern Missouri", leadership: blankChapterLeadership() },
+      { name: "North Star", location: "Minnesota", leadership: blankChapterLeadership() },
+      { name: "Rough Riders", location: "North Dakota", leadership: blankChapterLeadership() }
+    ],
     camps: ["Camp Jo-Ota (Clarence, MO)"]
   },
   voyagers_rivermen: {
@@ -123,7 +149,21 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
       { role: "Territorial Scout", name: "Parker Smith", fcfName: "Soaring Eagle", notes: "Voyagers (2023-2025)" }
     ],
     contact: { email: "", phone: "" },
-    chapters: [], 
+    chapters: [
+      // Rivermen Chapters
+      { name: "Choctaw", location: "Mississippi", leadership: blankChapterLeadership() },
+      { name: "Daniel Boone", location: "Southern Missouri", leadership: blankChapterLeadership() },
+      { name: "Jim Bowie", location: "Louisiana", leadership: blankChapterLeadership() },
+      { name: "Quapaw", location: "Arkansas", leadership: blankChapterLeadership() },
+      { name: "Volunteer", location: "Tennessee", leadership: blankChapterLeadership() },
+      // Voyagers Chapters
+      { name: "Abe Lincoln", location: "Illinois", leadership: blankChapterLeadership() },
+      { name: "Coureur de Bois", location: "Ohio", leadership: blankChapterLeadership() },
+      { name: "El Vaqueros", location: "Midwest Latin", leadership: blankChapterLeadership() },
+      { name: "Henry Schoolcraft", location: "Michigan", leadership: blankChapterLeadership() },
+      { name: "Long Rifle", location: "Kentucky", leadership: blankChapterLeadership() },
+      { name: "Simon Kenton", location: "Indiana", leadership: blankChapterLeadership() }
+    ], 
     camps: ["Camp Dubois (Illinois)"]
   },
   riflemen: {
@@ -136,7 +176,17 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
       { role: "Territorial Scout", name: "Timothy Church", fcfName: "Problee", notes: "Creek Chapter (2023-2025)" }
     ],
     contact: { email: "", phone: "" },
-    chapters: [],
+    chapters: [
+      { name: "Agueybana", location: "Puerto Rico", leadership: blankChapterLeadership() },
+      { name: "Appalachee", location: "West Florida", leadership: blankChapterLeadership() },
+      { name: "Creek", location: "Alabama", leadership: blankChapterLeadership() },
+      { name: "Cheroqui", location: "Southern Latin", leadership: blankChapterLeadership() },
+      { name: "Okefenokee", location: "Georgia", leadership: blankChapterLeadership() },
+      { name: "Old Hickory", location: "North Carolina", leadership: blankChapterLeadership() },
+      { name: "Ponce de Leon", location: "Florida Multicultural", leadership: blankChapterLeadership() },
+      { name: "Seminole", location: "Peninsular Florida", leadership: blankChapterLeadership() },
+      { name: "Swamp Fox", location: "South Carolina", leadership: blankChapterLeadership() }
+    ],
     camps: ["Camp Wilderness (Fort Meade, FL)"]
   },
   colonials: {
@@ -150,7 +200,14 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
     ],
     contact: { email: "", phone: "" },
     chapters: [
-      { name: "George Washington Chapter", leadership: blankChapterLeadership() }
+      { name: "Adirondack", location: "New York", leadership: blankChapterLeadership() },
+      { name: "Blue Ridge", location: "Potomac", leadership: blankChapterLeadership() },
+      { name: "George Washington", location: "Penn/Delaware", leadership: blankChapterLeadership() },
+      { name: "John Fenwick", location: "New Jersey", leadership: blankChapterLeadership() },
+      { name: "Kanawha", location: "Appalachian", leadership: blankChapterLeadership() },
+      { name: "Kings Pine", location: "Northern New England", leadership: blankChapterLeadership() },
+      { name: "Minutemen", location: "Southern New England", leadership: blankChapterLeadership() },
+      { name: "Pathfinder", location: "Spanish Eastern", leadership: blankChapterLeadership() }
     ],
     camps: []
   },

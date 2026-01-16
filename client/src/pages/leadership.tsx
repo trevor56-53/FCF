@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { LeadershipSlotCard } from "@/components/LeadershipSlotCard";
 import { DEFAULT_LEADERSHIP_SLOTS, Slot } from "@/data/chapterLeadershipDefaults";
-import { Lock, Unlock, RefreshCw, Save, ShieldAlert } from "lucide-react";
+import { Lock, Unlock, RefreshCw, Save, ShieldAlert, History } from "lucide-react";
 import { toast } from "sonner";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
@@ -47,6 +47,13 @@ export default function Leadership() {
             </div>
 
             <div className="flex gap-3">
+               <Link href="/history">
+                <Button 
+                  className="bg-[#d4b483]/10 hover:bg-[#d4b483]/20 text-[#d4b483] border border-[#d4b483]/30"
+                >
+                  <History className="w-4 h-4 mr-2" /> View Archives
+                </Button>
+               </Link>
                <Link href="/admin">
                 <Button 
                   className="bg-white/10 hover:bg-white/20 text-white border border-white/10"

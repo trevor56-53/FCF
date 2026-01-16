@@ -11,6 +11,7 @@ import TribesmanTrail from "@/pages/tribesman-trail";
 import Leadership from "@/pages/leadership";
 import ChaptersPage from "@/pages/chapters";
 import AdminDashboard from "@/pages/admin";
+import HistoryPage from "@/pages/history";
 
 function Router() {
   return (
@@ -21,6 +22,7 @@ function Router() {
       <Route path="/leadership" component={Leadership} />
       <Route path="/chapters" component={ChaptersPage} />
       <Route path="/admin" component={AdminDashboard} />
+      <Route path="/history" component={HistoryPage} />
       <Route path="/tribesman-trail" component={TribesmanTrail} />
       <Route path="/scrivener-trail" component={TribesmanTrail} />
       <Route path="/rifleman-trail" component={TribesmanTrail} />
