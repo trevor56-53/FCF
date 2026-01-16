@@ -1,14 +1,22 @@
 import { Link, useLocation } from "wouter";
-import { Flame, Map as MapIcon, Calendar, BookOpen, Menu, X, History, Lock, Users } from "lucide-react";
+import { Flame, Map as MapIcon, Calendar, BookOpen, Menu, X, History, Lock, Users, LogIn, LogOut } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { DEFAULT_CONTACT, ContactInfo } from "@/data/siteSettings";
+import { useAuth } from "@/hooks/use-auth";
+
+const ROLE_LEVELS = {
+  SUPER_ADMIN: 5
+};
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user } = useAuth();
+  
+  const isAdmin = user && user.role >= ROLE_LEVELS.SUPER_ADMIN;
 
   const { data: settingsData } = useQuery({
     queryKey: ["/api/settings"],
@@ -65,11 +73,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 </span>
               </div>
             </Link>
-            <Link href="/admin">
-              <div className="text-white/20 hover:text-primary transition-colors p-1 relative z-[110] cursor-pointer" aria-label="Admin Dashboard">
-                <Lock className="w-4 h-4" />
-              </div>
-            </Link>
+            {isAdmin && (
+              <Link href="/admin">
+                <div className="text-white/20 hover:text-primary transition-colors p-1 relative z-[110] cursor-pointer" aria-label="Admin Dashboard">
+                  <Lock className="w-4 h-4" />
+                </div>
+              </Link>
+            )}
           </div>
 
           <div className="flex items-center gap-4">
