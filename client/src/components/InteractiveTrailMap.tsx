@@ -7,128 +7,25 @@ import { Progress } from "@/components/ui/progress";
 import mapImage from "@assets/generated_images/detailed_vertical_fantasy_map_with_river_waterfalls_and_three_distinct_regions.png";
 import confetti from "canvas-confetti";
 
-// --- Types ---
-type StepStatus = "locked" | "open" | "completed";
-
-interface TrailStep {
-  id: string;
-  title: string;
-  description: string;
-  level: "frontiersman" | "buckskin" | "wilderness";
-  position: { top: number; left: number }; // Percentage coordinates
-}
-
-// --- Data ---
-const TRAIL_STEPS: TrailStep[] = [
-  // Frontiersman (Bottom Right - Start)
-  {
-    id: "f1",
-    title: "Age Requirement Met",
-    description: "Be at least 11 years old and a graduate of the 5th grade.",
-    level: "frontiersman",
-    position: { top: 92, left: 75 }
-  },
-  {
-    id: "f2",
-    title: "Frontier Adventure Completed",
-    description: "Complete the Frontier Adventure event.",
-    level: "frontiersman",
-    position: { top: 88, left: 85 }
-  },
-  {
-    id: "f3",
-    title: "Active in Chartered Outpost",
-    description: "Be an active member in a chartered outpost.",
-    level: "frontiersman",
-    position: { top: 85, left: 60 }
-  },
-  {
-    id: "f4",
-    title: "Camping Merit Earned",
-    description: "Earn the Camping merit.",
-    level: "frontiersman",
-    position: { top: 80, left: 72 }
-  },
-  {
-    id: "f5",
-    title: "First Aid Merit Earned",
-    description: "Earn the First Aid merit.",
-    level: "frontiersman",
-    position: { top: 76, left: 55 } // Crossing the river
-  },
-
-  // Buckskin (Middle Left)
-  {
-    id: "b1",
-    title: "1 Year FCF Membership",
-    description: "Be an active FCF member for at least one year.",
-    level: "buckskin",
-    position: { top: 62, left: 35 }
-  },
-  {
-    id: "b2",
-    title: "Company Trapper Achieved",
-    description: "Earn the Trappers Brigade Company Trapper status.",
-    level: "buckskin",
-    position: { top: 58, left: 22 }
-  },
-  {
-    id: "b3",
-    title: "Buckskin Workbook Complete",
-    description: "Complete the Buckskin workbook requirements.",
-    level: "buckskin",
-    position: { top: 52, left: 30 }
-  },
-  {
-    id: "b4",
-    title: "Buckskin Advancement Camp",
-    description: "Attend and complete the Buckskin Advancement Camp.",
-    level: "buckskin",
-    position: { top: 46, left: 25 }
-  },
-
-  // Wilderness (Top Right - Summit)
-  {
-    id: "w1",
-    title: "2 Year FCF Membership",
-    description: "Be an active FCF member for at least two years.",
-    level: "wilderness",
-    position: { top: 35, left: 60 }
-  },
-  {
-    id: "w2",
-    title: "Wilderness Vigil Completed",
-    description: "Complete the Wilderness Vigil.",
-    level: "wilderness",
-    position: { top: 30, left: 78 }
-  },
-  {
-    id: "w3",
-    title: "Bourgeois Trapper Achieved",
-    description: "Earn the Trappers Brigade Bourgeois Trapper status.",
-    level: "wilderness",
-    position: { top: 24, left: 65 }
-  },
-  {
-    id: "w4",
-    title: "Assisted Frontier Adventure",
-    description: "Assist in conducting a Frontier Adventure event.",
-    level: "wilderness",
-    position: { top: 18, left: 78 }
-  },
-  {
-    id: "w5",
-    title: "Mentored New FCF Member",
-    description: "Mentor a new member into FCF.",
-    level: "wilderness",
-    position: { top: 10, left: 85 } // Summit Torch
-  }
-];
+import { DEFAULT_TRAIL_STEPS, TrailStep } from "@/data/trailData";
 
 export const InteractiveTrailMap = () => {
   const [completedSteps, setCompletedSteps] = useState<string[]>([]);
   const [selectedStep, setSelectedStep] = useState<TrailStep | null>(null);
   const [showSummitMessage, setShowSummitMessage] = useState(false);
+  const [steps, setSteps] = useState<TrailStep[]>(DEFAULT_TRAIL_STEPS);
+
+  // Load steps from local storage (admin edits)
+  useEffect(() => {
+    const savedSteps = localStorage.getItem("fcf_trail_data");
+    if (savedSteps) {
+      try {
+        setSteps(JSON.parse(savedSteps));
+      } catch (e) {
+        console.error("Failed to parse saved trail steps", e);
+      }
+    }
+  }, []);
 
   // Load progress
   useEffect(() => {
@@ -140,7 +37,7 @@ export const InteractiveTrailMap = () => {
 
   // Check for summit completion
   useEffect(() => {
-    const allIds = TRAIL_STEPS.map(s => s.id);
+    const allIds = steps.map(s => s.id);
     const isAllComplete = allIds.every(id => completedSteps.includes(id));
     if (isAllComplete && !showSummitMessage) {
       setShowSummitMessage(true);
@@ -150,7 +47,7 @@ export const InteractiveTrailMap = () => {
         origin: { y: 0.3 }
       });
     }
-  }, [completedSteps]);
+  }, [completedSteps, steps]);
 
   const toggleStep = (id: string) => {
     let newSteps;
@@ -164,7 +61,7 @@ export const InteractiveTrailMap = () => {
   };
 
   const getLevelProgress = (level: "frontiersman" | "buckskin" | "wilderness") => {
-    const levelSteps = TRAIL_STEPS.filter(s => s.level === level);
+    const levelSteps = steps.filter(s => s.level === level);
     const completedLevelSteps = levelSteps.filter(s => completedSteps.includes(s.id));
     return (completedLevelSteps.length / levelSteps.length) * 100;
   };
@@ -223,7 +120,7 @@ export const InteractiveTrailMap = () => {
         {/* Connection Lines (SVG) */}
         <svg className="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-50">
           <polyline 
-            points={TRAIL_STEPS.map(s => `${s.position.left},${s.position.top}`).join(" ")}
+            points={steps.map(s => `${s.position.left},${s.position.top}`).join(" ")}
             fill="none" 
             stroke="white" 
             strokeWidth="2" 
@@ -268,10 +165,10 @@ export const InteractiveTrailMap = () => {
         </div>
 
         {/* Nodes */}
-        {TRAIL_STEPS.map((step, index) => {
+        {steps.map((step, index) => {
           const unlocked = isLevelUnlocked(step.level);
           const completed = completedSteps.includes(step.id);
-          const current = unlocked && !completed && (index === 0 || completedSteps.includes(TRAIL_STEPS[index - 1].id));
+          const current = unlocked && !completed && (index === 0 || completedSteps.includes(steps[index - 1].id));
           
           let statusColor = "bg-gray-800 border-gray-600 text-gray-400"; // Locked
           if (completed) statusColor = "bg-green-600 border-green-400 text-white shadow-[0_0_15px_rgba(34,197,94,0.6)]";

@@ -1,0 +1,330 @@
+
+import { useState, useEffect } from "react";
+import Layout from "@/components/layout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+import { Save, RefreshCw, ChevronDown, ChevronRight } from "lucide-react";
+
+// Types
+import { DEFAULT_LEADERSHIP_SLOTS, Slot } from "@/data/chapterLeadershipDefaults";
+import { TERRITORY_META, TerritoryMeta } from "@/data/fcfMapData";
+import { DEFAULT_TRAIL_STEPS, TrailStep } from "@/data/trailData";
+import { LeadershipSlotCard } from "@/components/LeadershipSlotCard";
+import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
+
+export default function AdminDashboard() {
+  return (
+    <Layout>
+      <div 
+        className="min-h-screen bg-background relative"
+        style={{
+          backgroundImage: `linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.9)), url(${woodTexture})`,
+          backgroundSize: 'cover',
+          backgroundAttachment: 'fixed'
+        }}
+      >
+        <div className="container mx-auto px-6 py-12 relative z-10">
+          <h1 className="text-4xl font-display font-bold text-white mb-6">Admin Dashboard</h1>
+          
+          <Tabs defaultValue="national" className="w-full">
+            <TabsList className="bg-[#3a2718]/50 border border-[#5c4033] mb-8">
+              <TabsTrigger value="national" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">National Leadership</TabsTrigger>
+              <TabsTrigger value="territories" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Territory Management</TabsTrigger>
+              <TabsTrigger value="trail" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Trail of the Grizzly</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="national">
+              <NationalLeadershipEditor />
+            </TabsContent>
+            
+            <TabsContent value="territories">
+              <TerritoryEditor />
+            </TabsContent>
+            
+            <TabsContent value="trail">
+              <TrailEditor />
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
+    </Layout>
+  );
+}
+
+// --- Subcomponents ---
+
+function NationalLeadershipEditor() {
+  const [slots, setSlots] = useState<Slot[]>([]);
+  
+  useEffect(() => {
+    const saved = localStorage.getItem("fcf_chapter_leadership");
+    if (saved) {
+      setSlots(JSON.parse(saved));
+    } else {
+      setSlots(DEFAULT_LEADERSHIP_SLOTS);
+    }
+  }, []);
+
+  const handleFieldChange = (id: string, field: keyof Slot, value: string) => {
+    setSlots(current => 
+      current.map(slot => 
+        slot.id === id ? { ...slot, [field]: value } : slot
+      )
+    );
+  };
+
+  const handleSave = () => {
+    localStorage.setItem("fcf_chapter_leadership", JSON.stringify(slots));
+    toast.success("National Leadership Saved");
+  };
+
+  const handleReset = () => {
+    if (confirm("Reset to default?")) {
+      setSlots(DEFAULT_LEADERSHIP_SLOTS);
+      localStorage.removeItem("fcf_chapter_leadership");
+      toast.info("Reset to defaults");
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" onClick={handleReset} className="border-red-900/50 text-red-400">
+          <RefreshCw className="w-4 h-4 mr-2" /> Reset
+        </Button>
+        <Button onClick={handleSave} className="bg-primary text-white">
+          <Save className="w-4 h-4 mr-2" /> Save Changes
+        </Button>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {slots.map((slot) => (
+          <LeadershipSlotCard
+            key={slot.id}
+            slot={slot}
+            isEditing={true}
+            onChange={handleFieldChange}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TerritoryEditor() {
+  const [territories, setTerritories] = useState<Record<string, TerritoryMeta>>(TERRITORY_META);
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("fcf_territory_data");
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        // Merge
+        const merged = { ...TERRITORY_META };
+        Object.keys(parsed).forEach(key => {
+          if (Object.prototype.hasOwnProperty.call(merged, key)) {
+             // @ts-ignore
+             merged[key] = { ...merged[key], ...parsed[key] };
+          }
+        });
+        setTerritories(merged);
+      } catch (e) {
+        console.error("Failed", e);
+      }
+    }
+  }, []);
+
+  const handleSave = () => {
+    localStorage.setItem("fcf_territory_data", JSON.stringify(territories));
+    toast.success("Territories Saved");
+  };
+
+  const updateTerritory = (tId: string, newData: TerritoryMeta) => {
+    setTerritories(prev => ({
+      ...prev,
+      [tId]: newData
+    }));
+  };
+
+  return (
+    <div className="space-y-6 pb-20">
+      <div className="flex justify-end">
+        <Button onClick={handleSave} className="bg-primary text-white">
+          <Save className="w-4 h-4 mr-2" /> Save All Territories
+        </Button>
+      </div>
+
+      <div className="space-y-4">
+        {Object.values(territories).filter(t => t.id !== 'unassigned').map(territory => (
+          <Card key={territory.id} className="bg-[#2a1e16] border border-[#5c4033]">
+            <CardHeader 
+              className="cursor-pointer hover:bg-white/5 transition-colors flex flex-row items-center justify-between"
+              onClick={() => setExpanded(expanded === territory.id ? null : territory.id)}
+            >
+              <div className="flex items-center gap-3">
+                 <div className="w-4 h-4 rounded-full" style={{ backgroundColor: territory.color }}></div>
+                 <CardTitle className="text-white font-display text-xl">{territory.name}</CardTitle>
+              </div>
+              {expanded === territory.id ? <ChevronDown className="text-[#5c4033]" /> : <ChevronRight className="text-[#5c4033]" />}
+            </CardHeader>
+            
+            {expanded === territory.id && (
+              <CardContent className="pt-0 space-y-6">
+                 {/* Contact */}
+                 <div className="grid grid-cols-2 gap-4 border-t border-[#5c4033]/30 pt-4">
+                    <div>
+                      <Label className="text-gray-400">Email</Label>
+                      <Input 
+                        className="bg-black/20 border-[#5c4033]/50 text-white"
+                        value={territory.contact.email}
+                        onChange={e => updateTerritory(territory.id, {
+                          ...territory,
+                          contact: { ...territory.contact, email: e.target.value }
+                        })}
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-gray-400">Phone</Label>
+                      <Input 
+                        className="bg-black/20 border-[#5c4033]/50 text-white"
+                        value={territory.contact.phone}
+                        onChange={e => updateTerritory(territory.id, {
+                          ...territory,
+                          contact: { ...territory.contact, phone: e.target.value }
+                        })}
+                      />
+                    </div>
+                 </div>
+
+                 {/* Leadership */}
+                 <div className="border-t border-[#5c4033]/30 pt-4">
+                   <h3 className="text-[#d4b483] font-bold mb-4 uppercase tracking-widest text-sm">Leadership Roles</h3>
+                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                     {territory.leadership.map((role, idx) => (
+                       <div key={idx} className="bg-black/20 p-3 rounded border border-[#5c4033]/30">
+                          <Label className="text-[#d4b483] text-xs uppercase mb-2 block">{role.role}</Label>
+                          <div className="space-y-2">
+                             <Input 
+                               placeholder="Name"
+                               className="h-8 bg-transparent border-[#5c4033]/30 text-white text-sm"
+                               value={role.name}
+                               onChange={e => {
+                                 const newL = [...territory.leadership];
+                                 newL[idx] = { ...newL[idx], name: e.target.value };
+                                 updateTerritory(territory.id, { ...territory, leadership: newL });
+                               }}
+                             />
+                             <div className="grid grid-cols-2 gap-2">
+                               <Input 
+                                  placeholder="FCF Name"
+                                  className="h-8 bg-transparent border-[#5c4033]/30 text-white text-xs"
+                                  value={role.fcfName || ""}
+                                  onChange={e => {
+                                    const newL = [...territory.leadership];
+                                    newL[idx] = { ...newL[idx], fcfName: e.target.value };
+                                    updateTerritory(territory.id, { ...territory, leadership: newL });
+                                  }}
+                               />
+                               <Input 
+                                  placeholder="Notes"
+                                  className="h-8 bg-transparent border-[#5c4033]/30 text-white text-xs"
+                                  value={role.notes || ""}
+                                  onChange={e => {
+                                    const newL = [...territory.leadership];
+                                    newL[idx] = { ...newL[idx], notes: e.target.value };
+                                    updateTerritory(territory.id, { ...territory, leadership: newL });
+                                  }}
+                               />
+                             </div>
+                          </div>
+                       </div>
+                     ))}
+                   </div>
+                 </div>
+              </CardContent>
+            )}
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TrailEditor() {
+  const [steps, setSteps] = useState<TrailStep[]>(DEFAULT_TRAIL_STEPS);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("fcf_trail_data");
+    if (saved) {
+      setSteps(JSON.parse(saved));
+    }
+  }, []);
+
+  const handleSave = () => {
+    localStorage.setItem("fcf_trail_data", JSON.stringify(steps));
+    toast.success("Trail Data Saved");
+  };
+
+  const updateStep = (idx: number, field: keyof TrailStep, value: any) => {
+    const newSteps = [...steps];
+    newSteps[idx] = { ...newSteps[idx], [field]: value };
+    setSteps(newSteps);
+  };
+
+  const handleReset = () => {
+     if (confirm("Reset Trail data to defaults?")) {
+       setSteps(DEFAULT_TRAIL_STEPS);
+       localStorage.removeItem("fcf_trail_data");
+       toast.info("Reset to defaults");
+     }
+  };
+
+  return (
+    <div className="space-y-6 pb-20">
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" onClick={handleReset} className="border-red-900/50 text-red-400">
+          <RefreshCw className="w-4 h-4 mr-2" /> Reset Defaults
+        </Button>
+        <Button onClick={handleSave} className="bg-primary text-white">
+          <Save className="w-4 h-4 mr-2" /> Save Trail Data
+        </Button>
+      </div>
+
+      <div className="grid gap-6">
+        {steps.map((step, idx) => (
+          <Card key={step.id} className="bg-[#2a1e16] border border-[#5c4033]">
+            <CardHeader>
+              <div className="flex justify-between items-center">
+                 <CardTitle className="text-white text-lg font-display">Step {idx + 1}: {step.id}</CardTitle>
+                 <span className={`px-2 py-1 text-xs uppercase rounded bg-black/40 text-[#d4b483]`}>{step.level}</span>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+               <div>
+                 <Label className="text-gray-400">Title</Label>
+                 <Input 
+                   className="bg-black/20 border-[#5c4033]/50 text-white"
+                   value={step.title}
+                   onChange={e => updateStep(idx, 'title', e.target.value)}
+                 />
+               </div>
+               <div>
+                 <Label className="text-gray-400">Description</Label>
+                 <Textarea 
+                   className="bg-black/20 border-[#5c4033]/50 text-white"
+                   value={step.description}
+                   onChange={e => updateStep(idx, 'description', e.target.value)}
+                 />
+               </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
