@@ -10,17 +10,27 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Save, RefreshCw, ChevronDown, ChevronRight, Plus, Trash2, Loader2 } from "lucide-react";
+import { Save, RefreshCw, ChevronDown, ChevronRight, Plus, Trash2, Loader2, ShieldAlert, LogIn } from "lucide-react";
 
 import { DEFAULT_LEADERSHIP_SLOTS, Slot } from "@/data/chapterLeadershipDefaults";
 import { TERRITORY_META, TerritoryMeta } from "@/data/fcfMapData";
 import { DEFAULT_TRAIL_STEPS, TrailStep } from "@/data/trailData";
 import { DEFAULT_EVENTS, Event, DEFAULT_CONTACT, ContactInfo } from "@/data/siteSettings";
 import { LeadershipSlotCard } from "@/components/LeadershipSlotCard";
+import { useAuth } from "@/hooks/use-auth";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
+
+const ROLE_LEVELS = {
+  MEMBER: 2,
+  OUTPOST_COORDINATOR: 2.5,
+  DISTRICT: 3,
+  TERRITORY: 4,
+  SUPER_ADMIN: 5
+};
 
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
+  const { user, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
   const [leadership, setLeadership] = useState<Slot[]>(DEFAULT_LEADERSHIP_SLOTS);
   const [territories, setTerritories] = useState<Record<string, TerritoryMeta>>(TERRITORY_META);
@@ -223,6 +233,105 @@ export default function AdminDashboard() {
 
   const isLoading = leadershipLoading || territoriesLoading || trailLoading || eventsLoading || settingsLoading;
 
+  if (authLoading) {
+    return (
+      <Layout>
+        <div 
+          className="min-h-screen bg-background relative flex items-center justify-center"
+          style={{
+            backgroundImage: `linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.9)), url(${woodTexture})`,
+            backgroundSize: 'cover',
+            backgroundAttachment: 'fixed'
+          }}
+        >
+          <div className="text-center">
+            <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto mb-4" />
+            <p className="text-gray-400 font-serif">Checking authorization...</p>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (!user) {
+    return (
+      <Layout>
+        <div 
+          className="min-h-screen bg-background relative flex items-center justify-center"
+          style={{
+            backgroundImage: `linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.9)), url(${woodTexture})`,
+            backgroundSize: 'cover',
+            backgroundAttachment: 'fixed'
+          }}
+        >
+          <Card className="bg-[#2a1e16] border border-[#5c4033] max-w-md w-full mx-4">
+            <CardHeader className="text-center">
+              <LogIn className="w-16 h-16 text-primary mx-auto mb-4" />
+              <CardTitle className="text-white font-display text-2xl uppercase tracking-widest">Login Required</CardTitle>
+            </CardHeader>
+            <CardContent className="text-center space-y-4">
+              <p className="text-gray-400 font-serif">
+                You must be logged in with an administrator account to access the Admin Dashboard.
+              </p>
+              <Button 
+                onClick={() => setLocation("/login")}
+                className="bg-primary hover:bg-primary/90 text-white font-bold tracking-widest uppercase px-8"
+                data-testid="button-login-redirect"
+              >
+                <LogIn className="w-4 h-4 mr-2" />
+                Go to Login
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (user.role < ROLE_LEVELS.SUPER_ADMIN) {
+    return (
+      <Layout>
+        <div 
+          className="min-h-screen bg-background relative flex items-center justify-center"
+          style={{
+            backgroundImage: `linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.9)), url(${woodTexture})`,
+            backgroundSize: 'cover',
+            backgroundAttachment: 'fixed'
+          }}
+        >
+          <Card className="bg-[#2a1e16] border border-red-900/50 max-w-md w-full mx-4">
+            <CardHeader className="text-center">
+              <ShieldAlert className="w-16 h-16 text-red-500 mx-auto mb-4" />
+              <CardTitle className="text-white font-display text-2xl uppercase tracking-widest">Access Denied</CardTitle>
+            </CardHeader>
+            <CardContent className="text-center space-y-4">
+              <p className="text-gray-400 font-serif">
+                Only Super Administrators can access this dashboard. Your current role does not have permission.
+              </p>
+              <div className="flex gap-4 justify-center">
+                <Button 
+                  onClick={() => setLocation("/dashboard")}
+                  variant="outline"
+                  className="border-primary/50 text-primary"
+                  data-testid="button-go-dashboard"
+                >
+                  My Dashboard
+                </Button>
+                <Button 
+                  onClick={() => setLocation("/")}
+                  className="bg-primary hover:bg-primary/90 text-white"
+                  data-testid="button-go-home"
+                >
+                  Go Home
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </Layout>
+    );
+  }
+
   return (
     <Layout>
       <div 
@@ -237,7 +346,7 @@ export default function AdminDashboard() {
           <div className="flex justify-between items-center mb-12">
             <div>
               <h1 className="text-4xl font-display font-bold text-white mb-2 uppercase tracking-widest">Admin Dashboard</h1>
-              <p className="text-gray-400 font-serif">Manage the frontier archives and current events.</p>
+              <p className="text-gray-400 font-serif">Manage the frontier archives and current events. Logged in as {user.name}.</p>
             </div>
             <Button 
               onClick={handleSaveAll}
