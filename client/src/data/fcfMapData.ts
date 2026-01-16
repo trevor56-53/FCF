@@ -29,12 +29,16 @@ export interface TerritoryMeta {
 
 // Helper to create blank leadership structure
 const blankLeadership = (): LeadershipRole[] => [
-  { role: "Territory President", name: "" },
-  { role: "Territory Vice President", name: "" },
-  { role: "Territory Scribe", name: "" },
-  { role: "Territory Treasurer", name: "" },
-  { role: "Territory Chaplain", name: "" },
-  { role: "Territory Ranger Rep / Advisor", name: "" }
+  { role: "Chairman", name: "" },
+  { role: "President", name: "" },
+  { role: "Vice President", name: "" },
+  { role: "Scribe", name: "" },
+  { role: "Historian", name: "" },
+  { role: "Field Advisor", name: "" },
+  { role: "Emeritus Member", name: "" },
+  { role: "Territorial Representative", name: "" },
+  { role: "National Scout", name: "" },
+  { role: "Territorial Scout", name: "" }
 ];
 
 const blankChapterLeadership = (): LeadershipRole[] => [
