@@ -16,11 +16,17 @@ import About from "@/pages/about";
 import Register from "@/pages/register";
 import EventsPage from "@/pages/events";
 import FCFDocuments from "@/pages/fcf-docs";
+import LoginPage from "@/pages/login";
+import SignupPage from "@/pages/signup";
+import Dashboard from "@/pages/dashboard";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/login" component={LoginPage} />
+      <Route path="/signup" component={SignupPage} />
+      <Route path="/dashboard" component={Dashboard} />
       <Route path="/events" component={EventsPage} />
       <Route path="/fcf-docs" component={FCFDocuments} />
       <Route path="/trail" component={Trail} />

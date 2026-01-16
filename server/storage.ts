@@ -4,15 +4,52 @@ import {
   territories, type Territory, type InsertTerritory,
   trailSteps, type TrailStep, type InsertTrailStep,
   events, type Event, type InsertEvent,
-  siteSettings, type SiteSettings, type InsertSiteSettings
+  siteSettings, type SiteSettings, type InsertSiteSettings,
+  sessions, type Session, type InsertSession,
+  authTerritories, type AuthTerritory, type InsertAuthTerritory,
+  authDistricts, type AuthDistrict, type InsertAuthDistrict,
+  authOutposts, type AuthOutpost, type InsertAuthOutpost,
+  changeRequests, type ChangeRequest, type InsertChangeRequest,
+  auditLog, type AuditLog, type InsertAuditLog
 } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, and, gte, lte, or } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUserLastLogin(id: string): Promise<void>;
+  getUsersByRole(minRole: number, maxRole: number): Promise<User[]>;
+  getUsersByTerritory(territoryId: number): Promise<User[]>;
+  getUsersByDistrict(districtId: number): Promise<User[]>;
+  updateUserPassword(id: string, hashedPassword: string): Promise<void>;
+  updateUserRole(id: string, role: number): Promise<void>;
+  
+  createSession(session: InsertSession): Promise<Session>;
+  getSession(id: string): Promise<Session | undefined>;
+  deleteSession(id: string): Promise<void>;
+  deleteExpiredSessions(): Promise<void>;
+  
+  getAuthTerritories(): Promise<AuthTerritory[]>;
+  getAuthTerritory(id: number): Promise<AuthTerritory | undefined>;
+  createAuthTerritory(territory: InsertAuthTerritory): Promise<AuthTerritory>;
+  
+  getAuthDistricts(): Promise<AuthDistrict[]>;
+  getAuthDistrictsByTerritory(territoryId: number): Promise<AuthDistrict[]>;
+  getAuthDistrict(id: number): Promise<AuthDistrict | undefined>;
+  createAuthDistrict(district: InsertAuthDistrict): Promise<AuthDistrict>;
+  
+  getAuthOutposts(): Promise<AuthOutpost[]>;
+  getAuthOutpostsByDistrict(districtId: number): Promise<AuthOutpost[]>;
+  getAuthOutpost(id: number): Promise<AuthOutpost | undefined>;
+  createAuthOutpost(outpost: InsertAuthOutpost): Promise<AuthOutpost>;
+  
+  createChangeRequest(request: InsertChangeRequest): Promise<ChangeRequest>;
+  getChangeRequests(scopeType?: string, scopeId?: number): Promise<ChangeRequest[]>;
+  updateChangeRequestStatus(id: number, status: string, reviewedByUserId: string, reviewNotes?: string): Promise<ChangeRequest>;
+  
+  createAuditLog(log: InsertAuditLog): Promise<AuditLog>;
   
   getLeadershipSlots(): Promise<LeadershipSlot[]>;
   upsertLeadershipSlots(slots: InsertLeadershipSlot[]): Promise<LeadershipSlot[]>;
@@ -38,14 +75,135 @@ export class DatabaseStorage implements IStorage {
     return user || undefined;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
     return user || undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
     const [user] = await db.insert(users).values(insertUser).returning();
     return user;
+  }
+
+  async updateUserLastLogin(id: string): Promise<void> {
+    await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, id));
+  }
+
+  async getUsersByRole(minRole: number, maxRole: number): Promise<User[]> {
+    return db.select().from(users).where(and(gte(users.role, minRole), lte(users.role, maxRole)));
+  }
+
+  async getUsersByTerritory(territoryId: number): Promise<User[]> {
+    return db.select().from(users).where(eq(users.territoryId, territoryId));
+  }
+
+  async getUsersByDistrict(districtId: number): Promise<User[]> {
+    return db.select().from(users).where(eq(users.districtId, districtId));
+  }
+
+  async updateUserPassword(id: string, hashedPassword: string): Promise<void> {
+    await db.update(users).set({ password: hashedPassword }).where(eq(users.id, id));
+  }
+
+  async updateUserRole(id: string, role: number): Promise<void> {
+    await db.update(users).set({ role }).where(eq(users.id, id));
+  }
+
+  async createSession(session: InsertSession): Promise<Session> {
+    const [created] = await db.insert(sessions).values(session).returning();
+    return created;
+  }
+
+  async getSession(id: string): Promise<Session | undefined> {
+    const [session] = await db.select().from(sessions).where(eq(sessions.id, id));
+    return session || undefined;
+  }
+
+  async deleteSession(id: string): Promise<void> {
+    await db.delete(sessions).where(eq(sessions.id, id));
+  }
+
+  async deleteExpiredSessions(): Promise<void> {
+    await db.delete(sessions).where(lte(sessions.expiresAt, new Date()));
+  }
+
+  async getAuthTerritories(): Promise<AuthTerritory[]> {
+    return db.select().from(authTerritories);
+  }
+
+  async getAuthTerritory(id: number): Promise<AuthTerritory | undefined> {
+    const [territory] = await db.select().from(authTerritories).where(eq(authTerritories.id, id));
+    return territory || undefined;
+  }
+
+  async createAuthTerritory(territory: InsertAuthTerritory): Promise<AuthTerritory> {
+    const [created] = await db.insert(authTerritories).values(territory).returning();
+    return created;
+  }
+
+  async getAuthDistricts(): Promise<AuthDistrict[]> {
+    return db.select().from(authDistricts);
+  }
+
+  async getAuthDistrictsByTerritory(territoryId: number): Promise<AuthDistrict[]> {
+    return db.select().from(authDistricts).where(eq(authDistricts.territoryId, territoryId));
+  }
+
+  async getAuthDistrict(id: number): Promise<AuthDistrict | undefined> {
+    const [district] = await db.select().from(authDistricts).where(eq(authDistricts.id, id));
+    return district || undefined;
+  }
+
+  async createAuthDistrict(district: InsertAuthDistrict): Promise<AuthDistrict> {
+    const [created] = await db.insert(authDistricts).values(district).returning();
+    return created;
+  }
+
+  async getAuthOutposts(): Promise<AuthOutpost[]> {
+    return db.select().from(authOutposts);
+  }
+
+  async getAuthOutpostsByDistrict(districtId: number): Promise<AuthOutpost[]> {
+    return db.select().from(authOutposts).where(eq(authOutposts.districtId, districtId));
+  }
+
+  async getAuthOutpost(id: number): Promise<AuthOutpost | undefined> {
+    const [outpost] = await db.select().from(authOutposts).where(eq(authOutposts.id, id));
+    return outpost || undefined;
+  }
+
+  async createAuthOutpost(outpost: InsertAuthOutpost): Promise<AuthOutpost> {
+    const [created] = await db.insert(authOutposts).values(outpost).returning();
+    return created;
+  }
+
+  async createChangeRequest(request: InsertChangeRequest): Promise<ChangeRequest> {
+    const [created] = await db.insert(changeRequests).values(request).returning();
+    return created;
+  }
+
+  async getChangeRequests(scopeType?: string, scopeId?: number): Promise<ChangeRequest[]> {
+    if (scopeType && scopeId) {
+      return db.select().from(changeRequests).where(
+        and(eq(changeRequests.scopeType, scopeType), eq(changeRequests.scopeId, scopeId))
+      );
+    }
+    return db.select().from(changeRequests);
+  }
+
+  async updateChangeRequestStatus(id: number, status: string, reviewedByUserId: string, reviewNotes?: string): Promise<ChangeRequest> {
+    const [updated] = await db.update(changeRequests).set({
+      status,
+      reviewedByUserId,
+      reviewNotes,
+      reviewedAt: new Date()
+    }).where(eq(changeRequests.id, id)).returning();
+    return updated;
+  }
+
+  async createAuditLog(log: InsertAuditLog): Promise<AuditLog> {
+    const [created] = await db.insert(auditLog).values(log).returning();
+    return created;
   }
 
   async getLeadershipSlots(): Promise<LeadershipSlot[]> {

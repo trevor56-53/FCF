@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { 
@@ -6,15 +6,589 @@ import {
   insertTerritorySchema, 
   insertTrailStepSchema, 
   insertEventSchema, 
-  insertSiteSettingsSchema 
+  insertSiteSettingsSchema,
+  insertUserSchema,
+  type User
 } from "@shared/schema";
 import { z } from "zod";
+import bcrypt from "bcryptjs";
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: User;
+      sessionId?: string;
+    }
+  }
+}
+
+const ROLE_LEVELS = {
+  MEMBER: 2,
+  OUTPOST_COORDINATOR: 2.5,
+  DISTRICT: 3,
+  TERRITORY: 4,
+  SUPER_ADMIN: 5
+} as const;
+
+const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+
+async function authenticateSession(req: Request, res: Response, next: NextFunction) {
+  const sessionId = req.cookies?.session_id;
+  if (!sessionId) {
+    return next();
+  }
+  
+  try {
+    const session = await storage.getSession(sessionId);
+    if (!session || new Date(session.expiresAt) < new Date()) {
+      if (session) {
+        await storage.deleteSession(sessionId);
+      }
+      res.clearCookie("session_id");
+      return next();
+    }
+    
+    const user = await storage.getUser(session.userId);
+    if (user && user.status === "active") {
+      req.user = user;
+      req.sessionId = sessionId;
+    }
+  } catch (error) {
+    console.error("Session authentication error:", error);
+  }
+  next();
+}
+
+function requireAuth(req: Request, res: Response, next: NextFunction) {
+  if (!req.user) {
+    return res.status(401).json({ error: "Authentication required" });
+  }
+  next();
+}
+
+function requireRole(minRole: number) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+    if (req.user.role < minRole) {
+      return res.status(403).json({ error: "Insufficient permissions" });
+    }
+    next();
+  };
+}
+
+function omitPassword(user: User): Omit<User, "password"> {
+  const { password, ...safeUser } = user;
+  return safeUser;
+}
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
   
+  app.use(authenticateSession);
+
+  const signupSchema = z.object({
+    name: z.string().min(2),
+    email: z.string().email(),
+    password: z.string().min(6),
+    territoryId: z.number().optional(),
+    districtId: z.number().optional(),
+    outpostNumber: z.string().optional()
+  });
+
+  app.post("/api/auth/signup", async (req, res) => {
+    try {
+      const parsed = signupSchema.parse(req.body);
+      
+      const existingUser = await storage.getUserByEmail(parsed.email);
+      if (existingUser) {
+        return res.status(400).json({ error: "Email already registered" });
+      }
+
+      const hashedPassword = await bcrypt.hash(parsed.password, 10);
+      
+      let territoryId: number | undefined = parsed.territoryId;
+      let districtId: number | undefined = parsed.districtId;
+      let outpostId: number | undefined;
+      
+      if (districtId) {
+        const district = await storage.getAuthDistrict(districtId);
+        if (!district) {
+          return res.status(400).json({ error: "Invalid district selected" });
+        }
+        if (territoryId && district.territoryId !== territoryId) {
+          return res.status(400).json({ error: "District does not belong to selected territory" });
+        }
+        territoryId = district.territoryId;
+      }
+
+      if (parsed.outpostNumber) {
+        if (!districtId) {
+          return res.status(400).json({ error: "District is required when specifying an outpost number" });
+        }
+        const outposts = await storage.getAuthOutpostsByDistrict(districtId);
+        const matchingOutpost = outposts.find(o => o.outpostNumber === parsed.outpostNumber);
+        if (!matchingOutpost) {
+          return res.status(400).json({ error: "Outpost number not found in the selected district" });
+        }
+        outpostId = matchingOutpost.id;
+      }
+
+      const user = await storage.createUser({
+        name: parsed.name,
+        email: parsed.email,
+        password: hashedPassword,
+        role: ROLE_LEVELS.MEMBER,
+        status: "active",
+        territoryId,
+        districtId,
+        outpostId,
+        outpostNumber: parsed.outpostNumber
+      });
+
+      const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
+      const session = await storage.createSession({
+        userId: user.id,
+        expiresAt
+      });
+
+      await storage.createAuditLog({
+        actorUserId: user.id,
+        actionType: "user_signup",
+        targetUserId: user.id,
+        metadata: { email: user.email }
+      });
+
+      res.cookie("session_id", session.id, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: SESSION_DURATION_MS
+      });
+
+      res.json({ user: omitPassword(user) });
+    } catch (error) {
+      console.error("Signup error:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create account" });
+    }
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ error: "Email and password required" });
+      }
+
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(401).json({ error: "Invalid credentials" });
+      }
+
+      if (user.status !== "active") {
+        return res.status(403).json({ error: "Account is not active" });
+      }
+
+      const isValid = await bcrypt.compare(password, user.password);
+      if (!isValid) {
+        return res.status(401).json({ error: "Invalid credentials" });
+      }
+
+      await storage.updateUserLastLogin(user.id);
+
+      const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
+      const session = await storage.createSession({
+        userId: user.id,
+        expiresAt
+      });
+
+      await storage.createAuditLog({
+        actorUserId: user.id,
+        actionType: "user_login",
+        targetUserId: user.id
+      });
+
+      res.cookie("session_id", session.id, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: SESSION_DURATION_MS
+      });
+
+      res.json({ user: omitPassword(user) });
+    } catch (error) {
+      console.error("Login error:", error);
+      res.status(500).json({ error: "Login failed" });
+    }
+  });
+
+  app.post("/api/auth/logout", async (req, res) => {
+    try {
+      if (req.sessionId) {
+        await storage.deleteSession(req.sessionId);
+        
+        if (req.user) {
+          await storage.createAuditLog({
+            actorUserId: req.user.id,
+            actionType: "user_logout",
+            targetUserId: req.user.id
+          });
+        }
+      }
+      res.clearCookie("session_id");
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Logout error:", error);
+      res.status(500).json({ error: "Logout failed" });
+    }
+  });
+
+  app.get("/api/auth/me", async (req, res) => {
+    if (!req.user) {
+      return res.json({ user: null });
+    }
+    res.json({ user: omitPassword(req.user) });
+  });
+
+  app.get("/api/auth/territories", async (req, res) => {
+    try {
+      const territories = await storage.getAuthTerritories();
+      res.json(territories);
+    } catch (error) {
+      console.error("Error fetching auth territories:", error);
+      res.status(500).json({ error: "Failed to fetch territories" });
+    }
+  });
+
+  app.get("/api/auth/districts", async (req, res) => {
+    try {
+      const territoryId = req.query.territoryId ? parseInt(req.query.territoryId as string) : undefined;
+      if (territoryId) {
+        const districts = await storage.getAuthDistrictsByTerritory(territoryId);
+        res.json(districts);
+      } else {
+        const districts = await storage.getAuthDistricts();
+        res.json(districts);
+      }
+    } catch (error) {
+      console.error("Error fetching auth districts:", error);
+      res.status(500).json({ error: "Failed to fetch districts" });
+    }
+  });
+
+  app.get("/api/auth/outposts", async (req, res) => {
+    try {
+      const districtId = req.query.districtId ? parseInt(req.query.districtId as string) : undefined;
+      if (districtId) {
+        const outposts = await storage.getAuthOutpostsByDistrict(districtId);
+        res.json(outposts);
+      } else {
+        const outposts = await storage.getAuthOutposts();
+        res.json(outposts);
+      }
+    } catch (error) {
+      console.error("Error fetching auth outposts:", error);
+      res.status(500).json({ error: "Failed to fetch outposts" });
+    }
+  });
+
+  app.get("/api/users", requireRole(ROLE_LEVELS.OUTPOST_COORDINATOR), async (req, res) => {
+    try {
+      const currentUser = req.user!;
+      let users: User[] = [];
+      
+      if (currentUser.role >= ROLE_LEVELS.SUPER_ADMIN) {
+        users = await storage.getUsersByRole(ROLE_LEVELS.MEMBER, ROLE_LEVELS.SUPER_ADMIN);
+      } else if (currentUser.role >= ROLE_LEVELS.TERRITORY && currentUser.territoryId) {
+        users = await storage.getUsersByTerritory(currentUser.territoryId);
+      } else if (currentUser.role >= ROLE_LEVELS.DISTRICT && currentUser.districtId) {
+        users = await storage.getUsersByDistrict(currentUser.districtId);
+      } else if (currentUser.role >= ROLE_LEVELS.OUTPOST_COORDINATOR && currentUser.districtId) {
+        users = await storage.getUsersByDistrict(currentUser.districtId);
+        users = users.filter(u => u.outpostNumber === currentUser.outpostNumber);
+      }
+
+      res.json(users.map(omitPassword));
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ error: "Failed to fetch users" });
+    }
+  });
+
+  app.post("/api/users/:userId/role", requireRole(ROLE_LEVELS.DISTRICT), async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const { role } = req.body;
+      const currentUser = req.user!;
+
+      if (typeof role !== "number" || role < ROLE_LEVELS.MEMBER || role > ROLE_LEVELS.SUPER_ADMIN) {
+        return res.status(400).json({ error: "Invalid role" });
+      }
+
+      if (role >= currentUser.role) {
+        return res.status(403).json({ error: "Cannot assign role equal to or higher than your own" });
+      }
+
+      const targetUser = await storage.getUser(userId);
+      if (!targetUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      if (targetUser.role >= currentUser.role) {
+        return res.status(403).json({ error: "Cannot modify user with equal or higher role" });
+      }
+
+      await storage.updateUserRole(userId, role);
+
+      await storage.createAuditLog({
+        actorUserId: currentUser.id,
+        actionType: "role_change",
+        targetUserId: userId,
+        metadata: { oldRole: targetUser.role, newRole: role }
+      });
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating user role:", error);
+      res.status(500).json({ error: "Failed to update user role" });
+    }
+  });
+
+  app.post("/api/users/:userId/reset-password", requireRole(ROLE_LEVELS.DISTRICT), async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const { newPassword } = req.body;
+      const currentUser = req.user!;
+
+      if (!newPassword || newPassword.length < 6) {
+        return res.status(400).json({ error: "Password must be at least 6 characters" });
+      }
+
+      const targetUser = await storage.getUser(userId);
+      if (!targetUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      if (targetUser.role >= currentUser.role && targetUser.id !== currentUser.id) {
+        return res.status(403).json({ error: "Cannot reset password for user with equal or higher role" });
+      }
+
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      await storage.updateUserPassword(userId, hashedPassword);
+
+      await storage.createAuditLog({
+        actorUserId: currentUser.id,
+        actionType: "password_reset",
+        targetUserId: userId
+      });
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error resetting password:", error);
+      res.status(500).json({ error: "Failed to reset password" });
+    }
+  });
+
+  const changeRequestSchema = z.object({
+    scopeType: z.enum(["territory", "district", "outpost", "national"]),
+    scopeId: z.number(),
+    target: z.string(),
+    payload: z.record(z.any())
+  });
+
+  function getMinRoleForScope(scopeType: string): number {
+    switch (scopeType) {
+      case "national": return ROLE_LEVELS.SUPER_ADMIN;
+      case "territory": return ROLE_LEVELS.TERRITORY;
+      case "district": return ROLE_LEVELS.DISTRICT;
+      case "outpost": return ROLE_LEVELS.OUTPOST_COORDINATOR;
+      default: return ROLE_LEVELS.SUPER_ADMIN;
+    }
+  }
+
+  async function validateScopeExists(scopeType: string, scopeId: number): Promise<{ valid: boolean; entity?: any; territoryId?: number; districtId?: number }> {
+    if (scopeType === "national") {
+      return { valid: true };
+    }
+    if (scopeType === "territory") {
+      const territory = await storage.getAuthTerritory(scopeId);
+      return territory ? { valid: true, entity: territory } : { valid: false };
+    }
+    if (scopeType === "district") {
+      const district = await storage.getAuthDistrict(scopeId);
+      return district ? { valid: true, entity: district, territoryId: district.territoryId } : { valid: false };
+    }
+    if (scopeType === "outpost") {
+      const outpost = await storage.getAuthOutpost(scopeId);
+      return outpost ? { valid: true, entity: outpost, territoryId: outpost.territoryId, districtId: outpost.districtId } : { valid: false };
+    }
+    return { valid: false };
+  }
+
+  function canUserAccessScope(user: User, scopeType: string, scopeId: number, scopeEntity?: { territoryId?: number; districtId?: number }): boolean {
+    if (user.role >= ROLE_LEVELS.SUPER_ADMIN) return true;
+    
+    if (scopeType === "national") return false;
+    
+    if (scopeType === "territory") {
+      return user.role >= ROLE_LEVELS.TERRITORY && user.territoryId === scopeId;
+    }
+    
+    if (scopeType === "district") {
+      if (user.role >= ROLE_LEVELS.TERRITORY) {
+        return scopeEntity?.territoryId === user.territoryId;
+      }
+      return user.role >= ROLE_LEVELS.DISTRICT && user.districtId === scopeId;
+    }
+    
+    if (scopeType === "outpost") {
+      if (user.role >= ROLE_LEVELS.TERRITORY) {
+        return scopeEntity?.territoryId === user.territoryId;
+      }
+      if (user.role >= ROLE_LEVELS.DISTRICT) {
+        return scopeEntity?.districtId === user.districtId;
+      }
+      return user.role >= ROLE_LEVELS.OUTPOST_COORDINATOR && user.outpostId === scopeId;
+    }
+    
+    return false;
+  }
+
+  app.post("/api/change-requests", requireAuth, async (req, res) => {
+    try {
+      const parsed = changeRequestSchema.parse(req.body);
+      const currentUser = req.user!;
+
+      const minRoleRequired = getMinRoleForScope(parsed.scopeType);
+      if (currentUser.role < minRoleRequired) {
+        return res.status(403).json({ error: `Insufficient role level for ${parsed.scopeType}-scope requests` });
+      }
+
+      const scopeValidation = await validateScopeExists(parsed.scopeType, parsed.scopeId);
+      if (!scopeValidation.valid) {
+        return res.status(400).json({ error: `Invalid ${parsed.scopeType} ID: ${parsed.scopeId}` });
+      }
+
+      if (!canUserAccessScope(currentUser, parsed.scopeType, parsed.scopeId, scopeValidation)) {
+        return res.status(403).json({ error: `Cannot submit change request for ${parsed.scopeType} outside your scope` });
+      }
+
+      const request = await storage.createChangeRequest({
+        submittedByUserId: currentUser.id,
+        scopeType: parsed.scopeType,
+        scopeId: parsed.scopeId,
+        target: parsed.target,
+        payload: parsed.payload
+      });
+
+      await storage.createAuditLog({
+        actorUserId: currentUser.id,
+        actionType: "change_request_submitted",
+        targetId: request.id.toString(),
+        metadata: { target: parsed.target, scopeType: parsed.scopeType }
+      });
+
+      res.json(request);
+    } catch (error) {
+      console.error("Error creating change request:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create change request" });
+    }
+  });
+
+  app.get("/api/change-requests", requireRole(ROLE_LEVELS.OUTPOST_COORDINATOR), async (req, res) => {
+    try {
+      const currentUser = req.user!;
+      let requests = await storage.getChangeRequests();
+
+      if (currentUser.role < ROLE_LEVELS.SUPER_ADMIN) {
+        requests = requests.filter(r => {
+          if (r.scopeType === "national") return false;
+          if (r.scopeType === "territory") {
+            return currentUser.role >= ROLE_LEVELS.TERRITORY && r.scopeId === currentUser.territoryId;
+          }
+          if (r.scopeType === "district") {
+            return currentUser.role >= ROLE_LEVELS.DISTRICT && r.scopeId === currentUser.districtId;
+          }
+          if (r.scopeType === "outpost") {
+            return currentUser.role >= ROLE_LEVELS.OUTPOST_COORDINATOR && r.scopeId === currentUser.outpostId;
+          }
+          return false;
+        });
+      }
+
+      res.json(requests);
+    } catch (error) {
+      console.error("Error fetching change requests:", error);
+      res.status(500).json({ error: "Failed to fetch change requests" });
+    }
+  });
+
+  app.post("/api/change-requests/:id/review", requireRole(ROLE_LEVELS.DISTRICT), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { action, notes } = req.body;
+      const currentUser = req.user!;
+
+      if (!["approved", "rejected"].includes(action)) {
+        return res.status(400).json({ error: "Action must be 'approved' or 'rejected'" });
+      }
+
+      const allRequests = await storage.getChangeRequests();
+      const request = allRequests.find(r => r.id === parseInt(id));
+      
+      if (!request) {
+        return res.status(404).json({ error: "Change request not found" });
+      }
+
+      if (request.status !== "pending") {
+        return res.status(400).json({ error: "Change request has already been reviewed" });
+      }
+
+      const minRole = getMinRoleForScope(request.scopeType);
+      if (currentUser.role < minRole) {
+        return res.status(403).json({ error: "Insufficient role level to review this scope" });
+      }
+
+      const scopeValidation = await validateScopeExists(request.scopeType, request.scopeId);
+      if (!scopeValidation.valid) {
+        return res.status(400).json({ error: "Change request has invalid scope" });
+      }
+
+      if (!canUserAccessScope(currentUser, request.scopeType, request.scopeId, scopeValidation)) {
+        return res.status(403).json({ error: "Cannot review change request outside your scope" });
+      }
+
+      const updated = await storage.updateChangeRequestStatus(
+        parseInt(id),
+        action,
+        currentUser.id,
+        notes
+      );
+
+      await storage.createAuditLog({
+        actorUserId: currentUser.id,
+        actionType: `change_request_${action}`,
+        targetId: id,
+        metadata: { notes }
+      });
+
+      res.json(updated);
+    } catch (error) {
+      console.error("Error reviewing change request:", error);
+      res.status(500).json({ error: "Failed to review change request" });
+    }
+  });
+
   app.get("/api/leadership", async (req, res) => {
     try {
       const slots = await storage.getLeadershipSlots();
