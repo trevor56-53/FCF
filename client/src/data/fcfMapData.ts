@@ -55,7 +55,11 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
     id: "mountainmen",
     name: "Mountainmen Territory",
     color: "#8B4513", // SaddleBrown
-    leadership: blankLeadership(),
+    leadership: [
+      ...blankLeadership().filter(r => !["Territorial Representative", "Territorial Scout"].includes(r.role)),
+      { role: "Territorial Representative", name: "Pete Seilheymer", fcfName: "Fierce Badger", notes: "2023-2025" },
+      { role: "Territorial Scout", name: "Ezekiel Taylor", fcfName: "Sparrow", notes: "Sierra Grizzley (2025-2027)" }
+    ],
     contact: { email: "", phone: "" },
     chapters: [], 
     camps: []
@@ -64,7 +68,11 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
     id: "trappers",
     name: "Trappers Territory",
     color: "#5F9EA0", // CadetBlue
-    leadership: blankLeadership(),
+    leadership: [
+      ...blankLeadership().filter(r => !["Territorial Representative", "Territorial Scout"].includes(r.role)),
+      { role: "Territorial Representative", name: "CW Long", fcfName: "Tinner", notes: "2023-2025" },
+      { role: "Territorial Scout", name: "", fcfName: "", notes: "No 2025-2027 entry listed" }
+    ],
     contact: { email: "", phone: "" },
     chapters: [],
     camps: []
@@ -73,7 +81,11 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
     id: "plainsmen",
     name: "Plainsmen Territory",
     color: "#DAA520", // GoldenRod
-    leadership: blankLeadership(),
+    leadership: [
+      ...blankLeadership().filter(r => !["Territorial Representative", "Territorial Scout"].includes(r.role)),
+      { role: "Territorial Representative", name: "Ted Schmidt", fcfName: "Oak", notes: "New Mexico (2023-2025)" },
+      { role: "Territorial Scout", name: "Nathan Phillips", fcfName: "Soul Hunter", notes: "Jedediah Smith (2025-2027)" }
+    ],
     contact: { email: "", phone: "" },
     chapters: [
       { name: "El Rio Colorado", location: "Central Latin", leadership: blankChapterLeadership() },
@@ -91,7 +103,11 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
     id: "explorers",
     name: "Explorers Territory",
     color: "#4682B4", // SteelBlue
-    leadership: blankLeadership(),
+    leadership: [
+      ...blankLeadership().filter(r => !["Territorial Representative", "Territorial Scout"].includes(r.role)),
+      { role: "Territorial Representative", name: "Brett Tindall", fcfName: "Thunderbird", notes: "2023-2025" },
+      { role: "Territorial Scout", name: "", fcfName: "", notes: "No 2025-2027 entry listed" }
+    ],
     contact: { email: "", phone: "" },
     chapters: [],
     camps: ["Camp Jo-Ota (Clarence, MO)"]
@@ -100,7 +116,12 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
     id: "voyagers_rivermen",
     name: "Voyagers & Rivermen Territory",
     color: "#556B2F", // DarkOliveGreen
-    leadership: blankLeadership(),
+    leadership: [
+      ...blankLeadership().filter(r => !["Territorial Representative", "Territorial Scout"].includes(r.role)),
+      { role: "Territorial Representative (Rivermen)", name: "Bob Triphahn", fcfName: "Two Forks", notes: "2023-2025" },
+      { role: "Territorial Representative (Voyagers)", name: "Rick Dostal", fcfName: "Simon Tanner", notes: "2023-2025" },
+      { role: "Territorial Scout", name: "Parker Smith", fcfName: "Soaring Eagle", notes: "Voyagers (2023-2025)" }
+    ],
     contact: { email: "", phone: "" },
     chapters: [], 
     camps: ["Camp Dubois (Illinois)"]
@@ -109,7 +130,11 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
     id: "riflemen",
     name: "Riflemen Territory",
     color: "#CD853F", // Peru
-    leadership: blankLeadership(),
+    leadership: [
+      ...blankLeadership().filter(r => !["Territorial Representative", "Territorial Scout"].includes(r.role)),
+      { role: "Territorial Representative", name: "John Robinson", fcfName: "Highland Spirit", notes: "2023-2025" },
+      { role: "Territorial Scout", name: "Timothy Church", fcfName: "Problee", notes: "Creek Chapter (2023-2025)" }
+    ],
     contact: { email: "", phone: "" },
     chapters: [],
     camps: ["Camp Wilderness (Fort Meade, FL)"]
@@ -118,7 +143,11 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
     id: "colonials",
     name: "Colonials Territory",
     color: "#2F4F4F", // DarkSlateGray
-    leadership: blankLeadership(),
+    leadership: [
+      ...blankLeadership().filter(r => !["Territorial Representative", "Territorial Scout"].includes(r.role)),
+      { role: "Territorial Representative", name: "Brian Miller", fcfName: "Patches", notes: "2023-2025" },
+      { role: "Territorial Scout", name: "Marcos Ramos", fcfName: "Running Elk", notes: "2023-2025" }
+    ],
     contact: { email: "", phone: "" },
     chapters: [
       { name: "George Washington Chapter", leadership: blankChapterLeadership() }
@@ -129,7 +158,7 @@ export const TERRITORY_META: Record<TerritoryId, TerritoryMeta> = {
     id: "unassigned",
     name: "Unassigned / Needs Assignment",
     color: "#A9A9A9", // DarkGray
-    leadership: [],
+    leadership: blankLeadership(),
     contact: { email: "", phone: "" },
     chapters: [],
     camps: []
