@@ -52,13 +52,16 @@ function DocIcon({ iconKey, className = "" }: { iconKey: string; className?: str
     return <div className={`w-16 h-16 flex-shrink-0 bg-amber-900/30 rounded ${className}`} />;
   }
   
+  const scale = 64 / pos.w;
+  const bgWidth = 1024 * scale;
+  
   return (
     <div 
-      className={`w-16 h-16 flex-shrink-0 bg-no-repeat ${className}`}
+      className={`w-16 h-16 flex-shrink-0 bg-no-repeat rounded overflow-hidden ${className}`}
       style={{
         backgroundImage: `url(${iconSpriteSheet})`,
-        backgroundSize: '1024px auto',
-        backgroundPosition: `-${pos.x * 1.25}px -${pos.y * 1.25}px`,
+        backgroundSize: `${bgWidth}px auto`,
+        backgroundPosition: `-${pos.x * scale}px -${pos.y * scale}px`,
       }}
     />
   );
