@@ -206,6 +206,7 @@ export default function SignupPage() {
                   Select your territory and chapter to create an account
                 </p>
 
+                <div className="space-y-2">
                   <Label htmlFor="territory" className="text-stone-300">Territory <span className="text-red-400">*</span></Label>
                   <Select value={selectedTerritoryId} onValueChange={setSelectedTerritoryId}>
                     <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100 h-11" data-testid="select-territory">
