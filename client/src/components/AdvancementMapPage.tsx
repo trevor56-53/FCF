@@ -62,14 +62,7 @@ export function AdvancementMapPage({ mapKey }: Props) {
     }
   }, [mapConfig.steps]);
 
-  useEffect(() => {
-    const allComplete = mapConfig.steps.every(s => completedSteps.includes(s.id));
-    if (allComplete && completedSteps.length === mapConfig.steps.length && !showComplete) {
-      setShowComplete(true);
-      confetti({ particleCount: 200, spread: 100, origin: { y: 0.4 } });
-    }
-  }, [completedSteps, mapConfig.steps, showComplete]);
-
+  
   const isGateLocked = (): boolean => {
     if (!mapConfig.gate) return false;
     const requiredKey = `fcf_${mapConfig.gate.requiresAchievement}_progress`;
@@ -121,6 +114,13 @@ export function AdvancementMapPage({ mapKey }: Props) {
     setCompletedSteps(newSteps);
     localStorage.setItem(storageKey, JSON.stringify(newSteps));
     setSelectedStep(null);
+    
+    const allComplete = mapConfig.steps.every(s => newSteps.includes(s.id));
+    if (allComplete) {
+      setTimeout(() => {
+        navigate(`/complete/${mapKey}`);
+      }, 300);
+    }
   };
 
   if (isGateLocked()) {
