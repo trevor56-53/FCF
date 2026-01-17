@@ -19,7 +19,7 @@ import { ROLE_LEVELS, FEATURE_PERMISSIONS, canAccess, type FeatureKey } from "@s
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 
-const DOCS_DIR = path.resolve(import.meta.dirname, "..", "public", "docs", "fcf");
+const DOCS_DIR = path.resolve(process.cwd(), "public", "docs", "fcf");
 
 const ALLOWED_PDF_NAMES = new Set([
   "8.2-Application-for-Membership-2020.pdf",
