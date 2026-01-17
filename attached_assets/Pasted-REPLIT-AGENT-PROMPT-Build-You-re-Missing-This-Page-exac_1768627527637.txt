@@ -1,0 +1,87 @@
+REPLIT AGENT PROMPT — Build “You’re Missing This” Page (exact missing list + fix buttons)
+
+Goal:
+Create a “You’re Missing This” page that:
+1) Lists exactly what’s missing (service / merit / trace / proof uploads / prior steps)
+2) Gives a button to the correct place to fix each missing item:
+   - Service Tracker
+   - Previous map / step
+   - Open the step to upload proof
+
+Route:
+- /missing
+
+How it is used:
+- When a user clicks a locked step OR fails a service gate, redirect them to:
+  /missing?map=<frontiersman|buckskin|wilderness>&step=<stepId>
+
+Data Source:
+- Use the existing advancementMaps config (frontiersman/buckskin/wilderness) with steps.
+- Use user progress storage you already have for step completion/proof.
+
+Definition of “Missing”:
+A step is missing if:
+- It is required in the current map AND not completed
+- If the step type is serviceGate AND service summary does not meet requiredPointsMin/requiredTrappers
+- If the map requires a previous achievement (gate.requiresAchievement) and the user hasn’t earned it
+
+Page Copy (use exactly):
+Title: You’re Missing This
+Body:
+"Before you can move forward, one or more required steps are missing.
+Use the buttons below to complete what’s needed. When you finish, this will unlock automatically."
+
+UI Layout (simple):
+- Header (Title + Body)
+- Section: Missing Items (bullet list)
+- Section: Fix Buttons (one big button per missing item)
+- Button: Back to Trail
+
+Missing Item -> Button Rules:
+1) Service missing (type=serviceGate, requirements not met)
+   - Show missing item text:
+     "Service Required: Reach Trappers Brigade status <requiredTrappers> (minimum <requiredPointsMin> points)."
+   - Button:
+     "Go to Service Tracker" -> /service-tracker
+
+2) Prior map/achievement missing (buckskin requires frontiersman; wilderness requires buckskin)
+   - Show missing item text:
+     "Complete <requiredAchievement> to unlock this map."
+   - Button:
+     "Go to <requiredAchievement> Map" -> /trail/<requiredAchievement>
+
+3) Proof upload step missing (type=proofUpload and not completed)
+   - Show missing item text:
+     "Upload proof for: <step label>"
+   - Button:
+     "Open Step" -> /trail/<map>?openStep=<stepId>
+     (Map page must read openStep query and auto-open that step panel)
+
+4) Simple checkbox step missing (type=check and not completed)
+   - Show missing item text:
+     "Complete: <step label>"
+   - Button:
+     "Open Step" -> /trail/<map>?openStep=<stepId>
+
+Logic Implementation:
+- Build a helper:
+  getMissingItems({ mapKey, stepId, userProgress, serviceSummary }) -> array of missing items
+- The helper must:
+  - Include gating achievement missing first (if any)
+  - Include prerequisite steps on that map that are incomplete
+  - Include serviceGate missing when applicable
+- If nothing is missing (edge case), show:
+  "Nothing is missing. Return to the trail."
+  and only show Back to Trail.
+
+Integrations Needed:
+- From the map step click handler:
+  If locked or service gate fails -> navigate to /missing with map + step query params.
+- From /missing fix buttons:
+  Use internal navigation only (no external links).
+
+Deliverables:
+- /missing page
+- getMissingItems helper
+- Update map pages to accept ?openStep=<id> and open the step panel automatically
+- Update locked/service failure behavior to send users to /missing?map=...&step=...

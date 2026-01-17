@@ -24,6 +24,7 @@ import ServiceTracker from "@/pages/service-tracker";
 import TrailFrontiersman from "@/pages/trail-frontiersman";
 import TrailBuckskin from "@/pages/trail-buckskin";
 import TrailWilderness from "@/pages/trail-wilderness";
+import MissingPage from "@/pages/missing";
 
 function Router() {
   return (
@@ -38,6 +39,7 @@ function Router() {
       <Route path="/trail/frontiersman" component={TrailFrontiersman} />
       <Route path="/trail/buckskin" component={TrailBuckskin} />
       <Route path="/trail/wilderness" component={TrailWilderness} />
+      <Route path="/missing" component={MissingPage} />
       <Route path="/resources" component={Resources} />
       <Route path="/leadership" component={Leadership} />
       <Route path="/chapters" component={ChaptersPage} />

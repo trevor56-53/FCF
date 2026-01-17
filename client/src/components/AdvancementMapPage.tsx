@@ -3,9 +3,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Check, Lock, Circle, X, Upload, AlertTriangle, ClipboardList, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { advancementMaps, markerPositions, MapStep } from "@/config/advancementMaps";
+import { TrailLegend } from "@/components/TrailLegend";
 import confetti from "canvas-confetti";
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 
 export function AdvancementMapPage({ mapKey }: Props) {
   const { user } = useAuth();
+  const [, navigate] = useLocation();
   const mapConfig = advancementMaps[mapKey];
   const positions = markerPositions[mapKey];
 
@@ -22,6 +24,8 @@ export function AdvancementMapPage({ mapKey }: Props) {
   const [showServiceGate, setShowServiceGate] = useState(false);
   const [serviceGateStep, setServiceGateStep] = useState<MapStep | null>(null);
   const [showComplete, setShowComplete] = useState(false);
+
+  const hasServiceGates = mapConfig.steps.some(s => s.type === "serviceGate");
 
   const { data: serviceSummary } = useQuery({
     queryKey: ["/api/service/summary"],
@@ -41,6 +45,22 @@ export function AdvancementMapPage({ mapKey }: Props) {
       setCompletedSteps(JSON.parse(saved));
     }
   }, [storageKey]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const openStepId = params.get("openStep");
+    if (openStepId) {
+      const step = mapConfig.steps.find(s => s.id === openStepId);
+      if (step) {
+        const index = mapConfig.steps.indexOf(step);
+        const status = getStepStatus(step, index);
+        if (status !== "locked") {
+          setSelectedStep(step);
+        }
+      }
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, [mapConfig.steps]);
 
   useEffect(() => {
     const allComplete = mapConfig.steps.every(s => completedSteps.includes(s.id));
@@ -77,11 +97,14 @@ export function AdvancementMapPage({ mapKey }: Props) {
 
   const handleMarkerClick = (step: MapStep, index: number) => {
     const status = getStepStatus(step, index);
-    if (status === "locked") return;
+    
+    if (status === "locked") {
+      navigate(`/missing?map=${mapKey}&step=${step.id}`);
+      return;
+    }
 
     if (step.type === "serviceGate" && !meetsServiceRequirement(step)) {
-      setServiceGateStep(step);
-      setShowServiceGate(true);
+      navigate(`/missing?map=${mapKey}&step=${step.id}`);
       return;
     }
 
@@ -101,26 +124,32 @@ export function AdvancementMapPage({ mapKey }: Props) {
   };
 
   if (isGateLocked()) {
-    const prevMap = mapConfig.gate?.requiresAchievement || "frontiersman";
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center p-8">
         <Lock className="w-24 h-24 text-gray-600 mb-6" />
         <h1 className="text-3xl font-display font-bold text-white mb-4">{mapConfig.title} Locked</h1>
         <p className="text-gray-400 text-center mb-8 max-w-md">
-          Complete all steps on the {advancementMaps[prevMap].title} trail to unlock this advancement.
+          Complete all steps on the {advancementMaps[mapConfig.gate!.requiresAchievement].title} trail to unlock this advancement.
         </p>
-        <Link href={`/trail/${prevMap}`}>
-          <Button className="bg-amber-700 hover:bg-amber-600 text-white">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Go to {advancementMaps[prevMap].title} Trail
-          </Button>
-        </Link>
+        <div className="flex gap-4">
+          <Link href={`/trail/${mapConfig.gate!.requiresAchievement}`}>
+            <Button className="bg-amber-700 hover:bg-amber-600 text-white">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Go to {advancementMaps[mapConfig.gate!.requiresAchievement].title} Trail
+            </Button>
+          </Link>
+          <Link href={`/missing?map=${mapKey}`}>
+            <Button variant="outline" className="border-gray-600 text-gray-300">
+              See What's Missing
+            </Button>
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-black flex flex-col items-center py-8 px-4">
+    <div className="min-h-screen bg-black flex flex-col items-center py-8 px-4 pb-24 md:pb-8">
       <div className="w-full max-w-md mb-4">
         <Link href="/trail">
           <Button variant="ghost" className="text-gray-400 hover:text-white">
@@ -135,6 +164,8 @@ export function AdvancementMapPage({ mapKey }: Props) {
 
       <div className="relative w-full max-w-md rounded-xl overflow-hidden border-4 border-[#3a2718] shadow-2xl">
         <img src={mapConfig.bg} alt={`${mapConfig.title} Trail Map`} className="w-full h-auto block" />
+
+        <TrailLegend showServiceGate={hasServiceGates} />
 
         {mapConfig.steps.map((step, index) => {
           const status = getStepStatus(step, index);
@@ -151,8 +182,7 @@ export function AdvancementMapPage({ mapKey }: Props) {
             <button
               key={step.id}
               onClick={() => handleMarkerClick(step, index)}
-              disabled={status === "locked"}
-              className={`absolute w-10 h-10 rounded-full border-3 flex items-center justify-center z-20 transition-all duration-300 hover:scale-110 -translate-x-1/2 -translate-y-1/2 ${markerStyle} ${status === "locked" ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+              className={`absolute w-10 h-10 rounded-full border-3 flex items-center justify-center z-20 transition-all duration-300 hover:scale-110 -translate-x-1/2 -translate-y-1/2 ${markerStyle} ${status === "locked" ? "opacity-50 cursor-pointer" : "cursor-pointer"}`}
               style={{ top: pos.top, left: pos.left }}
               data-testid={`marker-${step.id}`}
             >
@@ -172,13 +202,15 @@ export function AdvancementMapPage({ mapKey }: Props) {
         {mapConfig.steps.map((step, index) => {
           const status = getStepStatus(step, index);
           return (
-            <div
+            <button
               key={step.id}
-              className={`flex items-center gap-3 p-3 rounded border ${
-                status === "completed" ? "bg-green-900/20 border-green-800/50 text-green-300" :
-                status === "current" ? "bg-amber-900/20 border-amber-800/50 text-amber-300" :
-                "bg-gray-900/20 border-gray-800/50 text-gray-500"
+              onClick={() => handleMarkerClick(step, index)}
+              className={`w-full flex items-center gap-3 p-3 rounded border transition-colors ${
+                status === "completed" ? "bg-green-900/20 border-green-800/50 text-green-300 hover:bg-green-900/30" :
+                status === "current" ? "bg-amber-900/20 border-amber-800/50 text-amber-300 hover:bg-amber-900/30" :
+                "bg-gray-900/20 border-gray-800/50 text-gray-500 hover:bg-gray-900/30"
               }`}
+              data-testid={`step-list-${step.id}`}
             >
               <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 ${
                 status === "completed" ? "bg-green-600" : status === "current" ? "bg-amber-600" : "bg-gray-700"
@@ -187,8 +219,8 @@ export function AdvancementMapPage({ mapKey }: Props) {
                  status === "locked" ? <Lock className="w-3 h-3 text-gray-400" /> :
                  <span className="text-xs font-bold text-white">{index + 1}</span>}
               </div>
-              <span className="text-sm">{step.label}</span>
-            </div>
+              <span className="text-sm text-left">{step.label}</span>
+            </button>
           );
         })}
       </div>
@@ -232,53 +264,11 @@ export function AdvancementMapPage({ mapKey }: Props) {
       </AnimatePresence>
 
       <AnimatePresence>
-        {showServiceGate && serviceGateStep && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={() => setShowServiceGate(false)}>
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-[#2a1e16] border-2 border-red-900/50 p-6 rounded-lg max-w-md w-full shadow-2xl relative"
-              onClick={e => e.stopPropagation()}
-            >
-              <button onClick={() => setShowServiceGate(false)} className="absolute top-2 right-2 text-gray-400 hover:text-white">
-                <X className="w-5 h-5" />
-              </button>
-
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 bg-red-900/30 rounded-full">
-                  <AlertTriangle className="w-6 h-6 text-red-400" />
-                </div>
-                <h3 className="text-xl font-display font-bold text-red-400">Service Required</h3>
-              </div>
-
-              <p className="text-gray-300 mb-4">
-                Service hours are required and tracked through the Trappers Brigade. You need{" "}
-                <span className="text-white font-bold">{serviceGateStep.requiredTrappers}</span> status ({serviceGateStep.requiredPointsMin}+ points).
-              </p>
-
-              <div className="flex gap-3">
-                <Button variant="outline" onClick={() => setShowServiceGate(false)} className="flex-1 border-gray-600 text-gray-300">
-                  Back
-                </Button>
-                <Link href="/service-tracker" className="flex-1">
-                  <Button className="w-full bg-amber-700 hover:bg-amber-600 text-white">
-                    <ClipboardList className="w-4 h-4 mr-2" />
-                    Service Tracker
-                  </Button>
-                </Link>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
         {showComplete && (
           <motion.div
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
-            className="fixed bottom-10 left-0 right-0 z-40 flex justify-center"
+            className="fixed bottom-24 md:bottom-10 left-0 right-0 z-30 flex justify-center"
           >
             <div className="bg-green-600 text-white px-8 py-4 rounded-full shadow-lg font-display font-bold text-lg uppercase tracking-widest">
               {mapConfig.title} Complete!
