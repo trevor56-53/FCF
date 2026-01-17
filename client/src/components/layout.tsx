@@ -1,15 +1,12 @@
 import { Link, useLocation } from "wouter";
-import { Flame, Map as MapIcon, Calendar, BookOpen, Menu, X, History, Lock, Users, LogIn, LogOut, UserCog } from "lucide-react";
+import { Flame, Map as MapIcon, Calendar, BookOpen, Menu, X, History, Lock, Users, LogIn, LogOut, UserCog, Shield } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { DEFAULT_CONTACT, ContactInfo } from "@/data/siteSettings";
 import { useAuth } from "@/hooks/use-auth";
-
-const ROLE_LEVELS = {
-  OUTPOST_COORDINATOR: 2.5,
-  SUPER_ADMIN: 5
-};
+import { canAccess, ROLE_NAMES, ROLE_LEVELS } from "@shared/permissions";
+import { Badge } from "@/components/ui/badge";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -17,8 +14,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user } = useAuth();
   
-  const isAdmin = user && user.role >= ROLE_LEVELS.SUPER_ADMIN;
-  const canManageAccounts = user && user.role >= ROLE_LEVELS.OUTPOST_COORDINATOR;
+  const userLevel = user?.role ?? ROLE_LEVELS.PUBLIC;
+  const isAdmin = canAccess(userLevel, "NATIONAL_ADMIN_PANEL");
+  const canManageAccounts = canAccess(userLevel, "VIEW_ACCOUNTS");
+  const userRoleName = user ? (ROLE_NAMES[user.role] || `Level ${user.role}`) : null;
 
   const { data: settingsData } = useQuery({
     queryKey: ["/api/settings"],
@@ -89,6 +88,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   <span className="hidden md:inline">Accounts</span>
                 </div>
               </Link>
+            )}
+            {user && userRoleName && (
+              <Badge className="hidden md:flex bg-amber-900/50 text-amber-300 border border-amber-700/50 text-[10px] uppercase tracking-wide" data-testid="badge-access-level">
+                <Shield className="w-3 h-3 mr-1" />
+                {userRoleName}
+              </Badge>
             )}
           </div>
 

@@ -4,19 +4,29 @@ import { useAuth } from "@/hooks/use-auth";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { LogIn, Loader2 } from "lucide-react";
+import { LogIn, Loader2, ShieldX } from "lucide-react";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
+import { canAccess, type FeatureKey, FEATURE_PERMISSIONS } from "@shared/permissions";
 
 export interface ProtectedPageProps {
   children: ReactNode;
   title?: string;
   description?: string;
   requiredRole?: number;
+  requiredFeature?: FeatureKey;
 }
 
-export default function ProtectedPage({ children, title = "Members Only", description, requiredRole }: ProtectedPageProps) {
+export default function ProtectedPage({ children, title = "Members Only", description, requiredRole, requiredFeature }: ProtectedPageProps) {
   const { user, isLoading } = useAuth();
   const [location] = useLocation();
+  
+  const userLevel = user?.role ?? 1;
+  const effectiveRequiredRole = requiredFeature 
+    ? FEATURE_PERMISSIONS[requiredFeature] 
+    : requiredRole;
+  const hasAccess = requiredFeature 
+    ? canAccess(userLevel, requiredFeature) 
+    : (!effectiveRequiredRole || userLevel >= effectiveRequiredRole);
 
   if (isLoading) {
     return (
@@ -78,7 +88,7 @@ export default function ProtectedPage({ children, title = "Members Only", descri
     );
   }
 
-  if (requiredRole && user.role < requiredRole) {
+  if (!hasAccess) {
     return (
       <Layout>
         <div 
@@ -91,16 +101,16 @@ export default function ProtectedPage({ children, title = "Members Only", descri
         >
           <Card className="w-full max-w-md bg-[#2a1e16] border border-[#5c4033] text-white">
             <CardHeader className="text-center">
-              <LogIn className="w-16 h-16 text-red-500 mx-auto mb-4" />
-              <CardTitle className="text-2xl font-display uppercase tracking-widest">Access Denied</CardTitle>
+              <ShieldX className="w-16 h-16 text-red-500 mx-auto mb-4" />
+              <CardTitle className="text-2xl font-display uppercase tracking-widest">Not Authorized</CardTitle>
             </CardHeader>
             <CardContent className="text-center space-y-4">
               <p className="text-gray-400 font-serif">
                 You do not have permission to access this page. Please contact an administrator if you believe this is an error.
               </p>
-              <Link href="/dashboard">
+              <Link href="/">
                 <Button className="bg-primary hover:bg-primary/90 text-white font-bold tracking-widest uppercase px-6">
-                  Return to Dashboard
+                  Return Home
                 </Button>
               </Link>
             </CardContent>
