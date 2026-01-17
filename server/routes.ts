@@ -869,7 +869,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/leadership", async (req, res) => {
+  app.post("/api/leadership", requireFeature("EDIT_TERRITORY_LEADERSHIP"), async (req, res) => {
     try {
       const slotsSchema = z.array(insertLeadershipSlotSchema);
       const parsed = slotsSchema.parse(req.body);
@@ -892,7 +892,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/territories", async (req, res) => {
+  app.post("/api/territories", requireFeature("TERRITORY_MANAGEMENT"), async (req, res) => {
     try {
       const territoriesSchema = z.array(insertTerritorySchema);
       const parsed = territoriesSchema.parse(req.body);
@@ -938,7 +938,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/events", async (req, res) => {
+  app.post("/api/events", requireFeature("MANAGE_TERRITORY_EVENTS"), async (req, res) => {
     try {
       const eventsSchema = z.array(insertEventSchema);
       const parsed = eventsSchema.parse(req.body);
@@ -951,7 +951,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/events/:id", async (req, res) => {
+  app.delete("/api/events/:id", requireFeature("MANAGE_TERRITORY_EVENTS"), async (req, res) => {
     try {
       await storage.deleteEvent(req.params.id);
       console.log("Event deleted successfully:", req.params.id);
