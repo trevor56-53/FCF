@@ -1,0 +1,130 @@
+YOU ARE REPLIT AGENT WORKING ON https://oklahomafcf.com codebase.
+
+PRIORITY 4 MISSION:
+Create a youth-friendly experience (exciting, simple, visual) and a leader-friendly experience (clear tools, responsibilities, confidence).
+These must be accessible WITHOUT login as “preview” pages, while actions remain locked behind login.
+
+DELIVERABLES:
+A) New PUBLIC page: /for-boys  (Youth preview)
+B) New PUBLIC page: /for-leaders (Leader preview)
+C) Add 2 homepage entry points: “Boys start here” + “Leaders start here”
+D) Add “Next Step” blocks on /trail and /chapters tailored to logged out users
+E) If logged in, show the right dashboard shortcut for role (youth vs leader) WITHOUT exposing admin tools
+
+RULES:
+- Keep youth text short and exciting.
+- Use simple blocks, icons, and “what you do / what you earn / what’s next.”
+- Leaders need clarity: expectations, responsibilities, and how to help a boy advance.
+- Do NOT add messaging between users unless it already exists.
+- Do NOT claim background checks unless confirmed.
+- Preview pages must be public; only progress tracking and approvals are 🔒 locked.
+
+-----------------------------------------
+A) BUILD /for-boys (PUBLIC)
+Page Title: “For Boys”
+Sections (in order):
+
+1) Hero: “Adventure with Purpose”
+Short intro: 2–3 lines. Make it exciting.
+
+2) “What you’ll do” (big bullets):
+- Campouts
+- Fire + cooking
+- Navigation + knots
+- Service missions
+- Frontier games / challenges
+- Brotherhood + devotion
+
+3) “What you can earn” (Trail preview)
+Show the 3-step list:
+Frontiersman → Buckskin → Wilderness
+Under each: one short hype sentence (not requirements).
+
+4) “Your Next Step” (big buttons)
+- Explore the Trail (Preview) -> /trail
+- Find a Chapter -> /chapters
+- Join / Login -> /signup or /login
+
+5) “Parent link” small footer:
+“Parents: start here” -> /for-parents
+
+-----------------------------------------
+B) BUILD /for-leaders (PUBLIC)
+Page Title: “For Leaders & Volunteers”
+Sections:
+
+1) Quick summary: who leaders are + why it matters (2–3 sentences)
+
+2) “What leaders do” (bullets)
+- Mentor boys through the trail
+- Run safe activities with clear plans
+- Track service hours and advancement
+- Teach skills + encourage faith growth
+- Coordinate events (Traces, Rendezvous)
+
+3) “What you’re responsible for” (clear + honest)
+- Group supervision
+- Communication with parents
+- Clear expectations + accountability
+(Keep it short and non-legal.)
+
+4) “Tools you’ll have” (preview list)
+- Member tracking (🔒 login required)
+- Service hour tracking (🔒)
+- Printable resources + documents
+- Event info + chapter info
+
+5) “How to get started”
+Buttons:
+- Find a Chapter -> /chapters
+- Contact Leadership -> /contact (or homepage contact anchor)
+- Join / Login -> /signup
+
+-----------------------------------------
+C) HOMEPAGE ENTRY POINTS (PUBLIC)
+Add a section on homepage near top:
+Heading: “Choose your path”
+Cards:
+- Boys Start Here -> /for-boys
+- Parents Start Here -> /for-parents
+- Leaders Start Here -> /for-leaders
+
+-----------------------------------------
+D) ADD “NEXT STEP” BLOCKS ON /trail AND /chapters
+When logged out:
+Show a friendly “Next Step” panel:
+- 1) Read What is FCF -> /what-is-fcf
+- 2) Start Here -> /start-here
+- 3) Join / Login -> /signup
+Make it feel helpful, not gated.
+
+When logged in:
+Show the correct action button based on role:
+- Youth: “Go to My Trail”
+- Leader: “Go to Leader Tools”
+(Use existing role logic if present; otherwise add safe placeholder routing without exposing admin.)
+
+-----------------------------------------
+E) ROLE-SAFE DASH SHORTCUTS
+If your app has role-based access:
+- Youth role gets redirected or shown “My Trail”
+- Leader role gets “Leader Dashboard”
+- Admin role hidden unless user is admin
+
+If role logic does not exist yet:
+- Add a minimal role-safe UI only:
+  - show “My Trail” and “Leader Tools” links but guard them behind auth and permissions.
+
+-----------------------------------------
+QA CHECKS:
+- /for-boys public and exciting
+- /for-leaders public and confidence-building
+- Homepage has “Choose your path”
+- /trail and /chapters show “Next Step” panels when logged out
+- Logged-in users see the right dashboard shortcut
+- No admin tools leak to public or wrong roles
+
+DELIVERABLE:
+- Commit changes
+- List files changed
+- Short summary of UX improvements

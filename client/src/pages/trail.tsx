@@ -2,10 +2,12 @@ import { useState, useEffect } from "react";
 import Layout from "@/components/layout";
 import ProtectedPage from "@/components/ProtectedPage";
 import { Link } from "wouter";
-import { Lock, Check, ChevronRight } from "lucide-react";
+import { Lock, Check, ChevronRight, BookOpen, MapPin, LogIn, Compass, ClipboardList } from "lucide-react";
 import { advancementMaps } from "@/config/advancementMaps";
 import heroImage from "@assets/generated_images/dark_forest_campfire_scene_with_rugged_atmosphere.png";
 import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
+import { canAccess } from "@shared/permissions";
 
 type MapKey = "frontiersman" | "buckskin" | "wilderness";
 
@@ -34,6 +36,8 @@ function getCompletedCount(mapKey: MapKey): number {
 export default function Trail() {
   const [, setRefresh] = useState(0);
   const { user } = useAuth();
+  const userLevel = user?.role ?? 1;
+  const isLeader = canAccess(userLevel, "CHAPTER_DASHBOARD");
 
   useEffect(() => {
     setRefresh(n => n + 1);
@@ -136,6 +140,55 @@ export default function Trail() {
               Complete each trail in order to unlock the next level. Your progress is saved automatically.
             </p>
           </div>
+
+          {!user ? (
+            <div className="mt-12 bg-stone-900/80 border border-stone-700 rounded-xl p-8 max-w-2xl mx-auto">
+              <h3 className="text-xl font-display font-bold text-white mb-4 text-center">Your Next Step</h3>
+              <p className="text-stone-400 text-center mb-6">Ready to start your adventure? Here's how to continue:</p>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <Link href="/what-is-fcf">
+                  <Button variant="outline" className="border-stone-600 text-stone-300 hover:bg-stone-800 w-full sm:w-auto" data-testid="button-what-is-fcf-trail">
+                    <BookOpen className="w-4 h-4 mr-2" />
+                    What is FCF?
+                  </Button>
+                </Link>
+                <Link href="/chapters?preview=true">
+                  <Button variant="outline" className="border-amber-700 text-amber-400 hover:bg-amber-900/20 w-full sm:w-auto" data-testid="button-find-chapter-trail">
+                    <MapPin className="w-4 h-4 mr-2" />
+                    Find a Chapter
+                  </Button>
+                </Link>
+                <Link href="/signup">
+                  <Button className="bg-green-700 hover:bg-green-600 text-white w-full sm:w-auto" data-testid="button-join-trail">
+                    <LogIn className="w-4 h-4 mr-2" />
+                    Join / Login
+                    <ChevronRight className="w-4 h-4 ml-1" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-12 bg-stone-900/80 border border-amber-700/30 rounded-xl p-6 max-w-md mx-auto text-center">
+              <p className="text-stone-400 mb-4">Continue your FCF journey:</p>
+              {isLeader ? (
+                <Link href="/service-tracker">
+                  <Button className="bg-amber-700 hover:bg-amber-600 text-white" data-testid="button-leader-tools-trail">
+                    <ClipboardList className="w-4 h-4 mr-2" />
+                    Go to Leader Tools
+                    <ChevronRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+              ) : (
+                <Link href="/trail/frontiersman">
+                  <Button className="bg-amber-700 hover:bg-amber-600 text-white" data-testid="button-start-trail-logged">
+                    <Compass className="w-4 h-4 mr-2" />
+                    Start My Trail
+                    <ChevronRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       </section>
     </Layout>

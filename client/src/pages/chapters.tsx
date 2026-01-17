@@ -1,11 +1,16 @@
+import { Link } from "wouter";
 import Layout from "@/components/layout";
 import DetailedTerritoryMap from "@/components/DetailedTerritoryMap";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { useAuth } from "@/hooks/use-auth";
-import { Lock } from "lucide-react";
+import { Lock, BookOpen, Compass, LogIn, ChevronRight, LayoutDashboard, ClipboardList } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { canAccess } from "@shared/permissions";
 
 export default function ChaptersPage() {
   const { user } = useAuth();
+  const userLevel = user?.role ?? 1;
+  const isLeader = canAccess(userLevel, "CHAPTER_DASHBOARD");
   
   return (
     <Layout>
@@ -34,6 +39,55 @@ export default function ChaptersPage() {
           </div>
 
           <DetailedTerritoryMap />
+
+          {!user ? (
+            <div className="mt-12 bg-stone-900/80 border border-stone-700 rounded-xl p-8 max-w-2xl mx-auto">
+              <h3 className="text-xl font-display font-bold text-white mb-4 text-center">Your Next Step</h3>
+              <p className="text-stone-400 text-center mb-6">Ready to get involved? Here's how to continue:</p>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <Link href="/what-is-fcf">
+                  <Button variant="outline" className="border-stone-600 text-stone-300 hover:bg-stone-800 w-full sm:w-auto" data-testid="button-what-is-fcf-chapters">
+                    <BookOpen className="w-4 h-4 mr-2" />
+                    What is FCF?
+                  </Button>
+                </Link>
+                <Link href="/trail?preview=true">
+                  <Button variant="outline" className="border-amber-700 text-amber-400 hover:bg-amber-900/20 w-full sm:w-auto" data-testid="button-explore-trail-chapters">
+                    <Compass className="w-4 h-4 mr-2" />
+                    Explore the Trail
+                  </Button>
+                </Link>
+                <Link href="/signup">
+                  <Button className="bg-green-700 hover:bg-green-600 text-white w-full sm:w-auto" data-testid="button-join-chapters">
+                    <LogIn className="w-4 h-4 mr-2" />
+                    Join / Login
+                    <ChevronRight className="w-4 h-4 ml-1" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-12 bg-stone-900/80 border border-amber-700/30 rounded-xl p-6 max-w-md mx-auto text-center">
+              <p className="text-stone-400 mb-4">Continue your FCF journey:</p>
+              {isLeader ? (
+                <Link href="/service-tracker">
+                  <Button className="bg-amber-700 hover:bg-amber-600 text-white" data-testid="button-leader-tools-chapters">
+                    <ClipboardList className="w-4 h-4 mr-2" />
+                    Go to Leader Tools
+                    <ChevronRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+              ) : (
+                <Link href="/trail">
+                  <Button className="bg-amber-700 hover:bg-amber-600 text-white" data-testid="button-my-trail-chapters">
+                    <Compass className="w-4 h-4 mr-2" />
+                    Go to My Trail
+                    <ChevronRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </Layout>

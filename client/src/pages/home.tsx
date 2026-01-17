@@ -3,7 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { Flame, LogIn, Loader2, CheckCircle, Heart, Shield } from "lucide-react";
+import { Flame, LogIn, Loader2, CheckCircle, Heart, Shield, Users, Star, Award } from "lucide-react";
 import heroImage from "@assets/generated_images/dark_forest_campfire_scene_with_rugged_atmosphere.png";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
@@ -135,33 +135,41 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Parents Start Here Strip */}
-      <section className="py-8 bg-gradient-to-r from-amber-950/50 to-amber-900/30 border-y border-amber-800/30">
+      {/* Choose Your Path Section */}
+      <section className="py-12 bg-stone-900/50 border-y border-stone-800">
         <div className="container mx-auto px-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-amber-900/50 rounded-full flex items-center justify-center border border-amber-700/50">
-                <Heart className="w-6 h-6 text-amber-400" />
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-display font-bold text-white mb-2">Choose Your Path</h2>
+            <p className="text-stone-400">Find the information that's right for you</p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+            <Link href="/for-boys">
+              <div className="group p-6 bg-gradient-to-br from-amber-900/30 to-amber-800/20 rounded-xl border border-amber-700/30 hover:border-amber-500/50 transition-all cursor-pointer text-center" data-testid="card-boys-path">
+                <div className="w-16 h-16 bg-amber-900/50 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                  <Star className="w-8 h-8 text-amber-400" />
+                </div>
+                <h3 className="text-xl font-display font-bold text-white mb-2">Boys Start Here</h3>
+                <p className="text-sm text-stone-400">Adventure, skills, and brotherhood await</p>
               </div>
-              <div>
-                <h3 className="text-lg font-display font-bold text-white">Parents: Start Here</h3>
-                <p className="text-sm text-amber-200/70">Learn about what your son will experience in FCF</p>
+            </Link>
+            <Link href="/for-parents">
+              <div className="group p-6 bg-gradient-to-br from-stone-800/50 to-stone-900/50 rounded-xl border border-stone-700 hover:border-amber-500/50 transition-all cursor-pointer text-center" data-testid="card-parents-path">
+                <div className="w-16 h-16 bg-stone-800 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                  <Heart className="w-8 h-8 text-amber-400" />
+                </div>
+                <h3 className="text-xl font-display font-bold text-white mb-2">Parents Start Here</h3>
+                <p className="text-sm text-stone-400">Learn about FCF and safety</p>
               </div>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Link href="/for-parents">
-                <Button className="bg-amber-700 hover:bg-amber-600 text-white font-bold uppercase tracking-wider" data-testid="button-for-parents-strip">
-                  <Heart className="w-4 h-4 mr-2" />
-                  For Parents
-                </Button>
-              </Link>
-              <Link href="/safety">
-                <Button variant="outline" className="border-amber-700 text-amber-400 hover:bg-amber-900/30 font-bold uppercase tracking-wider" data-testid="button-safety-strip">
-                  <Shield className="w-4 h-4 mr-2" />
-                  Safety & Supervision
-                </Button>
-              </Link>
-            </div>
+            </Link>
+            <Link href="/for-leaders">
+              <div className="group p-6 bg-gradient-to-br from-stone-800/50 to-stone-900/50 rounded-xl border border-stone-700 hover:border-amber-500/50 transition-all cursor-pointer text-center" data-testid="card-leaders-path">
+                <div className="w-16 h-16 bg-stone-800 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                  <Award className="w-8 h-8 text-amber-400" />
+                </div>
+                <h3 className="text-xl font-display font-bold text-white mb-2">Leaders Start Here</h3>
+                <p className="text-sm text-stone-400">Tools and responsibilities for mentors</p>
+              </div>
+            </Link>
           </div>
         </div>
       </section>
