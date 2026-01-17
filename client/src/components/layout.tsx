@@ -47,11 +47,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const navLinks = [
     { href: "/", label: "Home", icon: <Flame className="w-5 h-5" /> },
     ...(user ? [
-      { href: "/dashboard", label: "My Dashboard", icon: <LayoutDashboard className="w-5 h-5" /> },
       { href: "/service-tracker", label: "Service Tracker", icon: <ClipboardList className="w-5 h-5" /> },
     ] : []),
     { href: "/events", label: "Events", icon: <Calendar className="w-5 h-5" /> },
-    { href: "/fcf-docs", label: "Score Sheets & Judging Guides", icon: <BookOpen className="w-5 h-5" /> },
+    { href: "/fcf-docs", label: "Scoring Sheets, Judging Guides, Membership Sign-up Sheets", icon: <BookOpen className="w-5 h-5" /> },
     { href: "/resources", label: "Achievements", icon: <BookOpen className="w-5 h-5" /> },
     { href: "/leadership", label: "Leadership", icon: <Users className="w-5 h-5" /> },
     { href: "/trail", label: "Trail of the Grizzly", icon: <MapIcon className="w-5 h-5" /> },
@@ -78,6 +77,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 </span>
               </div>
             </Link>
+            {user && (
+              <Link href="/dashboard">
+                <div className="flex items-center gap-1.5 text-white/80 hover:text-primary transition-colors px-3 py-1.5 bg-white/5 hover:bg-white/10 rounded border border-white/10 relative z-[110] cursor-pointer" data-testid="button-my-dashboard-nav">
+                  <LayoutDashboard className="w-4 h-4" />
+                  <span className="text-xs font-bold uppercase tracking-wide">My Dashboard</span>
+                </div>
+              </Link>
+            )}
             {isAdmin && (
               <Link href="/admin">
                 <div className="text-white/20 hover:text-primary transition-colors p-1 relative z-[110] cursor-pointer" aria-label="Admin Dashboard">
