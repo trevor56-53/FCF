@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Flame, Map as MapIcon, Calendar, BookOpen, Menu, X, History, Lock, Users, LogIn, LogOut, UserCog, Shield } from "lucide-react";
+import { Flame, Map as MapIcon, Calendar, BookOpen, Menu, X, History, Lock, Users, LogIn, LogOut, UserCog, Shield, LayoutDashboard, ClipboardList } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
@@ -46,6 +46,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   const navLinks = [
     { href: "/", label: "Home", icon: <Flame className="w-5 h-5" /> },
+    ...(user ? [
+      { href: "/dashboard", label: "My Dashboard", icon: <LayoutDashboard className="w-5 h-5" /> },
+      { href: "/service-tracker", label: "Service Tracker", icon: <ClipboardList className="w-5 h-5" /> },
+    ] : []),
     { href: "/events", label: "Events", icon: <Calendar className="w-5 h-5" /> },
     { href: "/fcf-docs", label: "FCF Docs", icon: <BookOpen className="w-5 h-5" /> },
     { href: "/resources", label: "Resources", icon: <BookOpen className="w-5 h-5" /> },

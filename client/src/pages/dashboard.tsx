@@ -4,7 +4,7 @@ import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, User, Shield, LogOut, Settings, Users, FileText, Calendar, MapPin as MapIcon } from "lucide-react";
+import { Loader2, User, Shield, LogOut, Settings, Users, FileText, Calendar, MapPin as MapIcon, ClipboardList } from "lucide-react";
 
 export default function Dashboard() {
   const [, navigate] = useLocation();
@@ -105,6 +105,28 @@ export default function Dashboard() {
                 data-testid="button-view-trails"
               >
                 View Trails
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="border-amber-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
+            <CardHeader>
+              <div className="w-12 h-12 bg-amber-900/30 rounded-lg flex items-center justify-center mb-2">
+                <ClipboardList className="w-6 h-6 text-amber-500" />
+              </div>
+              <CardTitle className="text-amber-100">Service Tracker</CardTitle>
+              <CardDescription className="text-stone-400">
+                Log your service hours and track Trappers Brigade status
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button
+                variant="outline"
+                className="w-full border-amber-700 text-amber-200 hover:bg-amber-900/30"
+                onClick={() => navigate("/service-tracker")}
+                data-testid="button-view-service"
+              >
+                View Service Log
               </Button>
             </CardContent>
           </Card>
