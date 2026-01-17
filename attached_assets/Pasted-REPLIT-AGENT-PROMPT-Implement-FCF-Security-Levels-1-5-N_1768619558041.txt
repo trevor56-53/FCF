@@ -1,0 +1,74 @@
+REPLIT AGENT PROMPT — Implement FCF Security Levels 1–5 (NO Level 6 yet)
+
+Goal:
+Apply a 1–5 security-level access system across the whole website so the correct buttons/pages/tools show ONLY to users allowed at that level. This is based on TITLE/ACCESS level, not advancement rank.
+
+Security Levels (store on user):
+1 = Public viewer (not logged in)
+2 = Member (Boy / Outpost)
+2.5 = Outpost Coordinator
+3 = District / Chapter
+4 = Territory / Regional
+5 = National Staff
+
+Hard Rules:
+- Privileged buttons/controls must be hidden by default.
+- Unauthorized controls must NOT render in the DOM (no disabled buttons).
+- Enforce permissions BOTH in the UI and in backend/API routes.
+- Run checks on page load AND route change.
+- Do not rely on client-only checks. Server/API must block unauthorized requests.
+
+Data:
+- Add field `securityLevel` on the user profile (number, allow 1, 2, 2.5, 3, 4, 5).
+- If not logged in: treat as Level 1.
+- If logged in but user record missing level: default to Level 2 until set.
+
+Build These Files/Helpers:
+1) `permissions.ts` (single source of truth)
+   - Define feature keys and minimum allowed level:
+     Example feature keys:
+     - "DOCS_PUBLIC" -> 1
+     - "DOCS_MEMBER" -> 2
+     - "DASHBOARD_SELF" -> 2
+     - "SERVICE_LOG_SELF" -> 2
+     - "OUTPOST_TOOLS" -> 2.5
+     - "CHAPTER_DASHBOARD" -> 3
+     - "VERIFY_SERVICE" -> 3
+     - "APPROVE_ADVANCEMENT" -> 3
+     - "REGIONAL_REPORTS" -> 4
+     - "NATIONAL_ADMIN_PANEL" -> 5
+     - "EDIT_GLOBAL_CONTENT" -> 5
+     - "ASSIGN_ROLES_1_5" -> 5
+
+2) `canAccess(userLevel, featureKey)` helper
+   - Handles decimal levels (2.5).
+   - Returns true if userLevel >= requiredLevel.
+
+3) UI Guard Component/Hook
+   - `<Require feature="CHAPTER_DASHBOARD">...</Require>`
+   - Must render children ONLY when allowed.
+
+4) Route Guards / API Middleware
+   - For each protected page/endpoint, require the appropriate featureKey.
+   - If unauthorized: return 401/403 and redirect to a clean “Not Authorized” page.
+
+5) Leader Buttons Visibility (by Level)
+   - Level 1: public pages only, public docs only.
+   - Level 2: member dashboard + personal progress + member docs + self logging.
+   - Level 2.5: adds Outpost Coordinator tools (manage outpost members within scope).
+   - Level 3: adds Chapter/District tools (verify hours, approve advancements within scope).
+   - Level 4: adds Territory/Regional reporting + cross-chapter scope tools.
+   - Level 5: adds National Staff admin panel + edit global content + assign roles (1–5).
+
+UI Implementation Requirements:
+- Replace any existing “admin” boolean checks with this securityLevel system.
+- Ensure nav menus and buttons update instantly after login and on route changes.
+- Add a small badge in the header for logged-in users showing: “Access Level: X”.
+
+Deliverables:
+- permissions.ts map
+- canAccess helper
+- Require wrapper (or hook)
+- ProtectedRoute / API middleware
+- Update nav + all pages/buttons to use feature checks
+- A short list of featureKeys used and where they are applied
