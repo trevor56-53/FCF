@@ -33,6 +33,7 @@ export interface IStorage {
     name: string;
     email: string;
     role: number;
+    fcfRank: string | null;
     territoryId: number | null;
     districtId: number | null;
     territoryName: string | null;
@@ -155,6 +156,7 @@ export class DatabaseStorage implements IStorage {
         name: users.name,
         email: users.email,
         role: users.role,
+        fcfRank: users.fcfRank,
         territoryId: users.territoryId,
         districtId: users.districtId,
         outpostNumber: users.outpostNumber,
@@ -174,6 +176,7 @@ export class DatabaseStorage implements IStorage {
       name: r.name,
       email: r.email,
       role: r.role,
+      fcfRank: r.fcfRank,
       territoryId: r.territoryId,
       districtId: r.districtId,
       territoryName: r.territoryName,

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Users, Shield, Calendar, Mail, Edit, Loader2, Trash2, KeyRound } from "lucide-react";
+import { Users, Shield, Calendar, Mail, Edit, Loader2, Trash2, KeyRound, Eye, MapPin, Award } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 
@@ -18,6 +18,7 @@ interface UserAccount {
   name: string;
   email: string;
   role: number;
+  fcfRank: string | null;
   territoryId: number | null;
   districtId: number | null;
   territoryName: string | null;
@@ -63,6 +64,7 @@ export default function AccountsPage() {
   const [deletingAccount, setDeletingAccount] = useState<UserAccount | null>(null);
   const [passwordResetAccount, setPasswordResetAccount] = useState<UserAccount | null>(null);
   const [newPassword, setNewPassword] = useState("");
+  const [viewingAccount, setViewingAccount] = useState<UserAccount | null>(null);
 
   const isMaster = currentUser && currentUser.role >= 6;
 
@@ -207,7 +209,18 @@ export default function AccountsPage() {
                             data-testid={`account-row-${account.id}`}
                           >
                             <td className="py-3 px-2 text-stone-100 font-medium">
-                              {account.name}
+                              <button 
+                                className="text-left hover:text-amber-400 cursor-pointer flex items-center gap-2"
+                                onClick={() => setViewingAccount(account)}
+                                data-testid={`view-account-${account.id}`}
+                              >
+                                {account.name}
+                                {account.fcfRank && (
+                                  <Badge variant="outline" className="text-xs border-amber-700 text-amber-400">
+                                    {account.fcfRank}
+                                  </Badge>
+                                )}
+                              </button>
                             </td>
                             <td className="py-3 px-2 text-stone-300">
                               <div className="flex items-center gap-1">
@@ -458,6 +471,104 @@ export default function AccountsPage() {
                   "Reset Password"
                 )}
               </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={!!viewingAccount} onOpenChange={(open) => !open && setViewingAccount(null)}>
+          <DialogContent className="bg-stone-900 border-amber-900/30 text-stone-100 max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="text-amber-100 font-cinzel flex items-center gap-2">
+                <Eye className="w-5 h-5" />
+                Account Profile
+              </DialogTitle>
+            </DialogHeader>
+            {viewingAccount && (
+              <div className="space-y-4 py-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xl font-semibold text-amber-100">{viewingAccount.name}</h3>
+                  {viewingAccount.fcfRank && (
+                    <Badge className="bg-amber-700 text-white">
+                      <Award className="w-3 h-3 mr-1" />
+                      {viewingAccount.fcfRank}
+                    </Badge>
+                  )}
+                </div>
+                
+                <div className="grid gap-3 text-sm">
+                  <div className="flex items-center gap-2 text-stone-300">
+                    <Mail className="w-4 h-4 text-amber-500" />
+                    <span className="text-stone-500">Email:</span>
+                    <span>{viewingAccount.email}</span>
+                  </div>
+                  
+                  <div className="flex items-center gap-2 text-stone-300">
+                    <Shield className="w-4 h-4 text-amber-500" />
+                    <span className="text-stone-500">Role:</span>
+                    <Badge className={`${ROLE_COLORS[viewingAccount.role] || "bg-gray-500"} text-white text-xs`}>
+                      {ROLE_NAMES[viewingAccount.role] || `Level ${viewingAccount.role}`}
+                    </Badge>
+                  </div>
+                  
+                  <div className="flex items-center gap-2 text-stone-300">
+                    <MapPin className="w-4 h-4 text-amber-500" />
+                    <span className="text-stone-500">Territory:</span>
+                    <span>{viewingAccount.territoryName || "-"}</span>
+                  </div>
+                  
+                  <div className="flex items-center gap-2 text-stone-300">
+                    <Users className="w-4 h-4 text-amber-500" />
+                    <span className="text-stone-500">Chapter:</span>
+                    <span>{viewingAccount.districtName || "-"}</span>
+                  </div>
+                  
+                  {viewingAccount.outpostNumber && (
+                    <div className="flex items-center gap-2 text-stone-300">
+                      <Shield className="w-4 h-4 text-amber-500" />
+                      <span className="text-stone-500">Outpost:</span>
+                      <span>{viewingAccount.outpostNumber}</span>
+                    </div>
+                  )}
+                  
+                  <div className="flex items-center gap-2 text-stone-300">
+                    <Calendar className="w-4 h-4 text-amber-500" />
+                    <span className="text-stone-500">Member Since:</span>
+                    <span>{new Date(viewingAccount.createdAt).toLocaleDateString()}</span>
+                  </div>
+                  
+                  <div className="flex items-center gap-2 text-stone-300">
+                    <Calendar className="w-4 h-4 text-amber-500" />
+                    <span className="text-stone-500">Last Login:</span>
+                    <span>{viewingAccount.lastLoginAt ? new Date(viewingAccount.lastLoginAt).toLocaleDateString() : "Never"}</span>
+                  </div>
+                  
+                  <div className="flex items-center gap-2 text-stone-300">
+                    <Shield className="w-4 h-4 text-amber-500" />
+                    <span className="text-stone-500">Status:</span>
+                    <Badge variant={viewingAccount.status === "active" ? "default" : "secondary"} className="text-xs">
+                      {viewingAccount.status}
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+            )}
+            <DialogFooter>
+              <Button
+                variant="ghost"
+                onClick={() => setViewingAccount(null)}
+                className="text-stone-400"
+              >
+                Close
+              </Button>
+              {viewingAccount && canEditAccount(viewingAccount) && (
+                <Button
+                  onClick={() => { openEditDialog(viewingAccount); setViewingAccount(null); }}
+                  className="bg-amber-700 hover:bg-amber-600 text-white"
+                >
+                  <Edit className="w-4 h-4 mr-2" />
+                  Edit Account
+                </Button>
+              )}
             </DialogFooter>
           </DialogContent>
         </Dialog>

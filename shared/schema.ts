@@ -43,6 +43,7 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   role: real("role").notNull().default(2),
   status: text("status").notNull().default("active"),
+  fcfRank: text("fcf_rank"),
   territoryId: integer("territory_id"),
   districtId: integer("district_id"),
   outpostId: integer("outpost_id"),

@@ -373,7 +373,6 @@ export default function AdminDashboard() {
               <TabsTrigger value="territories" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Territory Management</TabsTrigger>
               <TabsTrigger value="trail" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Trail of the Grizzly</TabsTrigger>
               <TabsTrigger value="events" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Events</TabsTrigger>
-              <TabsTrigger value="documents" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Documents</TabsTrigger>
               <TabsTrigger value="contact" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Contact Info</TabsTrigger>
             </TabsList>
             
@@ -391,10 +390,6 @@ export default function AdminDashboard() {
 
             <TabsContent value="events">
               <EventsEditor events={events} setEvents={setEvents} />
-            </TabsContent>
-
-            <TabsContent value="documents">
-              <DocumentsEditor />
             </TabsContent>
 
             <TabsContent value="contact">

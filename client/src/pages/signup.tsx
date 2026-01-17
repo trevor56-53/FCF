@@ -28,6 +28,7 @@ export default function SignupPage() {
   const [selectedTerritoryId, setSelectedTerritoryId] = useState<string>("");
   const [selectedDistrictId, setSelectedDistrictId] = useState<string>("");
   const [outpostNumber, setOutpostNumber] = useState("");
+  const [fcfRank, setFcfRank] = useState<string>("");
 
   const { data: territories = [] } = useQuery<AuthTerritory[]>({
     queryKey: ["auth", "territories"],
@@ -112,6 +113,7 @@ export default function SignupPage() {
         territoryId: selectedTerritoryId ? parseInt(selectedTerritoryId) : undefined,
         districtId: selectedDistrictId ? parseInt(selectedDistrictId) : undefined,
         outpostNumber: outpostNumber || undefined,
+        fcfRank: fcfRank || undefined,
       });
       toast({
         title: "Account Created!",
@@ -257,6 +259,21 @@ export default function SignupPage() {
                     className="bg-stone-800/50 border-stone-700 text-stone-100"
                     data-testid="input-outpost"
                   />
+                </div>
+
+                <div className="space-y-2 mt-4">
+                  <Label htmlFor="fcfRank" className="text-stone-300">FCF Rank (optional)</Label>
+                  <Select value={fcfRank} onValueChange={setFcfRank}>
+                    <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100" data-testid="select-fcf-rank">
+                      <SelectValue placeholder="Select your current FCF rank" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-stone-800 border-stone-700">
+                      <SelectItem value="Frontiersman" className="text-stone-100">Frontiersman</SelectItem>
+                      <SelectItem value="Buckskin" className="text-stone-100">Buckskin</SelectItem>
+                      <SelectItem value="Wilderness" className="text-stone-100">Wilderness</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-stone-500">If you're already an FCF member, select your current rank</p>
                 </div>
               </div>
             </CardContent>
