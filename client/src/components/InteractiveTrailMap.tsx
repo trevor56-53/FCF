@@ -4,7 +4,7 @@ import { Check, Lock, Info, X, MapPin, Flame, BookOpen, AlertTriangle, Clipboard
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import mapImage from "@assets/generated_images/detailed_vertical_fantasy_map_with_river_waterfalls_and_three_distinct_regions.png";
+import mapImage from "@assets/8LNGwU5BoxkeMAAAAASUVORK5CYII=_1768623538877.png";
 import confetti from "canvas-confetti";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -28,7 +28,7 @@ const TRAIL_LEVELS: TrailLevel[] = [
     requiresService: false,
     descriptionShort: "Start: pledge, fire skill, 5 logs meaning, Frontier Adventure.",
     description: "Begin your FCF journey with the Frontiersman level. Complete your pledge, learn fire-starting skills, understand the meaning of the 5 logs, and attend a Frontier Adventure.",
-    position: { top: 82, left: 35 }
+    position: { top: 88, left: 40 }
   },
   {
     id: "buckskin",
@@ -39,7 +39,7 @@ const TRAIL_LEVELS: TrailLevel[] = [
     requiredPointsMin: 20,
     descriptionShort: "Service + merit + trace + outfit + possibles bag & horn.",
     description: "Prove your skills and service. Complete one merit, learn to trace, create a primitive outfit, and craft a possibles bag with powder horn. Requires Company Trapper status (20+ points).",
-    position: { top: 52, left: 65 }
+    position: { top: 55, left: 55 }
   },
   {
     id: "wilderness",
@@ -50,7 +50,7 @@ const TRAIL_LEVELS: TrailLevel[] = [
     requiredPointsMin: 60,
     descriptionShort: "Service + vigil + advanced skills + mentor + leadership.",
     description: "Lead the way as a Wilderness Frontiersman. Complete your vigil, demonstrate advanced skills, mentor others, and take on chapter leadership. Requires Bourgeois Trapper status (60+ points).",
-    position: { top: 25, left: 25 }
+    position: { top: 18, left: 50 }
   }
 ];
 
@@ -151,12 +151,12 @@ export const InteractiveTrailMap = () => {
   return (
     <div className="relative w-full bg-black min-h-screen overflow-hidden flex flex-col items-center">
       {/* Map Container */}
-      <div className="relative w-full max-w-6xl aspect-[16/9] shadow-2xl rounded-xl overflow-hidden mt-8 mx-4 border-4 border-[#3a2718]">
-        {/* Background Image - Trail of the Grizzly Map */}
+      <div className="relative w-full max-w-lg shadow-2xl rounded-xl overflow-hidden mt-8 mx-4 border-4 border-[#3a2718]">
+        {/* Background Image - Frontier Advancements Map */}
         <img 
           src={mapImage} 
-          alt="Trail of the Grizzly Map" 
-          className="absolute inset-0 w-full h-full object-cover scale-110"
+          alt="Frontier Advancements Trail Map" 
+          className="w-full h-auto block"
         />
 
         {/* Overlay Gradient */}
@@ -217,7 +217,7 @@ export const InteractiveTrailMap = () => {
         {/* Summit Flame */}
         <div 
           className="absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-all duration-1000"
-          style={{ top: '8%', left: '50%' }}
+          style={{ top: '5%', left: '50%' }}
         >
           {showSummitMessage && (
             <div className="relative">
