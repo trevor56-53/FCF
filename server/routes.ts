@@ -247,8 +247,8 @@ export async function registerRoutes(
     name: z.string().min(2),
     email: z.string().email(),
     password: z.string().min(6),
-    territoryId: z.number().optional(),
-    districtId: z.number().optional(),
+    territoryId: z.number({ required_error: "Territory is required" }),
+    districtId: z.number({ required_error: "Chapter is required" }),
     outpostNumber: z.string().optional()
   });
 

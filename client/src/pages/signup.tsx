@@ -86,6 +86,24 @@ export default function SignupPage() {
       return;
     }
 
+    if (!selectedTerritoryId) {
+      toast({
+        title: "Territory Required",
+        description: "Please select your territory to create an account.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!selectedDistrictId) {
+      toast({
+        title: "Chapter Required",
+        description: "Please select your chapter to create an account.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     try {
       await signup({
         name,
@@ -183,11 +201,11 @@ export default function SignupPage() {
 
               <div className="border-t border-stone-700 pt-4 mt-4">
                 <p className="text-sm text-stone-400 mb-4">
-                  Optional: Link your account to your territory and district
+                  Select your territory and chapter to create an account
                 </p>
 
                 <div className="space-y-2">
-                  <Label htmlFor="territory" className="text-stone-300">Territory</Label>
+                  <Label htmlFor="territory" className="text-stone-300">Territory <span className="text-red-400">*</span></Label>
                   <Select value={selectedTerritoryId} onValueChange={setSelectedTerritoryId}>
                     <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100" data-testid="select-territory">
                       <SelectValue placeholder="Select your territory" />
@@ -208,10 +226,10 @@ export default function SignupPage() {
 
                 {selectedTerritoryId && (
                   <div className="space-y-2 mt-4">
-                    <Label htmlFor="district" className="text-stone-300">District</Label>
+                    <Label htmlFor="district" className="text-stone-300">Chapter <span className="text-red-400">*</span></Label>
                     <Select value={selectedDistrictId} onValueChange={setSelectedDistrictId}>
                       <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100" data-testid="select-district">
-                        <SelectValue placeholder="Select your district" />
+                        <SelectValue placeholder="Select your chapter" />
                       </SelectTrigger>
                       <SelectContent className="bg-stone-800 border-stone-700">
                         {districts.map((district) => (
