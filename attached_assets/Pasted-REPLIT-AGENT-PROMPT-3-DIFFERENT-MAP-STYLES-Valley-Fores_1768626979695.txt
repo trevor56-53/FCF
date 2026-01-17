@@ -1,0 +1,142 @@
+REPLIT AGENT PROMPT — 3 DIFFERENT MAP STYLES (Valley / Forest / Mountain) + Separate Step Maps
+
+Goal:
+Create 3 separate advancement maps with DIFFERENT visual themes:
+1) Frontiersman Map = “Valley Trail” (easy, welcoming, grassy valley)
+2) Buckskin Map = “Forest Trail” (dense woods, deeper commitment)
+3) Wilderness Map = “Mountain Trail” (rugged, rocky, steep path)
+
+Each map is its OWN page with its OWN background image and its OWN step markers.
+Each map shows ONLY the steps for that advancement.
+
+Routes:
+- /trail/frontiersman
+- /trail/buckskin
+- /trail/wilderness
+Optional selector:
+- /trail (shows 3 cards and locks/unlocks based on progress)
+
+STEP 1 — Add 3 map images (assets)
+Add these images to the project:
+- /src/assets/maps/frontiersman-valley.png
+- /src/assets/maps/buckskin-forest.png
+- /src/assets/maps/wilderness-mountain.png
+
+If images do not exist yet, create temporary placeholders (simple illustrated backgrounds) so the pages work now.
+I will replace the PNGs later.
+
+STEP 2 — Define map metadata + steps (single config)
+Create /src/config/advancementMaps.ts (or .js) like:
+
+advancementMaps = {
+  frontiersman: {
+    title: "Frontiersman",
+    theme: "Valley Trail",
+    bg: "/src/assets/maps/frontiersman-valley.png",
+    intro: "Complete these steps to earn Frontiersman.",
+    steps: [
+      { id:"age_grade", label:"Meet age/grade requirement (11+ and 5th grade graduate)", type:"check" },
+      { id:"frontier_adventure", label:"Complete Frontier Adventure event", type:"proofUpload" },
+      { id:"five_logs", label:"Explain the meaning of the 5 Logs of FCF", type:"check" },
+      { id:"flint_steel", label:"Demonstrate fire with flint & steel", type:"proofUpload" },
+      { id:"pledge", label:"Recite the FCF Pledge", type:"check" }
+    ],
+    unlocks: "buckskin"
+  },
+
+  buckskin: {
+    title: "Buckskin",
+    theme: "Forest Trail",
+    bg: "/src/assets/maps/buckskin-forest.png",
+    intro: "Complete these steps to earn Buckskin.",
+    gate: { requiresAchievement: "frontiersman" },
+    steps: [
+      { id:"company_trapper", label:"Earn Trappers Brigade: Company Trapper", type:"serviceGate", requiredPointsMin:20, requiredTrappers:"Company Trapper" },
+      { id:"merit_one", label:"Complete 1 Frontier Scope OR Frontier Arrowhead merit", type:"proofUpload" },
+      { id:"trace", label:"Participate in a Chapter or District FCF Trace", type:"proofUpload" },
+      { id:"primitive_outfit", label:"Make a primitive outfit", type:"proofUpload" },
+      { id:"possibles_bag_horn", label:"Make a possibles bag and horn", type:"proofUpload" }
+    ],
+    unlocks: "wilderness"
+  },
+
+  wilderness: {
+    title: "Wilderness",
+    theme: "Mountain Trail",
+    bg: "/src/assets/maps/wilderness-mountain.png",
+    intro: "Complete these steps to earn Wilderness.",
+    gate: { requiresAchievement: "buckskin" },
+    steps: [
+      { id:"bourgeois_trapper", label:"Earn Trappers Brigade: Bourgeois Trapper", type:"serviceGate", requiredPointsMin:60, requiredTrappers:"Bourgeois Trapper" },
+      { id:"vigil", label:"Complete the Wilderness Vigil", type:"proofUpload" },
+      { id:"woodsmanship", label:"Demonstrate advanced woodsmanship skills", type:"proofUpload" },
+      { id:"mentor", label:"Mentor a younger Frontiersman", type:"proofUpload" },
+      { id:"leadership_role", label:"Serve in a leadership role within the chapter", type:"proofUpload" }
+    ]
+  }
+}
+
+STEP 3 — Build a reusable MapPage component
+Create a reusable page component that:
+- Renders the map background image full-width responsive.
+- Overlays step markers (absolute-position using percentages so they stay aligned).
+- Shows marker states:
+  - completed = check
+  - current/incomplete = hollow
+  - locked = lock
+- Clicking a marker opens a right-side panel (or bottom sheet on mobile) with:
+  - Step label
+  - Notes field
+  - Proof upload (if type = proofUpload)
+  - “Mark Complete” button (if allowed and not locked)
+
+STEP 4 — Different marker paths per map (positions)
+Each map needs its own marker positions to match the theme:
+- Valley: gentle curved path across grassland
+- Forest: winding trail between trees
+- Mountain: steep switchbacks up rocky slope
+
+Implement a positions object per map:
+markerPositions = {
+  frontiersman: [{top:"72%",left:"18%"}, ...],
+  buckskin: [{top:"76%",left:"15%"}, ...],
+  wilderness: [{top:"82%",left:"12%"}, ...]
+}
+Use placeholder positions now, easy to adjust later.
+
+STEP 5 — Service Gate for service-based steps
+For steps with type:"serviceGate":
+- Fetch /api/service/summary
+- If requirements not met:
+  Show modal:
+  Title: "Service Required"
+  Text: "Service hours are required and tracked through the Trappers Brigade..."
+  Buttons:
+    - "Go to Service Tracker" → /service-tracker
+    - "Back" → close
+  Do NOT allow “Mark Complete”
+- If met:
+  Allow mark complete
+
+STEP 6 — Unlock rules between maps
+- Buckskin map locked unless Frontiersman achievement complete.
+- Wilderness map locked unless Buckskin achievement complete.
+If locked, show a clean lock page + button to previous map.
+
+STEP 7 — Optional Map Selector (/trail)
+Create /trail page with 3 cards:
+- Frontiersman (Valley Trail)
+- Buckskin (Forest Trail)
+- Wilderness (Mountain Trail)
+Cards show Locked/Unlocked based on progress.
+
+Security Level Behavior:
+- Level 1 can view the map images but cannot mark steps or upload proof; prompt login.
+- Level 2+ can track their own progress.
+
+Deliverables:
+- 3 routes + 3 distinct backgrounds + markers
+- Shared config + reusable page
+- Step completion storage per user
+- Service gate integrated
+- /trail selector page (optional but recommended)
