@@ -9,12 +9,13 @@ import {
   STATE_TO_TERRITORY,
   TerritoryMeta
 } from "@/data/fcfMapData";
-import { Map as MapIcon, X, ChevronRight, Tent, Users, Mail, Phone, Edit2, Save, XCircle } from "lucide-react";
+import { Map as MapIcon, X, ChevronRight, Tent, Users, Mail, Phone, Edit2, Save, XCircle, Lock } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { useAuth } from "@/hooks/use-auth";
 
 const US_ATLAS_URL = "https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json";
 
@@ -23,6 +24,7 @@ const WIDTH = 960;
 const HEIGHT = 600;
 
 export default function DetailedTerritoryMap() {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<"territories" | "chapters">("territories");
   const [mapData, setMapData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -407,19 +409,22 @@ export default function DetailedTerritoryMap() {
                     <div className="flex justify-between items-center mb-3">
                       <h3 className="text-sm font-bold uppercase tracking-widest text-[#5c4033] flex items-center gap-2">
                         <Users className="w-4 h-4" /> Leadership Info
+                        {!user && <Lock className="w-3 h-3 text-amber-600" />}
                       </h3>
                       {!isEditing ? (
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          className="h-6 w-6 p-0 text-[#5c4033] hover:text-[#3a2718]"
-                          onClick={() => {
-                            setEditForm(selectedTerritory);
-                            setIsEditing(true);
-                          }}
-                        >
-                          <Edit2 className="w-3 h-3" />
-                        </Button>
+                        user && (
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="h-6 w-6 p-0 text-[#5c4033] hover:text-[#3a2718]"
+                            onClick={() => {
+                              setEditForm(selectedTerritory);
+                              setIsEditing(true);
+                            }}
+                          >
+                            <Edit2 className="w-3 h-3" />
+                          </Button>
+                        )
                       ) : (
                         <div className="flex gap-1">
                           <Button 

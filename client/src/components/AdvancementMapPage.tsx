@@ -247,14 +247,16 @@ export function AdvancementMapPage({ mapKey }: Props) {
               )}
 
               <Button
-                onClick={() => toggleStep(selectedStep.id)}
+                onClick={() => user ? toggleStep(selectedStep.id) : null}
+                disabled={!user}
                 className={`w-full font-bold uppercase tracking-widest py-5 ${
                   completedSteps.includes(selectedStep.id)
                     ? "bg-red-900/50 hover:bg-red-900 text-red-200 border border-red-800"
                     : "bg-green-700 hover:bg-green-600 text-white border border-green-500"
                 }`}
               >
-                {completedSteps.includes(selectedStep.id) ? "Mark Incomplete" : "Mark Complete"}
+                {!user && <Lock className="w-4 h-4 mr-2 text-amber-500" />}
+                {completedSteps.includes(selectedStep.id) ? "Mark Incomplete" : user ? "Mark Complete" : "Login to Track Progress"}
               </Button>
             </motion.div>
           </div>

@@ -206,7 +206,6 @@ export default function SignupPage() {
                   Select your territory and chapter to create an account
                 </p>
 
-                <div className="space-y-2">
                   <Label htmlFor="territory" className="text-stone-300">Territory <span className="text-red-400">*</span></Label>
                   <Select value={selectedTerritoryId} onValueChange={setSelectedTerritoryId}>
                     <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100 h-11" data-testid="select-territory">
@@ -224,7 +223,7 @@ export default function SignupPage() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-[10px] text-stone-500">Your regional FCF area (you can change this later)</p>
+                  <p className="text-[10px] text-stone-500 mt-1">Your regional FCF area (you can change this later)</p>
                 </div>
 
                 {selectedTerritoryId && (
