@@ -1,5 +1,9 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
+import express from "express";
+import path from "path";
+import fs from "fs";
+import multer from "multer";
 import { storage } from "./storage";
 import { 
   insertLeadershipSlotSchema, 
@@ -12,6 +16,76 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
+
+const DOCS_DIR = path.resolve(import.meta.dirname, "..", "public", "docs", "fcf");
+
+const ALLOWED_PDF_NAMES = new Set([
+  "8.2-Application-for-Membership-2020.pdf",
+  "8.3-Application-for-Buckskin-2020.pdf",
+  "8.4-Application-for-Wilderness-2020.pdf",
+  "8.11-Trappers-Brigade-Application-2017.pdf",
+  "FCF-Outstanding-Service-Award-Application.pdf",
+  "Flame-of-Honor-Application.pdf",
+  "7.4-Flame-of-Honor-Policies-and-Procedures.pdf",
+  "Frontiersmen-Workbook-2023.pdf",
+  "Buckskin-Workbook-2017.pdf",
+  "Wilderness-Workbook-2017.pdf",
+  "FCF-Mentors-Guide.pdf",
+  "Scout-Application-Testing-Packet-2017.pdf",
+  "8.9-Personal-Reference-Form.pdf",
+  "2018-FCF-Scout-Handbook-Final.pdf",
+  "8.10-Junior-Field-Advisor-Application-2015.pdf",
+  "Colonial-OJF.pdf",
+  "Long-Hunter-OJF.pdf",
+  "Military-OJF.pdf",
+  "Mountainman-OJF.pdf",
+  "Professional-OJF.pdf",
+  "Taos-OJF.pdf",
+  "Voyager-OJF.pdf",
+  "Black-Powder-Archery-Target-v2021.pdf",
+  "Campsite-Judging-Form.pdf",
+  "Cooking-Competition-Score-Sheet.pdf",
+  "Knife-and-Blackpowder-Permission-Form.pdf",
+  "Frontier-Trek-Requirements-2024.pdf"
+]);
+
+function sanitizeFilename(filename: string): string | null {
+  if (!filename || typeof filename !== 'string') return null;
+  if (filename.includes("..") || filename.includes("/") || filename.includes("\\") || filename.includes("\0")) return null;
+  const basename = path.basename(filename);
+  if (basename !== filename) return null;
+  if (!basename.endsWith(".pdf")) return null;
+  if (!ALLOWED_PDF_NAMES.has(basename)) return null;
+  return basename;
+}
+
+const docsStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    if (!fs.existsSync(DOCS_DIR)) {
+      fs.mkdirSync(DOCS_DIR, { recursive: true });
+    }
+    cb(null, DOCS_DIR);
+  },
+  filename: (_req, file, cb) => {
+    const sanitized = sanitizeFilename(file.originalname);
+    if (!sanitized) {
+      return cb(new Error("Invalid filename - must match allowed document names"));
+    }
+    cb(null, sanitized);
+  }
+});
+
+const uploadDocs = multer({
+  storage: docsStorage,
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype === "application/pdf") {
+      cb(null, true);
+    } else {
+      cb(new Error("Only PDF files are allowed"));
+    }
+  },
+  limits: { fileSize: 50 * 1024 * 1024 }
+});
 
 declare global {
   namespace Express {
@@ -89,6 +163,84 @@ export async function registerRoutes(
 ): Promise<Server> {
   
   app.use(authenticateSession);
+
+  app.get("/docs/fcf/:filename", requireAuth, (req, res) => {
+    const sanitized = sanitizeFilename(req.params.filename);
+    if (!sanitized) {
+      return res.status(400).json({ error: "Invalid filename" });
+    }
+    const filePath = path.join(DOCS_DIR, sanitized);
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ error: "File not found" });
+    }
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename="${sanitized}"`);
+    fs.createReadStream(filePath).pipe(res);
+  });
+
+  app.get("/api/docs/list", requireAuth, async (req, res) => {
+    try {
+      if (!fs.existsSync(DOCS_DIR)) {
+        return res.json({ files: [] });
+      }
+      const files = fs.readdirSync(DOCS_DIR)
+        .filter(f => f.endsWith(".pdf"))
+        .map(filename => {
+          const filePath = path.join(DOCS_DIR, filename);
+          const stats = fs.statSync(filePath);
+          return {
+            filename,
+            size: stats.size,
+            lastModified: stats.mtime.toISOString()
+          };
+        });
+      res.json({ files });
+    } catch (error) {
+      console.error("Error listing docs:", error);
+      res.status(500).json({ error: "Failed to list documents" });
+    }
+  });
+
+  app.post("/api/docs/upload", requireRole(ROLE_LEVELS.SUPER_ADMIN), uploadDocs.single("file"), (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+      console.log("PDF uploaded:", req.file.originalname);
+      res.json({
+        success: true,
+        filename: req.file.originalname,
+        size: req.file.size
+      });
+    } catch (error) {
+      console.error("Error uploading doc:", error);
+      res.status(500).json({ error: "Failed to upload document" });
+    }
+  });
+
+  app.delete("/api/docs/:filename", requireRole(ROLE_LEVELS.SUPER_ADMIN), (req, res) => {
+    try {
+      const sanitized = sanitizeFilename(req.params.filename);
+      if (!sanitized) {
+        return res.status(400).json({ error: "Invalid filename" });
+      }
+      const filePath = path.join(DOCS_DIR, sanitized);
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+        const missingFile = filePath + ".missing";
+        if (fs.existsSync(missingFile)) {
+          fs.unlinkSync(missingFile);
+        }
+        console.log("PDF deleted:", sanitized);
+        res.json({ success: true });
+      } else {
+        res.status(404).json({ error: "File not found" });
+      }
+    } catch (error) {
+      console.error("Error deleting doc:", error);
+      res.status(500).json({ error: "Failed to delete document" });
+    }
+  });
 
   const signupSchema = z.object({
     name: z.string().min(2),

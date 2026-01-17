@@ -10,7 +10,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Save, RefreshCw, ChevronDown, ChevronRight, Plus, Trash2, Loader2, ShieldAlert, LogIn } from "lucide-react";
+import { Save, RefreshCw, ChevronDown, ChevronRight, Plus, Trash2, Loader2, ShieldAlert, LogIn, Upload, FileText, Check, AlertCircle } from "lucide-react";
 
 import { DEFAULT_LEADERSHIP_SLOTS, Slot } from "@/data/chapterLeadershipDefaults";
 import { TERRITORY_META, TerritoryMeta } from "@/data/fcfMapData";
@@ -373,6 +373,7 @@ export default function AdminDashboard() {
               <TabsTrigger value="territories" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Territory Management</TabsTrigger>
               <TabsTrigger value="trail" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Trail of the Grizzly</TabsTrigger>
               <TabsTrigger value="events" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Events</TabsTrigger>
+              <TabsTrigger value="documents" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Documents</TabsTrigger>
               <TabsTrigger value="contact" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Contact Info</TabsTrigger>
             </TabsList>
             
@@ -390,6 +391,10 @@ export default function AdminDashboard() {
 
             <TabsContent value="events">
               <EventsEditor events={events} setEvents={setEvents} />
+            </TabsContent>
+
+            <TabsContent value="documents">
+              <DocumentsEditor />
             </TabsContent>
 
             <TabsContent value="contact">
@@ -550,6 +555,193 @@ function EventsEditor({ events, setEvents }: { events: Event[], setEvents: React
           </Card>
         ))}
       </div>
+    </div>
+  );
+}
+
+interface DocFile {
+  filename: string;
+  size: number;
+  lastModified: string;
+}
+
+function DocumentsEditor() {
+  const [uploading, setUploading] = useState(false);
+  const queryClient = useQueryClient();
+  
+  const { data: docsData, isLoading } = useQuery({
+    queryKey: ["/api/docs/list"],
+    queryFn: async () => {
+      const res = await fetch("/api/docs/list");
+      if (!res.ok) return { files: [] };
+      return res.json();
+    }
+  });
+
+  const files: DocFile[] = docsData?.files || [];
+
+  const fcfDocsManifest = [
+    "8.2-Application-for-Membership-2020.pdf",
+    "8.3-Application-for-Buckskin-2020.pdf",
+    "8.4-Application-for-Wilderness-2020.pdf",
+    "8.11-Trappers-Brigade-Application-2017.pdf",
+    "FCF-Outstanding-Service-Award-Application.pdf",
+    "Flame-of-Honor-Application.pdf",
+    "7.4-Flame-of-Honor-Policies-and-Procedures.pdf",
+    "Frontiersmen-Workbook-2023.pdf",
+    "Buckskin-Workbook-2017.pdf",
+    "Wilderness-Workbook-2017.pdf",
+    "FCF-Mentors-Guide.pdf",
+    "Scout-Application-Testing-Packet-2017.pdf",
+    "8.9-Personal-Reference-Form.pdf",
+    "2018-FCF-Scout-Handbook-Final.pdf",
+    "8.10-Junior-Field-Advisor-Application-2015.pdf",
+    "Colonial-OJF.pdf",
+    "Long-Hunter-OJF.pdf",
+    "Military-OJF.pdf",
+    "Mountainman-OJF.pdf",
+    "Professional-OJF.pdf",
+    "Taos-OJF.pdf",
+    "Voyager-OJF.pdf",
+    "Black-Powder-Archery-Target-v2021.pdf",
+    "Campsite-Judging-Form.pdf",
+    "Cooking-Competition-Score-Sheet.pdf",
+    "Knife-and-Blackpowder-Permission-Form.pdf",
+    "Frontier-Trek-Requirements-2024.pdf"
+  ];
+
+  const uploadedSet = new Set(files.map(f => f.filename));
+  const missingFiles = fcfDocsManifest.filter(f => !uploadedSet.has(f));
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    setUploading(true);
+    const formData = new FormData();
+    formData.append("file", file);
+    
+    try {
+      const res = await fetch("/api/docs/upload", {
+        method: "POST",
+        body: formData
+      });
+      if (res.ok) {
+        toast.success(`Uploaded ${file.name}`);
+        queryClient.invalidateQueries({ queryKey: ["/api/docs/list"] });
+      } else {
+        const data = await res.json();
+        toast.error(data.error || "Upload failed");
+      }
+    } catch (err) {
+      toast.error("Upload failed");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleDelete = async (filename: string) => {
+    if (!confirm(`Delete ${filename}? This cannot be undone.`)) return;
+    
+    try {
+      const res = await fetch(`/api/docs/${encodeURIComponent(filename)}`, {
+        method: "DELETE"
+      });
+      if (res.ok) {
+        toast.success("File deleted");
+        queryClient.invalidateQueries({ queryKey: ["/api/docs/list"] });
+      } else {
+        toast.error("Delete failed");
+      }
+    } catch (err) {
+      toast.error("Delete failed");
+    }
+  };
+
+  const formatSize = (bytes: number) => {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h2 className="text-xl font-display font-bold text-[#d4b483] uppercase">FCF Document Library</h2>
+        <label className="cursor-pointer">
+          <input type="file" accept=".pdf" onChange={handleUpload} className="hidden" disabled={uploading} />
+          <Button asChild variant="outline" className="border-primary/50 text-primary" disabled={uploading}>
+            <span>
+              {uploading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Upload className="w-4 h-4 mr-2" />}
+              Upload PDF
+            </span>
+          </Button>
+        </label>
+      </div>
+
+      {missingFiles.length > 0 && (
+        <Card className="bg-yellow-900/20 border border-yellow-600/50">
+          <CardHeader className="py-3">
+            <CardTitle className="text-yellow-400 text-sm flex items-center gap-2">
+              <AlertCircle className="w-4 h-4" />
+              {missingFiles.length} documents need to be uploaded
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="py-2">
+            <div className="flex flex-wrap gap-2">
+              {missingFiles.slice(0, 8).map(f => (
+                <span key={f} className="text-xs bg-yellow-900/30 text-yellow-300 px-2 py-1 rounded">{f}</span>
+              ))}
+              {missingFiles.length > 8 && (
+                <span className="text-xs text-yellow-400">+{missingFiles.length - 8} more</span>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {isLoading ? (
+        <div className="text-center py-8 text-gray-400">
+          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2" />
+          Loading documents...
+        </div>
+      ) : files.length === 0 ? (
+        <Card className="bg-[#2a1e16] border border-[#5c4033]">
+          <CardContent className="py-8 text-center text-gray-400">
+            <FileText className="w-12 h-12 mx-auto mb-4 opacity-50" />
+            <p>No documents uploaded yet</p>
+            <p className="text-sm mt-2">Upload PDFs to populate the document library</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-3">
+          {files.map((file) => (
+            <Card key={file.filename} className="bg-[#2a1e16] border border-[#5c4033]">
+              <CardContent className="py-3 px-4 flex items-center gap-4">
+                <div className="flex items-center gap-2 text-green-500">
+                  <Check className="w-4 h-4" />
+                  <FileText className="w-5 h-5" />
+                </div>
+                <div className="flex-grow min-w-0">
+                  <p className="text-white font-medium truncate">{file.filename}</p>
+                  <p className="text-xs text-gray-500">
+                    {formatSize(file.size)} • Last modified: {new Date(file.lastModified).toLocaleDateString()}
+                  </p>
+                </div>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="text-red-400 hover:text-red-300 hover:bg-red-900/20"
+                  onClick={() => handleDelete(file.filename)}
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
