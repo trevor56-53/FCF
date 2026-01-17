@@ -4,7 +4,7 @@ import { Check, Lock, Info, X, MapPin, Flame, BookOpen, AlertTriangle, Clipboard
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import mapImage from "@assets/trail-of-grizzly-map.png";
+import mapImage from "@assets/trail-map.png";
 import confetti from "canvas-confetti";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -26,9 +26,9 @@ const TRAIL_LEVELS: TrailLevel[] = [
     title: "Frontiersman",
     level: "frontiersman",
     requiresService: false,
-    descriptionShort: "Start the journey — pledge, fire skill, 5 logs meaning, Frontier Adventure.",
+    descriptionShort: "Start: pledge, fire skill, 5 logs meaning, Frontier Adventure.",
     description: "Begin your FCF journey with the Frontiersman level. Complete your pledge, learn fire-starting skills, understand the meaning of the 5 logs, and attend a Frontier Adventure.",
-    position: { top: 85, left: 35 }
+    position: { top: 75, left: 18 }
   },
   {
     id: "buckskin",
@@ -37,9 +37,9 @@ const TRAIL_LEVELS: TrailLevel[] = [
     requiresService: true,
     requiredTrappers: "Company Trapper",
     requiredPointsMin: 20,
-    descriptionShort: "Service + one merit + trace + primitive outfit + possibles bag & horn.",
-    description: "Prove your skills and service. Complete one merit, learn to trace, create a primitive outfit, and craft a possibles bag with powder horn. Requires Company Trapper status.",
-    position: { top: 55, left: 55 }
+    descriptionShort: "Service + merit + trace + outfit + possibles bag & horn.",
+    description: "Prove your skills and service. Complete one merit, learn to trace, create a primitive outfit, and craft a possibles bag with powder horn. Requires Company Trapper status (20+ points).",
+    position: { top: 50, left: 50 }
   },
   {
     id: "wilderness",
@@ -48,20 +48,12 @@ const TRAIL_LEVELS: TrailLevel[] = [
     requiresService: true,
     requiredTrappers: "Bourgeois Trapper",
     requiredPointsMin: 60,
-    descriptionShort: "Higher service + vigil + advanced skills + mentor + chapter leadership.",
-    description: "Lead the way as a Wilderness Frontiersman. Complete your vigil, demonstrate advanced skills, mentor others, and take on chapter leadership. Requires Bourgeois Trapper status.",
-    position: { top: 25, left: 40 }
+    descriptionShort: "Service + vigil + advanced skills + mentor + leadership.",
+    description: "Lead the way as a Wilderness Frontiersman. Complete your vigil, demonstrate advanced skills, mentor others, and take on chapter leadership. Requires Bourgeois Trapper status (60+ points).",
+    position: { top: 22, left: 75 }
   }
 ];
 
-const RIVER_CALLOUTS = [
-  { text: "Frontiersman: Start the journey — pledge, fire, 5 logs, Frontier Adventure.", position: { top: 92, left: 20 } },
-  { text: "Trappers Brigade: Your service record — points/hours tracked here.", position: { top: 78, left: 60 } },
-  { text: "Company Trapper: Service milestone required for Buckskin.", position: { top: 68, left: 25 } },
-  { text: "Buckskin: Prove service + skill — merit, trace, outfit, possibles.", position: { top: 48, left: 70 } },
-  { text: "Bourgeois Trapper: Service milestone required for Wilderness.", position: { top: 38, left: 20 } },
-  { text: "Wilderness: Lead & mentor — vigil, advanced skills, leadership.", position: { top: 15, left: 55 } }
-];
 
 const workbooks = [
   {
@@ -170,18 +162,6 @@ export const InteractiveTrailMap = () => {
         {/* Overlay Gradient */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
 
-        {/* River Callouts */}
-        {RIVER_CALLOUTS.map((callout, index) => (
-          <div
-            key={index}
-            className="absolute z-20 max-w-[180px] md:max-w-[220px] pointer-events-none"
-            style={{ top: `${callout.position.top}%`, left: `${callout.position.left}%`, transform: 'translate(-50%, -50%)' }}
-          >
-            <div className="bg-[#f5e6c8]/90 text-[#3a2718] px-2 py-1 md:px-3 md:py-2 rounded shadow-lg border border-[#8b7355] text-[9px] md:text-xs font-serif leading-tight">
-              {callout.text}
-            </div>
-          </div>
-        ))}
 
         {/* Road Trail Markers */}
         {TRAIL_LEVELS.map((step) => {

@@ -1,0 +1,96 @@
+REPLIT AGENT PROMPT — Build Trail Map Page From Image + Step Markers + Service Gate
+
+Goal:
+Turn my uploaded “Frontier Advancements” map image into the new Trail of the Grizzly map page.
+The ROAD is the trail path. Add clickable step markers on the road.
+Add river callouts describing what each step is working toward.
+Connect Buckskin + Wilderness to the Service Tracker gate:
+If service requirements are not met, show “Service Required” and a button “Go to Service Tracker”.
+
+STEP 1 — Add the map image asset
+- Add the provided image to: /src/assets/trail-map.png
+- Use it as the background image for the trail page.
+
+STEP 2 — Create/Update the Trail page
+- Route: /trail (or replace existing trail map page)
+- Render the map image full-width and responsive.
+- The map should not scroll sideways on mobile.
+
+STEP 3 — Define the Trail Steps (single source of truth)
+Create a shared config:
+
+trailSteps = [
+  {
+    id: "frontiersman",
+    title: "Frontiersman",
+    requiresService: false,
+    descriptionShort: "Start: pledge, fire skill, 5 logs meaning, Frontier Adventure."
+  },
+  {
+    id: "buckskin",
+    title: "Buckskin",
+    requiresService: true,
+    requiredPointsMin: 20,
+    requiredTrappers: "Company Trapper",
+    descriptionShort: "Service + merit + trace + outfit + possibles bag & horn."
+  },
+  {
+    id: "wilderness",
+    title: "Wilderness",
+    requiresService: true,
+    requiredPointsMin: 60,
+    requiredTrappers: "Bourgeois Trapper",
+    descriptionShort: "Service + vigil + advanced skills + mentor + leadership."
+  }
+]
+
+(Use the same Trappers logic used by /api/service/summary.)
+
+STEP 4 — Place 3 clickable markers on the ROAD
+- Overlay absolute-position markers (percentage-based positioning) so they stay in place on resize:
+  - Frontiersman marker near the lower start of the road
+  - Buckskin marker mid-road
+  - Wilderness marker near upper/mountain area
+- Marker states:
+  - Completed: check icon
+  - Current: highlight glow
+  - Locked: show lock icon
+
+STEP 5 — Add RIVER CALLOUT LABELS (parchment-style)
+Add small readable callout boxes along the river (not blocking the whole map):
+1) "Frontiersman: Start the journey — pledge, fire, 5 logs, Frontier Adventure."
+2) "Trappers Brigade: Service record — points/hours tracked here."
+3) "Company Trapper: Service milestone required for Buckskin."
+4) "Buckskin: Prove service + skill — merit, trace, outfit, possibles."
+5) "Bourgeois Trapper: Service milestone required for Wilderness."
+6) "Wilderness: Lead & mentor — vigil, skills, leadership."
+
+STEP 6 — Service Gate (connect trail steps to Service Tracker)
+When a user clicks Buckskin or Wilderness:
+- Fetch /api/service/summary
+- If totals.approvedPoints < requiredPointsMin OR trappers.level is below requiredTrappers:
+  Show a modal/panel:
+
+  Title: Service Required
+  Text:
+  "Service hours are a required part of FCF advancement.
+   Your service is tracked through the Trappers Brigade.
+   This step cannot be approved until you reach the required Trappers Brigade status."
+
+  Buttons:
+  - Primary: Go to Service Tracker -> internal route: /service-tracker
+  - Secondary: Back to Trail -> closes modal
+
+- Do NOT navigate into the step until requirements are met.
+
+STEP 7 — Public vs Logged-in
+- If user is not logged in (security level 1):
+  - Allow viewing the map page
+  - Clicking any step opens a “Please log in” modal with a Login button
+
+Deliverables:
+- New /trail page using /src/assets/trail-map.png
+- 3 road markers + 6 river callouts
+- Service gate modal wired to Buckskin/Wilderness
+- Internal navigation to /service-tracker
+- Responsive layout for mobile
