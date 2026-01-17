@@ -15,7 +15,7 @@ import {
   insertServiceEntrySchema,
   type User
 } from "@shared/schema";
-import { ROLE_LEVELS, FEATURE_PERMISSIONS, canAccess, type FeatureKey } from "@shared/permissions";
+import { ROLE_LEVELS, FEATURE_PERMISSIONS, canAccess, type FeatureKey, ROLE_NAMES } from "@shared/permissions";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 
@@ -490,7 +490,7 @@ export async function registerRoutes(
           if (currentUser.role !== ROLE_LEVELS.SUPER_ADMIN) {
             return res.status(403).json({ error: "Only Super Admin can promote to Super Admin" });
           }
-          await storage.updateUserRole(currentUser.id, ROLE_LEVELS.TERRITORY);
+          await storage.updateUserRole(currentUser.id, ROLE_LEVELS.TERRITORY_LEADER);
           await storage.updateUserRole(userId, ROLE_LEVELS.SUPER_ADMIN);
         } else {
           if (role >= currentUser.role) {
@@ -577,9 +577,9 @@ export async function registerRoutes(
       
       if (currentUser.role >= ROLE_LEVELS.SUPER_ADMIN) {
         users = await storage.getUsersByRole(ROLE_LEVELS.MEMBER, ROLE_LEVELS.SUPER_ADMIN);
-      } else if (currentUser.role >= ROLE_LEVELS.TERRITORY && currentUser.territoryId) {
+      } else if (currentUser.role >= ROLE_LEVELS.TERRITORY_LEADER && currentUser.territoryId) {
         users = await storage.getUsersByTerritory(currentUser.territoryId);
-      } else if (currentUser.role >= ROLE_LEVELS.DISTRICT && currentUser.districtId) {
+      } else if (currentUser.role >= ROLE_LEVELS.DISTRICT_LEADER && currentUser.districtId) {
         users = await storage.getUsersByDistrict(currentUser.districtId);
       } else if (currentUser.role >= ROLE_LEVELS.OUTPOST_COORDINATOR && currentUser.districtId) {
         users = await storage.getUsersByDistrict(currentUser.districtId);
@@ -677,8 +677,8 @@ export async function registerRoutes(
   function getMinRoleForScope(scopeType: string): number {
     switch (scopeType) {
       case "national": return ROLE_LEVELS.SUPER_ADMIN;
-      case "territory": return ROLE_LEVELS.TERRITORY;
-      case "district": return ROLE_LEVELS.DISTRICT;
+      case "territory": return ROLE_LEVELS.TERRITORY_LEADER;
+      case "district": return ROLE_LEVELS.DISTRICT_LEADER;
       case "outpost": return ROLE_LEVELS.OUTPOST_COORDINATOR;
       default: return ROLE_LEVELS.SUPER_ADMIN;
     }
@@ -709,21 +709,21 @@ export async function registerRoutes(
     if (scopeType === "national") return false;
     
     if (scopeType === "territory") {
-      return user.role >= ROLE_LEVELS.TERRITORY && user.territoryId === scopeId;
+      return user.role >= ROLE_LEVELS.TERRITORY_LEADER && user.territoryId === scopeId;
     }
     
     if (scopeType === "district") {
-      if (user.role >= ROLE_LEVELS.TERRITORY) {
+      if (user.role >= ROLE_LEVELS.TERRITORY_LEADER) {
         return scopeEntity?.territoryId === user.territoryId;
       }
-      return user.role >= ROLE_LEVELS.DISTRICT && user.districtId === scopeId;
+      return user.role >= ROLE_LEVELS.DISTRICT_LEADER && user.districtId === scopeId;
     }
     
     if (scopeType === "outpost") {
-      if (user.role >= ROLE_LEVELS.TERRITORY) {
+      if (user.role >= ROLE_LEVELS.TERRITORY_LEADER) {
         return scopeEntity?.territoryId === user.territoryId;
       }
-      if (user.role >= ROLE_LEVELS.DISTRICT) {
+      if (user.role >= ROLE_LEVELS.DISTRICT_LEADER) {
         return scopeEntity?.districtId === user.districtId;
       }
       return user.role >= ROLE_LEVELS.OUTPOST_COORDINATOR && user.outpostId === scopeId;
@@ -785,10 +785,10 @@ export async function registerRoutes(
         requests = requests.filter(r => {
           if (r.scopeType === "national") return false;
           if (r.scopeType === "territory") {
-            return currentUser.role >= ROLE_LEVELS.TERRITORY && r.scopeId === currentUser.territoryId;
+            return currentUser.role >= ROLE_LEVELS.TERRITORY_LEADER && r.scopeId === currentUser.territoryId;
           }
           if (r.scopeType === "district") {
-            return currentUser.role >= ROLE_LEVELS.DISTRICT && r.scopeId === currentUser.districtId;
+            return currentUser.role >= ROLE_LEVELS.DISTRICT_LEADER && r.scopeId === currentUser.districtId;
           }
           if (r.scopeType === "outpost") {
             return currentUser.role >= ROLE_LEVELS.OUTPOST_COORDINATOR && r.scopeId === currentUser.outpostId;
