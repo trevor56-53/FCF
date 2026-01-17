@@ -7,7 +7,6 @@ import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { advancementMaps, markerPositions, MapStep } from "@/config/advancementMaps";
 import { TrailLegend } from "@/components/TrailLegend";
-import confetti from "canvas-confetti";
 
 interface Props {
   mapKey: "frontiersman" | "buckskin" | "wilderness";
@@ -23,7 +22,6 @@ export function AdvancementMapPage({ mapKey }: Props) {
   const [selectedStep, setSelectedStep] = useState<MapStep | null>(null);
   const [showServiceGate, setShowServiceGate] = useState(false);
   const [serviceGateStep, setServiceGateStep] = useState<MapStep | null>(null);
-  const [showComplete, setShowComplete] = useState(false);
 
   const hasServiceGates = mapConfig.steps.some(s => s.type === "serviceGate");
 
@@ -260,20 +258,6 @@ export function AdvancementMapPage({ mapKey }: Props) {
               </Button>
             </motion.div>
           </div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {showComplete && (
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="fixed bottom-24 md:bottom-10 left-0 right-0 z-30 flex justify-center"
-          >
-            <div className="bg-green-600 text-white px-8 py-4 rounded-full shadow-lg font-display font-bold text-lg uppercase tracking-widest">
-              {mapConfig.title} Complete!
-            </div>
-          </motion.div>
         )}
       </AnimatePresence>
     </div>
