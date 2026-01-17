@@ -21,6 +21,9 @@ import SignupPage from "@/pages/signup";
 import Dashboard from "@/pages/dashboard";
 import AccountsPage from "@/pages/accounts";
 import ServiceTracker from "@/pages/service-tracker";
+import TrailFrontiersman from "@/pages/trail-frontiersman";
+import TrailBuckskin from "@/pages/trail-buckskin";
+import TrailWilderness from "@/pages/trail-wilderness";
 
 function Router() {
   return (
@@ -32,6 +35,9 @@ function Router() {
       <Route path="/events" component={EventsPage} />
       <Route path="/fcf-docs" component={FCFDocuments} />
       <Route path="/trail" component={Trail} />
+      <Route path="/trail/frontiersman" component={TrailFrontiersman} />
+      <Route path="/trail/buckskin" component={TrailBuckskin} />
+      <Route path="/trail/wilderness" component={TrailWilderness} />
       <Route path="/resources" component={Resources} />
       <Route path="/leadership" component={Leadership} />
       <Route path="/chapters" component={ChaptersPage} />
