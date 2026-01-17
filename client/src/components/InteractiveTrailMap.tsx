@@ -159,12 +159,12 @@ export const InteractiveTrailMap = () => {
   return (
     <div className="relative w-full bg-black min-h-screen overflow-hidden flex flex-col items-center">
       {/* Map Container */}
-      <div className="relative w-full max-w-2xl aspect-[9/16] shadow-2xl rounded-xl overflow-hidden mt-8 mx-4 border-4 border-[#3a2718]">
+      <div className="relative w-full max-w-lg shadow-2xl rounded-xl overflow-hidden mt-8 mx-4 border-4 border-[#3a2718]">
         {/* Background Image - New Frontier Advancements Map */}
         <img 
           src={mapImage} 
           alt="Frontier Advancements Trail Map" 
-          className="absolute inset-0 w-full h-full object-contain bg-[#1a1410]"
+          className="w-full h-auto block"
         />
 
         {/* Overlay Gradient */}
