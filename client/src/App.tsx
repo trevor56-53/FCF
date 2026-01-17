@@ -20,6 +20,7 @@ import LoginPage from "@/pages/login";
 import SignupPage from "@/pages/signup";
 import Dashboard from "@/pages/dashboard";
 import AccountsPage from "@/pages/accounts";
+import ServiceTracker from "@/pages/service-tracker";
 
 function Router() {
   return (
@@ -36,6 +37,7 @@ function Router() {
       <Route path="/chapters" component={ChaptersPage} />
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/accounts" component={AccountsPage} />
+      <Route path="/service-tracker" component={ServiceTracker} />
       <Route path="/history" component={HistoryPage} />
       <Route path="/about" component={About} />
       <Route path="/tribesman-trail" component={TribesmanTrail} />

@@ -1026,12 +1026,15 @@ export async function registerRoutes(
   app.post("/api/service/entries", requireFeature("SERVICE_LOG_SELF"), async (req, res) => {
     try {
       const currentUser = req.user as User;
-      const schema = insertServiceEntrySchema.extend({ userId: z.string().optional() });
-      const parsed = schema.parse(req.body);
+      const { date, hours, points, description, category } = req.body;
       
       const entry = await storage.createServiceEntry({
-        ...parsed,
-        userId: currentUser.id
+        userId: currentUser.id,
+        date: String(date || new Date().toISOString().slice(0, 10)),
+        hours: Number(hours || 0),
+        points: Number(points || 0),
+        description: String(description || ""),
+        category: String(category || "Service")
       });
       res.json({ ok: true, id: entry.id });
     } catch (error) {
@@ -1044,10 +1047,16 @@ export async function registerRoutes(
     try {
       const currentUser = req.user as User;
       const id = parseInt(req.params.id);
-      const schema = insertServiceEntrySchema.partial();
-      const parsed = schema.parse(req.body);
+      const { date, hours, points, description, category } = req.body;
       
-      const updated = await storage.updateServiceEntry(id, currentUser.id, parsed);
+      const safeUpdate: { date?: string; hours?: number; points?: number; description?: string; category?: string } = {};
+      if (date !== undefined) safeUpdate.date = String(date);
+      if (hours !== undefined) safeUpdate.hours = Number(hours);
+      if (points !== undefined) safeUpdate.points = Number(points);
+      if (description !== undefined) safeUpdate.description = String(description);
+      if (category !== undefined) safeUpdate.category = String(category);
+      
+      const updated = await storage.updateServiceEntry(id, currentUser.id, safeUpdate);
       if (!updated) {
         return res.status(400).json({ error: "Entry not found or already verified" });
       }
