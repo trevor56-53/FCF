@@ -1,0 +1,107 @@
+REPLIT AGENT PROMPT — Use NEW MAP + Connect Trail Steps to Service Tracker (Service Gate)
+
+Goal:
+1) Replace the Trail of the Grizzly map with the NEW image I uploaded (Frontier Advancements map).
+2) Make the ROAD the clickable “Trail”.
+3) Add RIVER callouts that describe what each step is working toward.
+4) Connect Trail steps to Service Tracker:
+   - If a step requires service status and the user doesn’t meet it → show “Service Required” + button “Go to Service Tracker”.
+
+STEP 0 — Add the image asset
+- Add the uploaded image into the project at:
+  /src/assets/trail-of-grizzly-map.png
+  (This is the Frontier Advancements river/road map image.)
+
+PART A — Trail Step Config (single source of truth)
+Create a shared config used by the map + step pages:
+
+trailSteps = [
+  {
+    id: "frontiersman",
+    title: "Frontiersman",
+    requiresService: false,
+    descriptionShort: "Start the journey — pledge, fire skill, 5 logs meaning, Frontier Adventure."
+  },
+  {
+    id: "buckskin",
+    title: "Buckskin",
+    requiresService: true,
+    requiredTrappers: "Company Trapper",
+    requiredPointsMin: 20,
+    descriptionShort: "Service + one merit + trace + primitive outfit + possibles bag & horn."
+  },
+  {
+    id: "wilderness",
+    title: "Wilderness",
+    requiresService: true,
+    requiredTrappers: "Bourgeois Trapper",
+    requiredPointsMin: 60,
+    descriptionShort: "Higher service + vigil + advanced skills + mentor + chapter leadership."
+  }
+]
+
+Use the same Trappers thresholds used by the Service Tracker (source of truth is /api/service/summary).
+
+PART B — Service Gate (clicking a step)
+When a user clicks a step marker/card:
+1) If requiresService = false → navigate normally.
+2) If requiresService = true:
+   - Fetch /api/service/summary
+   - If totals.approvedPoints < requiredPointsMin OR trappers.level is below requiredTrappers:
+     Show a modal/panel:
+
+     Title: Service Required
+     Text:
+     "Service hours are a required part of FCF advancement.
+      Your service is tracked through the Trappers Brigade.
+      This step cannot be approved until you reach the required Trappers Brigade status."
+
+     Checklist:
+     - Log your service hours
+     - Submit for verification (if approvals are used)
+     - Reach the required Trappers Brigade status
+     - Return to the Trail and continue
+
+     Buttons:
+     - Primary: Go to Service Tracker  → internal route: /service-tracker
+     - Secondary: Back to Trail → closes modal
+
+Do NOT allow entering the step page until service requirements are met.
+
+PART C — Map Page Replacement + Overlays
+On your Trail page (/trail or existing route):
+- Render the new image full-width, mobile responsive.
+- Overlay clickable markers ALONG THE ROAD for:
+  - Frontiersman (lower/start)
+  - Buckskin (middle)
+  - Wilderness (top/near mountains)
+
+Marker States:
+- Current = highlighted
+- Completed = checkmark
+- Locked = still clickable but triggers the Service Required modal (or visually locked + click opens modal)
+
+PART D — River Callouts (descriptions along the river)
+Add small callout labels along the RIVER (parchment style, readable, not covering the map).
+Use these texts:
+
+1) "Frontiersman: Start the journey — pledge, fire, 5 logs, Frontier Adventure."
+2) "Trappers Brigade: Your service record — points/hours tracked here."
+3) "Company Trapper: Service milestone required for Buckskin."
+4) "Buckskin: Prove service + skill — merit, trace, outfit, possibles."
+5) "Bourgeois Trapper: Service milestone required for Wilderness."
+6) "Wilderness: Lead & mentor — vigil, advanced skills, leadership."
+
+Place them visually from bottom-to-top following the river’s direction.
+
+PART E — Security Levels 1–5 Behavior
+- Level 1 (public): allow viewing the map image, but clicking steps prompts login.
+- Level 2+ (members): can view personal progress + click steps.
+- Service Tracker and any service info requires login (Level 2+).
+
+Deliverables:
+- New map page using /src/assets/trail-of-grizzly-map.png
+- Clickable step markers on the ROAD
+- River callouts (step descriptions)
+- Service gate modal wired to Buckskin + Wilderness clicks
+- “Go to Service Tracker” button routes internally to /service-tracker

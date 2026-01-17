@@ -1125,5 +1125,38 @@ export async function registerRoutes(
     }
   });
 
+  const contactSchema = z.object({
+    name: z.string().min(1),
+    email: z.string().email(),
+    interests: z.array(z.string()).default([])
+  });
+
+  app.post("/api/contact", async (req, res) => {
+    try {
+      const data = contactSchema.parse(req.body);
+      
+      const message = await storage.createContactMessage(data);
+      
+      console.log(`[CONTACT FORM] New message from ${data.name} (${data.email})`);
+      console.log(`  Interests: ${data.interests.join(", ") || "None specified"}`);
+      console.log(`  → Notify: trevormcrae@gmail.com`);
+      
+      res.json({ ok: true, message });
+    } catch (error) {
+      console.error("Error saving contact message:", error);
+      res.status(400).json({ error: "Failed to send message" });
+    }
+  });
+
+  app.get("/api/contact-messages", requireFeature("NATIONAL_ADMIN_PANEL"), async (req, res) => {
+    try {
+      const messages = await storage.getContactMessages();
+      res.json(messages);
+    } catch (error) {
+      console.error("Error fetching contact messages:", error);
+      res.status(500).json({ error: "Failed to fetch contact messages" });
+    }
+  });
+
   return httpServer;
 }

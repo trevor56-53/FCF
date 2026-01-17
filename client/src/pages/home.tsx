@@ -1,16 +1,63 @@
 import { Link } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { Flame, LogIn } from "lucide-react";
+import { Flame, LogIn, Loader2, CheckCircle } from "lucide-react";
 import heroImage from "@assets/generated_images/dark_forest_campfire_scene_with_rugged_atmosphere.png";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
 import { useAuth } from "@/hooks/use-auth";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Home() {
   const { user } = useAuth();
+  const { toast } = useToast();
+  const [contactForm, setContactForm] = useState({
+    name: "",
+    email: "",
+    interests: [] as string[]
+  });
+  const [submitted, setSubmitted] = useState(false);
+
+  const contactMutation = useMutation({
+    mutationFn: async (data: { name: string; email: string; interests: string[] }) => {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error("Failed to send message");
+      return res.json();
+    },
+    onSuccess: () => {
+      setSubmitted(true);
+      setContactForm({ name: "", email: "", interests: [] });
+      toast({ title: "Message Sent!", description: "We'll be in touch soon." });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to send message. Please try again.", variant: "destructive" });
+    }
+  });
+
+  const handleInterestChange = (interest: string, checked: boolean) => {
+    setContactForm(prev => ({
+      ...prev,
+      interests: checked 
+        ? [...prev.interests, interest]
+        : prev.interests.filter(i => i !== interest)
+    }));
+  };
+
+  const handleContactSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!contactForm.name || !contactForm.email) {
+      toast({ title: "Error", description: "Please fill in your name and email.", variant: "destructive" });
+      return;
+    }
+    contactMutation.mutate(contactForm);
+  };
   
   const { data: eventsData } = useQuery({
     queryKey: ["/api/events"],
@@ -196,36 +243,83 @@ export default function Home() {
              <h3 className="text-4xl font-display font-bold text-white">Get Connected</h3>
            </div>
 
-           <form className="space-y-6 bg-card p-8 rounded-lg border border-white/5 shadow-2xl">
-             <div className="grid md:grid-cols-2 gap-6">
-               <div className="space-y-2">
-                 <label className="text-sm font-bold text-gray-400 uppercase tracking-wider">Name</label>
-                 <input type="text" className="w-full bg-background border border-white/10 rounded p-3 text-white focus:border-primary focus:outline-none transition-colors" placeholder="Your Name" />
-               </div>
-               <div className="space-y-2">
-                 <label className="text-sm font-bold text-gray-400 uppercase tracking-wider">Email</label>
-                 <input type="email" className="w-full bg-background border border-white/10 rounded p-3 text-white focus:border-primary focus:outline-none transition-colors" placeholder="your@email.com" />
-               </div>
+           {submitted ? (
+             <div className="bg-card p-8 rounded-lg border border-primary/30 shadow-2xl text-center">
+               <CheckCircle className="w-16 h-16 text-primary mx-auto mb-4" />
+               <h4 className="text-2xl font-display font-bold text-white mb-2">Message Sent!</h4>
+               <p className="text-gray-400">Thank you for reaching out. We'll be in touch soon.</p>
+               <Button 
+                 className="mt-6 bg-primary hover:bg-primary/90"
+                 onClick={() => setSubmitted(false)}
+               >
+                 Send Another Message
+               </Button>
              </div>
+           ) : (
+             <form className="space-y-6 bg-card p-8 rounded-lg border border-white/5 shadow-2xl" onSubmit={handleContactSubmit}>
+               <div className="grid md:grid-cols-2 gap-6">
+                 <div className="space-y-2">
+                   <label className="text-sm font-bold text-gray-400 uppercase tracking-wider">Name</label>
+                   <input 
+                     type="text" 
+                     className="w-full bg-background border border-white/10 rounded p-3 text-white focus:border-primary focus:outline-none transition-colors" 
+                     placeholder="Your Name"
+                     value={contactForm.name}
+                     onChange={(e) => setContactForm(prev => ({ ...prev, name: e.target.value }))}
+                     data-testid="input-contact-name"
+                   />
+                 </div>
+                 <div className="space-y-2">
+                   <label className="text-sm font-bold text-gray-400 uppercase tracking-wider">Email</label>
+                   <input 
+                     type="email" 
+                     className="w-full bg-background border border-white/10 rounded p-3 text-white focus:border-primary focus:outline-none transition-colors" 
+                     placeholder="your@email.com"
+                     value={contactForm.email}
+                     onChange={(e) => setContactForm(prev => ({ ...prev, email: e.target.value }))}
+                     data-testid="input-contact-email"
+                   />
+                 </div>
+               </div>
 
-             <div className="space-y-4">
-               <label className="text-sm font-bold text-gray-400 uppercase tracking-wider block mb-2">I am interested in:</label>
-               {[
-                 "Joining FCF",
-                 "Inquiring about Membership",
-                 "Helping at an Event"
-               ].map((opt, i) => (
-                 <label key={i} className="flex items-center gap-3 p-3 bg-background rounded border border-white/5 cursor-pointer hover:border-primary/50 transition-colors">
-                   <input type="checkbox" className="w-5 h-5 accent-primary rounded" />
-                   <span className="text-gray-200">{opt}</span>
-                 </label>
-               ))}
-             </div>
+               <div className="space-y-4">
+                 <label className="text-sm font-bold text-gray-400 uppercase tracking-wider block mb-2">I am interested in:</label>
+                 {[
+                   "Joining FCF",
+                   "Inquiring about Membership",
+                   "Helping at an Event"
+                 ].map((opt, i) => (
+                   <label key={i} className="flex items-center gap-3 p-3 bg-background rounded border border-white/5 cursor-pointer hover:border-primary/50 transition-colors">
+                     <input 
+                       type="checkbox" 
+                       className="w-5 h-5 accent-primary rounded"
+                       checked={contactForm.interests.includes(opt)}
+                       onChange={(e) => handleInterestChange(opt, e.target.checked)}
+                       data-testid={`checkbox-interest-${i}`}
+                     />
+                     <span className="text-gray-200">{opt}</span>
+                   </label>
+                 ))}
+               </div>
 
-             <Button size="lg" className="w-full bg-primary hover:bg-primary/90 text-white font-bold tracking-wider uppercase py-6 rounded-sm mt-4">
-               Send Message
-             </Button>
-           </form>
+               <Button 
+                 type="submit"
+                 size="lg" 
+                 className="w-full bg-primary hover:bg-primary/90 text-white font-bold tracking-wider uppercase py-6 rounded-sm mt-4"
+                 disabled={contactMutation.isPending}
+                 data-testid="button-send-message"
+               >
+                 {contactMutation.isPending ? (
+                   <>
+                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                     Sending...
+                   </>
+                 ) : (
+                   "Send Message"
+                 )}
+               </Button>
+             </form>
+           )}
         </div>
       </section>
     </Layout>

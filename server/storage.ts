@@ -11,7 +11,8 @@ import {
   authOutposts, type AuthOutpost, type InsertAuthOutpost,
   changeRequests, type ChangeRequest, type InsertChangeRequest,
   auditLog, type AuditLog, type InsertAuditLog,
-  serviceEntries, type ServiceEntry, type InsertServiceEntry
+  serviceEntries, type ServiceEntry, type InsertServiceEntry,
+  contactMessages, type ContactMessage, type InsertContactMessage
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, gte, lte, or } from "drizzle-orm";
@@ -93,6 +94,9 @@ export interface IStorage {
   getServiceEntry(id: number): Promise<ServiceEntry | undefined>;
   verifyServiceEntry(id: number, verifiedByUserId: string, status: "approved" | "denied"): Promise<ServiceEntry | undefined>;
   getServiceSummary(userId: string): Promise<{ approvedHours: number; approvedPoints: number; pendingHours: number; pendingPoints: number }>;
+  
+  createContactMessage(message: InsertContactMessage): Promise<ContactMessage>;
+  getContactMessages(): Promise<ContactMessage[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -463,6 +467,15 @@ export class DatabaseStorage implements IStorage {
       }
     }
     return { approvedHours, approvedPoints, pendingHours, pendingPoints };
+  }
+
+  async createContactMessage(message: InsertContactMessage): Promise<ContactMessage> {
+    const [created] = await db.insert(contactMessages).values(message).returning();
+    return created;
+  }
+
+  async getContactMessages(): Promise<ContactMessage[]> {
+    return db.select().from(contactMessages).orderBy(contactMessages.createdAt);
   }
 }
 

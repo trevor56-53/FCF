@@ -206,3 +206,20 @@ export const insertServiceEntrySchema = createInsertSchema(serviceEntries).omit(
 });
 export type InsertServiceEntry = z.infer<typeof insertServiceEntrySchema>;
 export type ServiceEntry = typeof serviceEntries.$inferSelect;
+
+export const contactMessages = pgTable("contact_messages", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  interests: text("interests").array().notNull().default([]),
+  status: text("status").notNull().default("new"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertContactMessageSchema = createInsertSchema(contactMessages).omit({ 
+  id: true, 
+  createdAt: true,
+  status: true
+});
+export type InsertContactMessage = z.infer<typeof insertContactMessageSchema>;
+export type ContactMessage = typeof contactMessages.$inferSelect;
