@@ -181,3 +181,27 @@ export const siteSettings = pgTable("site_settings", {
 export const insertSiteSettingsSchema = createInsertSchema(siteSettings).omit({ id: true });
 export type InsertSiteSettings = z.infer<typeof insertSiteSettingsSchema>;
 export type SiteSettings = typeof siteSettings.$inferSelect;
+
+export const serviceEntries = pgTable("service_entries", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  date: text("date").notNull(),
+  hours: real("hours").notNull().default(0),
+  points: real("points").notNull().default(0),
+  description: text("description").notNull(),
+  category: text("category").notNull().default("Service"),
+  status: text("status").notNull().default("pending"),
+  verifiedByUserId: varchar("verified_by_user_id"),
+  verifiedAt: timestamp("verified_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertServiceEntrySchema = createInsertSchema(serviceEntries).omit({ 
+  id: true, 
+  createdAt: true,
+  verifiedByUserId: true,
+  verifiedAt: true,
+  status: true
+});
+export type InsertServiceEntry = z.infer<typeof insertServiceEntrySchema>;
+export type ServiceEntry = typeof serviceEntries.$inferSelect;

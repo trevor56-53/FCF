@@ -1,0 +1,140 @@
+// server/serviceRoutes.js
+import express from "express";
+import { db } from "./db.js";
+import { trappersStatus } from "./trappers.js";
+
+export const serviceRoutes = express.Router();
+
+/**
+ * ASSUMPTION:
+ * You already have auth middleware that sets req.user = { id, securityLevel }
+ * - securityLevel: 1 | 2 | 2.5 | 3 | 4 | 5
+ */
+function requireLogin(req, res, next) {
+  if (!req.user || !req.user.id) return res.status(401).json({ error: "Not logged in" });
+  next();
+}
+
+function requireLevel(minLevel) {
+  return (req, res, next) => {
+    if (!req.user) return res.status(401).json({ error: "Not logged in" });
+    const lvl = Number(req.user.securityLevel || 1);
+    if (lvl < minLevel) return res.status(403).json({ error: "Not authorized" });
+    next();
+  };
+}
+
+// List entries (self by default)
+serviceRoutes.get("/entries", requireLogin, (req, res) => {
+  const userId = req.query.userId?.toString();
+  const isLeader = Number(req.user.securityLevel || 1) >= 2.5;
+
+  const targetUserId = userId && isLeader ? userId : req.user.id;
+
+  const rows = db
+    .prepare(
+      `SELECT * FROM service_entries
+       WHERE user_id = ?
+       ORDER BY date DESC, created_at DESC
+       LIMIT 200`
+    )
+    .all(targetUserId);
+
+  res.json({ entries: rows });
+});
+
+// Add entry (self)
+serviceRoutes.post("/entries", requireLogin, (req, res) => {
+  const { date, hours, points, description, category } = req.body || {};
+  if (!date || !description) return res.status(400).json({ error: "date + description required" });
+
+  const hrs = Number(hours || 0);
+  const pts = Number(points || 0);
+
+  const info = db
+    .prepare(
+      `INSERT INTO service_entries (user_id, date, hours, points, description, category)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    )
+    .run(req.user.id, date, hrs, pts, String(description).trim(), String(category || "Service"));
+
+  res.json({ ok: true, id: info.lastInsertRowid });
+});
+
+// Edit entry (self, only if pending)
+serviceRoutes.put("/entries/:id", requireLogin, (req, res) => {
+  const id = Number(req.params.id);
+  const row = db.prepare(`SELECT * FROM service_entries WHERE id = ?`).get(id);
+  if (!row) return res.status(404).json({ error: "Not found" });
+  if (row.user_id !== req.user.id) return res.status(403).json({ error: "Not allowed" });
+  if (row.status !== "pending") return res.status(400).json({ error: "Only pending entries can be edited" });
+
+  const { date, hours, points, description, category } = req.body || {};
+  db.prepare(
+    `UPDATE service_entries
+     SET date = ?, hours = ?, points = ?, description = ?, category = ?
+     WHERE id = ?`
+  ).run(
+    date || row.date,
+    Number(hours ?? row.hours),
+    Number(points ?? row.points),
+    String(description ?? row.description),
+    String(category ?? row.category),
+    id
+  );
+
+  res.json({ ok: true });
+});
+
+// Delete entry (self, only if pending)
+serviceRoutes.delete("/entries/:id", requireLogin, (req, res) => {
+  const id = Number(req.params.id);
+  const row = db.prepare(`SELECT * FROM service_entries WHERE id = ?`).get(id);
+  if (!row) return res.status(404).json({ error: "Not found" });
+  if (row.user_id !== req.user.id) return res.status(403).json({ error: "Not allowed" });
+  if (row.status !== "pending") return res.status(400).json({ error: "Only pending entries can be deleted" });
+
+  db.prepare(`DELETE FROM service_entries WHERE id = ?`).run(id);
+  res.json({ ok: true });
+});
+
+// Summary (self by default)
+serviceRoutes.get("/summary", requireLogin, (req, res) => {
+  const userId = req.query.userId?.toString();
+  const isLeader = Number(req.user.securityLevel || 1) >= 2.5;
+  const targetUserId = userId && isLeader ? userId : req.user.id;
+
+  const totals = db.prepare(
+    `SELECT
+       COALESCE(SUM(CASE WHEN status='approved' THEN hours END), 0) AS approvedHours,
+       COALESCE(SUM(CASE WHEN status='approved' THEN points END), 0) AS approvedPoints,
+       COALESCE(SUM(CASE WHEN status='pending' THEN hours END), 0) AS pendingHours,
+       COALESCE(SUM(CASE WHEN status='pending' THEN points END), 0) AS pendingPoints
+     FROM service_entries
+     WHERE user_id = ?`
+  ).get(targetUserId);
+
+  const status = trappersStatus(Number(totals.approvedPoints || 0));
+  res.json({ totals, trappers: status });
+});
+
+// Verify (Leader+). Approve/deny
+serviceRoutes.post("/entries/:id/verify", requireLogin, requireLevel(2.5), (req, res) => {
+  const id = Number(req.params.id);
+  const { decision } = req.body || {}; // "approved" | "denied"
+  if (!["approved", "denied"].includes(String(decision))) {
+    return res.status(400).json({ error: "decision must be approved or denied" });
+  }
+
+  const row = db.prepare(`SELECT * FROM service_entries WHERE id = ?`).get(id);
+  if (!row) return res.status(404).json({ error: "Not found" });
+  if (row.status !== "pending") return res.status(400).json({ error: "Already verified" });
+
+  db.prepare(
+    `UPDATE service_entries
+     SET status = ?, verified_by = ?, verified_at = datetime('now')
+     WHERE id = ?`
+  ).run(String(decision), req.user.id, id);
+
+  res.json({ ok: true });
+});

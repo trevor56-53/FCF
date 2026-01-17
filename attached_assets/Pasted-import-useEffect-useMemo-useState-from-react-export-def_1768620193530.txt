@@ -1,0 +1,136 @@
+import { useEffect, useMemo, useState } from "react";
+
+export default function ServiceTracker() {
+  const [entries, setEntries] = useState([]);
+  const [summary, setSummary] = useState(null);
+  const [form, setForm] = useState({
+    date: new Date().toISOString().slice(0, 10),
+    hours: "",
+    points: "",
+    description: "",
+    category: "Service",
+  });
+
+  async function load() {
+    const [eRes, sRes] = await Promise.all([
+      fetch("/api/service/entries"),
+      fetch("/api/service/summary"),
+    ]);
+    if (eRes.ok) setEntries((await eRes.json()).entries || []);
+    if (sRes.ok) setSummary(await sRes.json());
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function addEntry(e) {
+    e.preventDefault();
+    await fetch("/api/service/entries", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...form,
+        hours: Number(form.hours || 0),
+        points: Number(form.points || 0),
+      }),
+    });
+    setForm((f) => ({ ...f, hours: "", points: "", description: "" }));
+    load();
+  }
+
+  const totals = summary?.totals;
+  const trappers = summary?.trappers;
+
+  const progress = useMemo(() => {
+    if (!trappers || !totals) return null;
+    const approved = Number(totals.approvedPoints || 0);
+    const nextAt = Number(trappers.nextAt || 0);
+    if (!nextAt) return { pct: 0, label: "" };
+    const pct = Math.max(0, Math.min(100, Math.round((approved / nextAt) * 100)));
+    return { pct, label: `${approved} / ${nextAt} points` };
+  }, [totals, trappers]);
+
+  return (
+    <div style={{ maxWidth: 900, margin: "0 auto", padding: 16 }}>
+      <h1>Service Tracker</h1>
+
+      <div style={{ padding: 12, border: "1px solid #ddd", borderRadius: 12, marginBottom: 16 }}>
+        <h3>Service Hours → Advancement</h3>
+        <p style={{ marginTop: 6 }}>
+          Service hours are a required part of FCF advancement. Your service is tracked through the Trappers Brigade.
+          Some advancement steps cannot be approved until you have the required Trappers Brigade status.
+        </p>
+      </div>
+
+      {summary && (
+        <div style={{ display: "grid", gap: 12, gridTemplateColumns: "1fr 1fr", marginBottom: 16 }}>
+          <div style={{ padding: 12, border: "1px solid #ddd", borderRadius: 12 }}>
+            <div><b>Approved Hours:</b> {totals.approvedHours}</div>
+            <div><b>Approved Points:</b> {totals.approvedPoints}</div>
+            <div><b>Pending Hours:</b> {totals.pendingHours}</div>
+            <div><b>Pending Points:</b> {totals.pendingPoints}</div>
+          </div>
+
+          <div style={{ padding: 12, border: "1px solid #ddd", borderRadius: 12 }}>
+            <div><b>Trappers Brigade Status:</b> {trappers.level}</div>
+            {progress && (
+              <>
+                <div style={{ marginTop: 10, fontSize: 14 }}>{progress.label}</div>
+                <div style={{ height: 10, background: "#eee", borderRadius: 999, overflow: "hidden", marginTop: 6 }}>
+                  <div style={{ height: "100%", width: `${progress.pct}%`, background: "#333" }} />
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      <form onSubmit={addEntry} style={{ padding: 12, border: "1px solid #ddd", borderRadius: 12, marginBottom: 16 }}>
+        <h3>Add Service Entry</h3>
+        <div style={{ display: "grid", gap: 10, gridTemplateColumns: "160px 1fr" }}>
+          <label>Date</label>
+          <input value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} type="date" />
+
+          <label>Hours</label>
+          <input value={form.hours} onChange={(e) => setForm({ ...form, hours: e.target.value })} inputMode="decimal" />
+
+          <label>Points</label>
+          <input value={form.points} onChange={(e) => setForm({ ...form, points: e.target.value })} inputMode="decimal" />
+
+          <label>Category</label>
+          <input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
+
+          <label>Description</label>
+          <input
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            placeholder="What did you do?"
+            required
+          />
+        </div>
+
+        <button style={{ marginTop: 12, padding: "10px 14px", borderRadius: 10 }} type="submit">
+          Save Entry
+        </button>
+      </form>
+
+      <h3>Recent Entries</h3>
+      <div style={{ display: "grid", gap: 10 }}>
+        {entries.map((x) => (
+          <div key={x.id} style={{ padding: 12, border: "1px solid #ddd", borderRadius: 12 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+              <div>
+                <b>{x.date}</b> — {x.description}
+                <div style={{ fontSize: 13, opacity: 0.8 }}>
+                  Hours: {x.hours} | Points: {x.points} | Category: {x.category}
+                </div>
+              </div>
+              <div style={{ fontWeight: 700 }}>{x.status.toUpperCase()}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
