@@ -58,6 +58,8 @@ Preferred communication style: Simple, everyday language.
 - **Event Management**: CRUD operations for FCF events with registration links
 - **FCF Documents**: Organized document library with PDF links and icon sprite sheet
 - **Frontier Merit Trails**: Multiple skill-based progression trails (Tribesman, Rifleman, Scrivener, etc.)
+- **Parent-Focused Pages**: Public /for-parents and /safety pages for new families
+- **FCF Tooltip Component**: Hover tooltips explaining FCF terminology (Trace, Rendezvous, Outpost, etc.)
 
 ### Security & Access Control
 The site uses a tiered security level system defined in `shared/permissions.ts`:
