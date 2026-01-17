@@ -14,6 +14,7 @@ import {
   insertUserSchema,
   type User
 } from "@shared/schema";
+import { ROLE_LEVELS, FEATURE_PERMISSIONS, canAccess, type FeatureKey } from "@shared/permissions";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 
@@ -96,14 +97,6 @@ declare global {
   }
 }
 
-const ROLE_LEVELS = {
-  MEMBER: 2,
-  OUTPOST_COORDINATOR: 2.5,
-  DISTRICT: 3,
-  TERRITORY: 4,
-  SUPER_ADMIN: 5,
-  MASTER: 6
-} as const;
 
 const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -148,6 +141,19 @@ function requireRole(minRole: number) {
     }
     if (req.user.role < minRole) {
       return res.status(403).json({ error: "Insufficient permissions" });
+    }
+    next();
+  };
+}
+
+function requireFeature(feature: FeatureKey) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const userLevel = req.user?.role ?? ROLE_LEVELS.PUBLIC;
+    if (!canAccess(userLevel, feature)) {
+      if (!req.user) {
+        return res.status(401).json({ error: "Authentication required" });
+      }
+      return res.status(403).json({ error: "Insufficient permissions for this feature" });
     }
     next();
   };
