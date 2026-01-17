@@ -7,12 +7,14 @@ import { DEFAULT_CONTACT, ContactInfo } from "@/data/siteSettings";
 import { useAuth } from "@/hooks/use-auth";
 import { canAccess, ROLE_NAMES, ROLE_LEVELS } from "@shared/permissions";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user } = useAuth();
+  const { user, logout, isLoggingOut } = useAuth();
+  const [, navigate] = useLocation();
   
   const userLevel = user?.role ?? ROLE_LEVELS.PUBLIC;
   const isAdmin = canAccess(userLevel, "NATIONAL_ADMIN_PANEL");
@@ -114,6 +116,36 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <MapIcon className="w-4 h-4" /> Map
               </div>
             </Link>
+            
+            {user ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={async () => {
+                  await logout();
+                  navigate("/");
+                }}
+                disabled={isLoggingOut}
+                className="hidden sm:flex items-center gap-2 text-white/80 hover:text-white hover:bg-white/10 border border-white/20 relative z-[110]"
+                data-testid="button-logout"
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="text-xs uppercase tracking-wide">{isLoggingOut ? "..." : "Logout"}</span>
+              </Button>
+            ) : (
+              <Link href="/login">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="hidden sm:flex items-center gap-2 text-white/80 hover:text-white hover:bg-white/10 border border-white/20 relative z-[110]"
+                  data-testid="button-login"
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span className="text-xs uppercase tracking-wide">Login</span>
+                </Button>
+              </Link>
+            )}
+            
             <button 
               className="flex items-center gap-3 bg-primary hover:bg-primary/90 text-white font-bold py-2 px-5 rounded-sm uppercase tracking-widest transition-all group relative z-[110] shadow-lg shadow-primary/20"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -184,6 +216,32 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     Join the Brotherhood
                   </div>
                 </Link>
+                
+                {user ? (
+                  <button
+                    onClick={async () => {
+                      setMobileMenuOpen(false);
+                      await logout();
+                      navigate("/");
+                    }}
+                    disabled={isLoggingOut}
+                    className="w-full flex items-center justify-center gap-2 bg-red-900/50 hover:bg-red-900 text-white font-bold py-4 rounded-sm uppercase tracking-wider transition-all border border-red-800/50 cursor-pointer"
+                    data-testid="button-logout-mobile"
+                  >
+                    <LogOut className="w-5 h-5" />
+                    {isLoggingOut ? "Logging out..." : "Logout"}
+                  </button>
+                ) : (
+                  <Link href="/login">
+                    <div 
+                      className="w-full flex items-center justify-center gap-2 bg-green-800/50 hover:bg-green-800 text-white font-bold py-4 rounded-sm uppercase tracking-wider transition-all border border-green-700/50 cursor-pointer"
+                      onClick={() => setMobileMenuOpen(false)}
+                      data-testid="button-login-mobile"
+                    >
+                      <LogIn className="w-5 h-5" /> Login
+                    </div>
+                  </Link>
+                )}
               </div>
             </div>
 
