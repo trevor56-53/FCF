@@ -32,6 +32,7 @@ function getCompletedCount(mapKey: MapKey): number {
 
 export default function Trail() {
   const [, setRefresh] = useState(0);
+  const { user } = useAuth();
 
   useEffect(() => {
     setRefresh(n => n + 1);
@@ -40,91 +41,102 @@ export default function Trail() {
   const maps: MapKey[] = ["frontiersman", "buckskin", "wilderness"];
 
   return (
-    <ProtectedPage title="Trail Access Required" description="Login to track your advancement on the Trail of the Grizzly.">
-      <Layout>
-        <section className="relative h-[30vh] min-h-[250px] flex items-center justify-center overflow-hidden">
-          <div className="absolute inset-0 z-0">
-            <img src={heroImage} alt="Forest Trail" className="w-full h-full object-cover opacity-50" />
-            <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background" />
-          </div>
-          <div className="relative z-10 text-center container mx-auto px-6">
-            <h1 className="text-4xl md:text-6xl font-display font-bold text-white mb-2">Trail of the Grizzly</h1>
-            <p className="text-lg text-primary font-serif italic">Choose your advancement path</p>
-          </div>
-        </section>
+    <Layout>
+      <section className="relative h-[30vh] min-h-[250px] flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <img src={heroImage} alt="Forest Trail" className="w-full h-full object-cover opacity-50" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background" />
+        </div>
+        <div className="relative z-10 text-center container mx-auto px-6">
+          <h1 className="text-4xl md:text-6xl font-display font-bold text-white mb-2">Trail of the Grizzly</h1>
+          <p className="text-lg text-primary font-serif italic">Choose your advancement path</p>
+          {!user && (
+            <div className="mt-4 inline-flex items-center gap-2 bg-amber-900/30 text-amber-500 px-4 py-2 rounded-full border border-amber-900/50 text-sm">
+              <Lock className="w-4 h-4" />
+              <span>Login required to track progress</span>
+            </div>
+          )}
+        </div>
+      </section>
 
-        <section className="py-12 bg-background min-h-[60vh]">
-          <div className="container mx-auto px-6">
-            <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {maps.map((mapKey) => {
-                const map = advancementMaps[mapKey];
-                const unlocked = isMapUnlocked(mapKey);
-                const complete = isMapComplete(mapKey);
-                const completedCount = getCompletedCount(mapKey);
-                const totalSteps = map.steps.length;
+      <section className="py-12 bg-background min-h-[60vh]">
+        <div className="container mx-auto px-6">
+          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {maps.map((mapKey) => {
+              const map = advancementMaps[mapKey];
+              const unlocked = isMapUnlocked(mapKey);
+              const complete = isMapComplete(mapKey);
+              const completedCount = getCompletedCount(mapKey);
+              const totalSteps = map.steps.length;
 
-                return (
-                  <Link key={mapKey} href={`/trail/${mapKey}`}>
-                    <div
-                      className={`relative rounded-xl overflow-hidden border-2 transition-all duration-300 cursor-pointer group ${
-                        complete ? "border-green-600 shadow-[0_0_20px_rgba(34,197,94,0.3)]" :
-                        unlocked ? "border-amber-700 hover:border-amber-500 hover:shadow-lg" :
-                        "border-gray-700 opacity-60"
-                      }`}
-                      data-testid={`card-trail-${mapKey}`}
-                    >
-                      <div className="relative h-64 overflow-hidden">
-                        <img
-                          src={map.bg}
-                          alt={map.title}
-                          className={`w-full h-full object-cover transition-transform duration-500 ${unlocked ? "group-hover:scale-110" : "grayscale"}`}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+              return (
+                <Link key={mapKey} href={user ? `/trail/${mapKey}` : `/trail/${mapKey}?preview=true`}>
+                  <div
+                    className={`relative rounded-xl overflow-hidden border-2 transition-all duration-300 cursor-pointer group ${
+                      complete ? "border-green-600 shadow-[0_0_20px_rgba(34,197,94,0.3)]" :
+                      unlocked ? "border-amber-700 hover:border-amber-500 hover:shadow-lg" :
+                      "border-gray-700 opacity-60"
+                    }`}
+                    data-testid={`card-trail-${mapKey}`}
+                  >
+                    <div className="relative h-64 overflow-hidden">
+                      <img
+                        src={map.bg}
+                        alt={map.title}
+                        className={`w-full h-full object-cover transition-transform duration-500 ${unlocked ? "group-hover:scale-110" : "grayscale"}`}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
 
-                        {!unlocked && (
-                          <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                            <Lock className="w-12 h-12 text-gray-400" />
-                          </div>
-                        )}
-
-                        {complete && (
-                          <div className="absolute top-3 right-3 bg-green-600 rounded-full p-2">
-                            <Check className="w-5 h-5 text-white" />
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="p-5 bg-[#1a1410]">
-                        <h3 className="text-xl font-display font-bold text-white mb-1">{map.title}</h3>
-                        <p className="text-sm text-amber-500 mb-3">{map.theme}</p>
-
-                        <div className="flex items-center justify-between">
-                          <div className="text-sm text-gray-400">
-                            {completedCount} / {totalSteps} steps
-                          </div>
-                          <div className="h-2 flex-1 mx-3 bg-gray-800 rounded-full overflow-hidden">
-                            <div
-                              className={`h-full transition-all duration-500 ${complete ? "bg-green-500" : "bg-amber-500"}`}
-                              style={{ width: `${(completedCount / totalSteps) * 100}%` }}
-                            />
-                          </div>
-                          <ChevronRight className={`w-5 h-5 ${unlocked ? "text-amber-500" : "text-gray-600"}`} />
+                      {!unlocked && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                          <Lock className="w-12 h-12 text-gray-400" />
                         </div>
+                      )}
+
+                      {complete && (
+                        <div className="absolute top-3 right-3 bg-green-600 rounded-full p-2">
+                          <Check className="w-5 h-5 text-white" />
+                        </div>
+                      )}
+
+                      {!user && (
+                        <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md rounded-full px-3 py-1 flex items-center gap-2 border border-white/10">
+                          <Lock className="w-3 h-3 text-amber-500" />
+                          <span className="text-[10px] font-bold text-white uppercase tracking-wider">Preview</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="p-5 bg-[#1a1410]">
+                      <h3 className="text-xl font-display font-bold text-white mb-1">{map.title}</h3>
+                      <p className="text-sm text-amber-500 mb-3">{map.theme}</p>
+
+                      <div className="flex items-center justify-between">
+                        <div className="text-sm text-gray-400">
+                          {completedCount} / {totalSteps} steps
+                        </div>
+                        <div className="h-2 flex-1 mx-3 bg-gray-800 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full transition-all duration-500 ${complete ? "bg-green-500" : "bg-amber-500"}`}
+                            style={{ width: `${(completedCount / totalSteps) * 100}%` }}
+                          />
+                        </div>
+                        <ChevronRight className={`w-5 h-5 ${unlocked ? "text-amber-500" : "text-gray-600"}`} />
                       </div>
                     </div>
-                  </Link>
-                );
-              })}
-            </div>
-
-            <div className="text-center mt-12">
-              <p className="text-gray-500 text-sm max-w-xl mx-auto">
-                Complete each trail in order to unlock the next level. Your progress is saved automatically.
-              </p>
-            </div>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
-        </section>
-      </Layout>
-    </ProtectedPage>
+
+          <div className="text-center mt-12">
+            <p className="text-gray-500 text-sm max-w-xl mx-auto">
+              Complete each trail in order to unlock the next level. Your progress is saved automatically.
+            </p>
+          </div>
+        </div>
+      </section>
+    </Layout>
   );
 }

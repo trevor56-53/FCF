@@ -209,10 +209,10 @@ export default function SignupPage() {
                 <div className="space-y-2">
                   <Label htmlFor="territory" className="text-stone-300">Territory <span className="text-red-400">*</span></Label>
                   <Select value={selectedTerritoryId} onValueChange={setSelectedTerritoryId}>
-                    <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100" data-testid="select-territory">
-                      <SelectValue placeholder="Select your territory" />
+                    <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100 h-11" data-testid="select-territory">
+                      <SelectValue placeholder="Select Territory" />
                     </SelectTrigger>
-                    <SelectContent className="bg-stone-800 border-stone-700">
+                    <SelectContent className="bg-stone-800 border-stone-700 max-h-[300px]">
                       {territories.map((territory) => (
                         <SelectItem 
                           key={territory.id} 
@@ -224,16 +224,17 @@ export default function SignupPage() {
                       ))}
                     </SelectContent>
                   </Select>
+                  <p className="text-[10px] text-stone-500">Your regional FCF area (you can change this later)</p>
                 </div>
 
                 {selectedTerritoryId && (
                   <div className="space-y-2 mt-4">
                     <Label htmlFor="district" className="text-stone-300">Chapter <span className="text-red-400">*</span></Label>
                     <Select value={selectedDistrictId} onValueChange={setSelectedDistrictId}>
-                      <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100" data-testid="select-district">
+                      <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100 h-11" data-testid="select-district">
                         <SelectValue placeholder="Select your chapter" />
                       </SelectTrigger>
-                      <SelectContent className="bg-stone-800 border-stone-700">
+                      <SelectContent className="bg-stone-800 border-stone-700 max-h-[300px]">
                         {districts.map((district) => (
                           <SelectItem 
                             key={district.id} 
@@ -259,6 +260,7 @@ export default function SignupPage() {
                     className="bg-stone-800/50 border-stone-700 text-stone-100"
                     data-testid="input-outpost"
                   />
+                  <p className="text-[10px] text-stone-500">Optional — leave blank if unknown</p>
                 </div>
 
                 <div className="space-y-2 mt-4">

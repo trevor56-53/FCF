@@ -1,0 +1,106 @@
+YOU ARE REPLIT AGENT WORKING ON https://oklahomafcf.com codebase.
+
+GOAL (PRIORITY 1):
+1) Add a new PUBLIC page: “What is FCF?” and link it from the homepage hero.
+2) Remove hard login walls by adding Preview Mode (read-only) for:
+   - Trail of the Grizzly overview
+   - Chapter map (view only)
+   - Advancement levels (view only)
+   While keeping “track progress / edit / submit” actions locked behind login.
+3) Fix Registration form:
+   - Territory dropdown must open reliably, be keyboard accessible, and have default “Select Territory”
+   - Add helper text:
+     Territory: “Your regional FCF area (you can change this later)”
+     Outpost Number: “Optional — leave blank if unknown”
+
+RULES:
+- Do NOT break existing auth.
+- Do NOT change database schema unless needed; if needed, do the smallest safe change.
+- Keep UI clean and mobile-friendly.
+- Add a 🔒 label anywhere an action requires login.
+
+STEP A — ADD PUBLIC PAGE: /what-is-fcf
+Create a new public route/page: /what-is-fcf
+Page title: “What is FCF?”
+Include plain-language sections:
+
+1) What FCF Stands For
+FCF stands for Frontiersmen Camping Fellowship — the adventure and camping fellowship inside Royal Rangers.
+
+2) Who It’s For (3 short bullets)
+- Boys: adventure, skill-building, faith, brotherhood
+- Parents: structured, supervised, values-driven growth
+- Leaders: clear tools to mentor boys through milestones
+
+3) What Boys Actually Do (bulleted list)
+Include: campouts, frontier skills, fire-building, navigation, service hours, teamwork, devotionals, events like Traces & Rendezvous.
+
+4) Faith / Outdoors / Leadership (one short paragraph each)
+
+5) Simple Trail Diagram/List (must be visible without login)
+Use a clean “step list”:
+Frontiersman → Buckskin → Wilderness
+Add 1 sentence under each describing what it means.
+
+Add a strong CTA section at bottom:
+- Button 1: “Explore the Trail (Preview)” -> /trail (preview mode)
+- Button 2: “Find a Chapter” -> /chapters (preview mode)
+- Button 3: “Join / Login” -> /login (or existing auth route)
+
+STEP B — LINK IT FROM HOMEPAGE HERO
+On homepage hero (top banner):
+- Add a button/link: “What is FCF?” pointing to /what-is-fcf
+Place it near “Login to Start / Login to Explore” area.
+
+STEP C — PREVIEW MODE (REMOVE HARD LOGIN WALLS)
+Currently some pages show “Access Required” and block content.
+
+Change behavior:
+- If user NOT logged in:
+  - SHOW read-only content (overview, map pins, advancement descriptions).
+  - HIDE or DISABLE actions that modify data (track progress, submit, edit).
+  - Next to disabled actions show 🔒 “Login required to track progress”
+
+Implementation guide:
+- Create a helper: isAuthed = boolean
+- Create a UI component: <LockedAction label="Login required to track progress" />
+- For Trail page:
+  - Always show overview and step list
+  - If not authed: disable “Start / Save / Check off” buttons
+- For Chapters page:
+  - Always show map + chapter listing (view only)
+  - If not authed: disable “Join chapter / request approval / edit profile” actions
+- For Advancement pages:
+  - Always show requirement descriptions
+  - Lock submissions/approvals behind login
+
+IMPORTANT:
+Do NOT expose admin tools in preview mode.
+
+STEP D — FIX REGISTRATION FORM (TERRITORY DROPDOWN)
+On /signup (or your register route):
+- Replace the Territory component with a reliable accessible select:
+  - If using a custom dropdown, replace with native <select> OR Radix Select configured correctly.
+  - Must open on click, focusable, keyboard works (tab, arrows, enter).
+  - Add default placeholder option:
+    “Select Territory”
+- Territory options: use your existing territory list. If none exists, create a constant list (at minimum include Plainsmen and other territories used in your app).
+- Add helper text under fields:
+  - Under Territory: “Your regional FCF area (you can change this later)”
+  - Under Outpost Number: “Optional — leave blank if unknown”
+- Validate:
+  - Territory required (must not be placeholder)
+  - Outpost optional
+- Add error messages in plain language.
+
+STEP E — QA CHECKS BEFORE FINISHING
+- Verify /what-is-fcf loads without login
+- Verify homepage has “What is FCF?” link
+- Verify /trail and /chapters show content without login (preview mode)
+- Verify “track progress” actions are locked with 🔒 label when logged out
+- Verify Territory dropdown opens and can be selected with keyboard
+- Verify signup can proceed if territory chosen
+
+DELIVERABLES:
+- Commit changes
+- Provide a short change summary and list of files changed

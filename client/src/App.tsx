@@ -24,6 +24,7 @@ import ServiceTracker from "@/pages/service-tracker";
 import TrailFrontiersman from "@/pages/trail-frontiersman";
 import TrailBuckskin from "@/pages/trail-buckskin";
 import TrailWilderness from "@/pages/trail-wilderness";
+import WhatIsFCF from "@/pages/what-is-fcf";
 import MissingPage from "@/pages/missing";
 import CompleteFrontiersman from "@/pages/complete-frontiersman";
 import CompleteBuckskin from "@/pages/complete-buckskin";
@@ -33,6 +34,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/what-is-fcf" component={WhatIsFCF} />
       <Route path="/login" component={LoginPage} />
       <Route path="/signup" component={SignupPage} />
       <Route path="/dashboard" component={Dashboard} />

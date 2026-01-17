@@ -1,11 +1,13 @@
 import Layout from "@/components/layout";
-import ProtectedPage from "@/components/ProtectedPage";
 import DetailedTerritoryMap from "@/components/DetailedTerritoryMap";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
+import { useAuth } from "@/hooks/use-auth";
+import { Lock } from "lucide-react";
 
 export default function ChaptersPage() {
+  const { user } = useAuth();
+  
   return (
-    <ProtectedPage title="Members Only" description="Login to explore territories and find chapters near you.">
     <Layout>
       <div 
         className="min-h-screen bg-background relative"
@@ -23,12 +25,17 @@ export default function ChaptersPage() {
             <p className="text-xl text-gray-300 font-serif max-w-2xl mx-auto">
               Explore the FCF territories across the nation. Select a region to view details.
             </p>
+            {!user && (
+              <div className="mt-6 inline-flex items-center gap-2 bg-amber-900/30 text-amber-500 px-4 py-2 rounded-full border border-amber-900/50 text-sm">
+                <Lock className="w-4 h-4" />
+                <span>Login required to join a chapter or request approval</span>
+              </div>
+            )}
           </div>
 
           <DetailedTerritoryMap />
         </div>
       </div>
     </Layout>
-    </ProtectedPage>
   );
 }
