@@ -8,61 +8,71 @@ import { toast } from "sonner";
 import { Search, ExternalLink, Copy, Download, AlertCircle } from "lucide-react";
 import { FCF_DOCUMENTS, DocItem } from "@/data/fcfDocuments";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
-import iconSpriteSheet from "@assets/ChatGPT_Image_Jan_16,_2026,_10_25_05_PM_1768624095379.png";
 
-const ICON_MAP: Record<string, { x: number; y: number; w: number; h: number }> = {
-  // Row 1 - Applications
-  membership: { x: 0, y: 30, w: 90, h: 90 },
-  buckskinApp: { x: 110, y: 30, w: 90, h: 90 },
-  wildernessApp: { x: 210, y: 30, w: 90, h: 90 },
-  trappers: { x: 320, y: 30, w: 100, h: 90 },
-  serviceAward: { x: 430, y: 30, w: 90, h: 90 },
-  flameHonor: { x: 540, y: 30, w: 70, h: 90 },
-  flamePolicies: { x: 620, y: 30, w: 90, h: 90 },
-  flamePolicies2: { x: 720, y: 30, w: 90, h: 90 },
-  // Row 2 - Workbooks
-  frontiersmenWb: { x: 0, y: 170, w: 90, h: 90 },
-  buckskinWb: { x: 110, y: 170, w: 90, h: 90 },
-  wildernessWb: { x: 210, y: 170, w: 90, h: 90 },
-  mentorsGuide: { x: 320, y: 170, w: 90, h: 90 },
-  mentorsGuide2: { x: 430, y: 170, w: 90, h: 90 },
-  // Row 3 - Scout Info
-  scoutPacket: { x: 0, y: 295, w: 90, h: 90 },
-  referenceForm: { x: 110, y: 295, w: 90, h: 90 },
-  scoutHandbook: { x: 210, y: 295, w: 90, h: 90 },
-  scoutHandbook2: { x: 320, y: 295, w: 90, h: 90 },
-  // Row 4 - Junior Advisor
-  juniorAdvisor: { x: 0, y: 420, w: 90, h: 90 },
-  jaReferenceForm: { x: 110, y: 420, w: 90, h: 90 },
-  jaReferenceForm2: { x: 210, y: 420, w: 90, h: 90 },
-  // Row 5 - Miscellaneous
-  blackPowderTarget: { x: 0, y: 545, w: 90, h: 90 },
-  campsiteJudging: { x: 110, y: 545, w: 90, h: 90 },
-  cookingScore: { x: 210, y: 545, w: 100, h: 90 },
-  cookingScore2: { x: 320, y: 545, w: 100, h: 90 },
-  knifePermission: { x: 430, y: 545, w: 100, h: 90 },
-  foodPermission: { x: 545, y: 545, w: 100, h: 90 },
-  frontierTrek: { x: 660, y: 545, w: 90, h: 90 },
+import iconMembership from "@assets/generated_images/fcf_membership_application_icon.png";
+import iconBuckskinApp from "@assets/generated_images/fcf_buckskin_application_icon.png";
+import iconWildernessApp from "@assets/generated_images/fcf_wilderness_application_icon.png";
+import iconTrappers from "@assets/generated_images/fcf_trappers_brigade_icon.png";
+import iconServiceAward from "@assets/generated_images/fcf_service_award_icon.png";
+import iconFlameHonor from "@assets/generated_images/fcf_flame_of_honor_icon.png";
+import iconFlamePolicies from "@assets/generated_images/fcf_flame_policies_icon.png";
+import iconFrontiersmenWb from "@assets/generated_images/fcf_frontiersmen_workbook_icon.png";
+import iconBuckskinWb from "@assets/generated_images/fcf_buckskin_workbook_icon.png";
+import iconWildernessWb from "@assets/generated_images/fcf_wilderness_workbook_icon.png";
+import iconMentorsGuide from "@assets/generated_images/fcf_mentors_guide_icon.png";
+import iconScoutPacket from "@assets/generated_images/fcf_scout_packet_icon.png";
+import iconReferenceForm from "@assets/generated_images/fcf_reference_form_icon.png";
+import iconScoutHandbook from "@assets/generated_images/fcf_scout_handbook_icon.png";
+import iconJuniorAdvisor from "@assets/generated_images/fcf_junior_advisor_icon.png";
+import iconBlackPowderTarget from "@assets/generated_images/fcf_black_powder_target_icon.png";
+import iconCampsiteJudging from "@assets/generated_images/fcf_campsite_judging_icon.png";
+import iconCookingScore from "@assets/generated_images/fcf_cooking_scores_icon.png";
+import iconKnifePermission from "@assets/generated_images/fcf_knife_permission_icon.png";
+import iconFoodPermission from "@assets/generated_images/fcf_food_permission_icon.png";
+import iconFrontierTrek from "@assets/generated_images/fcf_frontier_trek_icon.png";
+
+const ICON_MAP: Record<string, string> = {
+  membership: iconMembership,
+  buckskinApp: iconBuckskinApp,
+  wildernessApp: iconWildernessApp,
+  trappers: iconTrappers,
+  serviceAward: iconServiceAward,
+  flameHonor: iconFlameHonor,
+  flamePolicies: iconFlamePolicies,
+  flamePolicies2: iconFlamePolicies,
+  frontiersmenWb: iconFrontiersmenWb,
+  buckskinWb: iconBuckskinWb,
+  wildernessWb: iconWildernessWb,
+  mentorsGuide: iconMentorsGuide,
+  mentorsGuide2: iconMentorsGuide,
+  scoutPacket: iconScoutPacket,
+  referenceForm: iconReferenceForm,
+  scoutHandbook: iconScoutHandbook,
+  scoutHandbook2: iconScoutHandbook,
+  juniorAdvisor: iconJuniorAdvisor,
+  jaReferenceForm: iconReferenceForm,
+  jaReferenceForm2: iconReferenceForm,
+  blackPowderTarget: iconBlackPowderTarget,
+  campsiteJudging: iconCampsiteJudging,
+  cookingScore: iconCookingScore,
+  cookingScore2: iconCookingScore,
+  knifePermission: iconKnifePermission,
+  foodPermission: iconFoodPermission,
+  frontierTrek: iconFrontierTrek,
 };
 
 function DocIcon({ iconKey, className = "" }: { iconKey: string; className?: string }) {
-  const pos = ICON_MAP[iconKey];
+  const iconSrc = ICON_MAP[iconKey];
   
-  if (!pos) {
+  if (!iconSrc) {
     return <div className={`w-16 h-16 flex-shrink-0 bg-amber-900/30 rounded ${className}`} />;
   }
   
-  const scale = 64 / pos.w;
-  const bgWidth = 1024 * scale;
-  
   return (
-    <div 
-      className={`w-16 h-16 flex-shrink-0 bg-no-repeat rounded overflow-hidden ${className}`}
-      style={{
-        backgroundImage: `url(${iconSpriteSheet})`,
-        backgroundSize: `${bgWidth}px auto`,
-        backgroundPosition: `-${pos.x * scale}px -${pos.y * scale}px`,
-      }}
+    <img 
+      src={iconSrc}
+      alt=""
+      className={`w-16 h-16 flex-shrink-0 rounded object-cover ${className}`}
     />
   );
 }
