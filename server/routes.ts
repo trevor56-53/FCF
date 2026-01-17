@@ -477,10 +477,18 @@ export async function registerRoutes(
       }
 
       if (typeof role === "number") {
-        if (role >= currentUser.role) {
-          return res.status(403).json({ error: "Cannot assign role equal to or higher than your own" });
+        if (role === ROLE_LEVELS.SUPER_ADMIN) {
+          if (currentUser.role !== ROLE_LEVELS.SUPER_ADMIN) {
+            return res.status(403).json({ error: "Only Super Admin can promote to Super Admin" });
+          }
+          await storage.updateUserRole(currentUser.id, ROLE_LEVELS.TERRITORY);
+          await storage.updateUserRole(userId, ROLE_LEVELS.SUPER_ADMIN);
+        } else {
+          if (role >= currentUser.role) {
+            return res.status(403).json({ error: "Cannot assign role equal to or higher than your own" });
+          }
+          await storage.updateUserRole(userId, role);
         }
-        await storage.updateUserRole(userId, role);
       }
 
       if (name || status) {
