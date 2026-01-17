@@ -26,6 +26,7 @@ export interface IStorage {
   updateUserPassword(id: string, hashedPassword: string): Promise<void>;
   updateUserRole(id: string, role: number): Promise<void>;
   updateUser(id: string, data: { name?: string; status?: string }): Promise<void>;
+  deleteUser(id: string): Promise<void>;
   getAllUsersWithDetails(): Promise<{
     id: string;
     name: string;
@@ -131,6 +132,11 @@ export class DatabaseStorage implements IStorage {
     if (Object.keys(updateData).length > 0) {
       await db.update(users).set(updateData).where(eq(users.id, id));
     }
+  }
+
+  async deleteUser(id: string): Promise<void> {
+    await db.delete(sessions).where(eq(sessions.userId, id));
+    await db.delete(users).where(eq(users.id, id));
   }
 
   async getAllUsersWithDetails() {

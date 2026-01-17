@@ -101,7 +101,8 @@ const ROLE_LEVELS = {
   OUTPOST_COORDINATOR: 2.5,
   DISTRICT: 3,
   TERRITORY: 4,
-  SUPER_ADMIN: 5
+  SUPER_ADMIN: 5,
+  MASTER: 6
 } as const;
 
 const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
@@ -454,7 +455,8 @@ export async function registerRoutes(
   app.get("/api/admin/accounts", requireRole(ROLE_LEVELS.OUTPOST_COORDINATOR), async (req, res) => {
     try {
       const accounts = await storage.getAllUsersWithDetails();
-      res.json(accounts);
+      const filteredAccounts = accounts.filter(a => a.role < ROLE_LEVELS.MASTER);
+      res.json(filteredAccounts);
     } catch (error) {
       console.error("Error fetching accounts:", error);
       res.status(500).json({ error: "Failed to fetch accounts" });
@@ -510,6 +512,54 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error updating account:", error);
       res.status(500).json({ error: "Failed to update account" });
+    }
+  });
+
+  app.delete("/api/admin/accounts/:userId", requireRole(ROLE_LEVELS.MASTER), async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const targetUser = await storage.getUser(userId);
+      if (!targetUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      if (targetUser.role >= ROLE_LEVELS.MASTER) {
+        return res.status(403).json({ error: "Cannot delete master account" });
+      }
+      await storage.deleteUser(userId);
+      await storage.createAuditLog({
+        actorUserId: req.user!.id,
+        actionType: "user_delete",
+        targetUserId: userId
+      });
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting account:", error);
+      res.status(500).json({ error: "Failed to delete account" });
+    }
+  });
+
+  app.post("/api/admin/accounts/:userId/reset-password", requireRole(ROLE_LEVELS.MASTER), async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const { newPassword } = req.body;
+      if (!newPassword || newPassword.length < 6) {
+        return res.status(400).json({ error: "Password must be at least 6 characters" });
+      }
+      const targetUser = await storage.getUser(userId);
+      if (!targetUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      await storage.updateUserPassword(userId, hashedPassword);
+      await storage.createAuditLog({
+        actorUserId: req.user!.id,
+        actionType: "password_reset",
+        targetUserId: userId
+      });
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error resetting password:", error);
+      res.status(500).json({ error: "Failed to reset password" });
     }
   });
 

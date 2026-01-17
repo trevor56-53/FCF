@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Users, Shield, Calendar, Mail, Edit, Loader2 } from "lucide-react";
+import { Users, Shield, Calendar, Mail, Edit, Loader2, Trash2, KeyRound } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 
@@ -60,6 +60,11 @@ export default function AccountsPage() {
   const queryClient = useQueryClient();
   const [editingAccount, setEditingAccount] = useState<UserAccount | null>(null);
   const [editForm, setEditForm] = useState({ name: "", role: 2, status: "active" });
+  const [deletingAccount, setDeletingAccount] = useState<UserAccount | null>(null);
+  const [passwordResetAccount, setPasswordResetAccount] = useState<UserAccount | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+
+  const isMaster = currentUser && currentUser.role >= 6;
 
   const { data: accounts = [], isLoading } = useQuery<UserAccount[]>({
     queryKey: ["admin", "accounts"],
@@ -90,6 +95,42 @@ export default function AccountsPage() {
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      const res = await fetch(`/api/admin/accounts/${userId}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Failed to delete account");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "accounts"] });
+      setDeletingAccount(null);
+      toast({ title: "Account Deleted", description: "The account has been permanently deleted." });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Delete Failed", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const resetPasswordMutation = useMutation({
+    mutationFn: async ({ userId, newPassword }: { userId: string; newPassword: string }) => {
+      const res = await fetch(`/api/admin/accounts/${userId}/reset-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ newPassword }),
+      });
+      if (!res.ok) throw new Error("Failed to reset password");
+      return res.json();
+    },
+    onSuccess: () => {
+      setPasswordResetAccount(null);
+      setNewPassword("");
+      toast({ title: "Password Reset", description: "The password has been changed successfully." });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Reset Failed", description: error.message, variant: "destructive" });
+    },
+  });
+
   const canEditAccount = (account: UserAccount): boolean => {
     if (!currentUser) return false;
     if (account.id === currentUser.id) return false;
@@ -99,6 +140,7 @@ export default function AccountsPage() {
 
   const getMaxAssignableRole = (): number => {
     if (!currentUser) return 1;
+    if (currentUser.role >= 6) return 5;
     return currentUser.role - 0.5;
   };
 
@@ -196,17 +238,41 @@ export default function AccountsPage() {
                               </div>
                             </td>
                             <td className="py-3 px-2">
-                              {canEditAccount(account) && (
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  className="text-amber-500 hover:text-amber-400 hover:bg-amber-900/20"
-                                  onClick={() => openEditDialog(account)}
-                                  data-testid={`edit-account-${account.id}`}
-                                >
-                                  <Edit className="w-4 h-4" />
-                                </Button>
-                              )}
+                              <div className="flex items-center gap-1">
+                                {canEditAccount(account) && (
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="text-amber-500 hover:text-amber-400 hover:bg-amber-900/20"
+                                    onClick={() => openEditDialog(account)}
+                                    data-testid={`edit-account-${account.id}`}
+                                  >
+                                    <Edit className="w-4 h-4" />
+                                  </Button>
+                                )}
+                                {isMaster && (
+                                  <>
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      className="text-blue-500 hover:text-blue-400 hover:bg-blue-900/20"
+                                      onClick={() => setPasswordResetAccount(account)}
+                                      data-testid={`reset-password-${account.id}`}
+                                    >
+                                      <KeyRound className="w-4 h-4" />
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      className="text-red-500 hover:text-red-400 hover:bg-red-900/20"
+                                      onClick={() => setDeletingAccount(account)}
+                                      data-testid={`delete-account-${account.id}`}
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </Button>
+                                  </>
+                                )}
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -300,6 +366,96 @@ export default function AccountsPage() {
                   </>
                 ) : (
                   "Save Changes"
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={!!deletingAccount} onOpenChange={(open) => !open && setDeletingAccount(null)}>
+          <DialogContent className="bg-stone-900 border-red-900/30 text-stone-100">
+            <DialogHeader>
+              <DialogTitle className="text-red-400 font-cinzel">Delete Account</DialogTitle>
+            </DialogHeader>
+            {deletingAccount && (
+              <div className="py-4">
+                <p className="text-stone-300">
+                  Are you sure you want to permanently delete the account for <strong>{deletingAccount.name}</strong> ({deletingAccount.email})?
+                </p>
+                <p className="text-red-400 text-sm mt-2">This action cannot be undone.</p>
+              </div>
+            )}
+            <DialogFooter>
+              <Button
+                variant="ghost"
+                onClick={() => setDeletingAccount(null)}
+                className="text-stone-400"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={() => deletingAccount && deleteMutation.mutate(deletingAccount.id)}
+                disabled={deleteMutation.isPending}
+                className="bg-red-700 hover:bg-red-600 text-white"
+                data-testid="button-confirm-delete"
+              >
+                {deleteMutation.isPending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Deleting...
+                  </>
+                ) : (
+                  "Delete Account"
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={!!passwordResetAccount} onOpenChange={(open) => { if (!open) { setPasswordResetAccount(null); setNewPassword(""); } }}>
+          <DialogContent className="bg-stone-900 border-blue-900/30 text-stone-100">
+            <DialogHeader>
+              <DialogTitle className="text-blue-400 font-cinzel">Reset Password</DialogTitle>
+            </DialogHeader>
+            {passwordResetAccount && (
+              <div className="space-y-4 py-4">
+                <p className="text-stone-300">
+                  Set a new password for <strong>{passwordResetAccount.name}</strong> ({passwordResetAccount.email})
+                </p>
+                <div className="space-y-2">
+                  <Label className="text-stone-300">New Password</Label>
+                  <Input
+                    type="password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Minimum 6 characters"
+                    className="bg-stone-800 border-stone-700 text-stone-100"
+                    data-testid="input-new-password"
+                  />
+                </div>
+              </div>
+            )}
+            <DialogFooter>
+              <Button
+                variant="ghost"
+                onClick={() => { setPasswordResetAccount(null); setNewPassword(""); }}
+                className="text-stone-400"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={() => passwordResetAccount && resetPasswordMutation.mutate({ userId: passwordResetAccount.id, newPassword })}
+                disabled={resetPasswordMutation.isPending || newPassword.length < 6}
+                className="bg-blue-700 hover:bg-blue-600 text-white"
+                data-testid="button-reset-password"
+              >
+                {resetPasswordMutation.isPending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Resetting...
+                  </>
+                ) : (
+                  "Reset Password"
                 )}
               </Button>
             </DialogFooter>
