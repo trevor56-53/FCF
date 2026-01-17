@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Trash2, CheckCircle2, XCircle, Clock, Trophy, Star } from "lucide-react";
+import { Loader2, Plus, Trash2, CheckCircle2, XCircle, Clock, Trophy, Star, Map } from "lucide-react";
+import { TrappersBrigadeMap } from "@/components/TrappersBrigadeMap";
 
 type ServiceEntry = {
   id: number;
@@ -225,6 +226,26 @@ export default function ServiceTracker() {
                   </Card>
                 </div>
               )}
+
+              {/* Trappers Brigade Trail Map */}
+              <Card className="border-amber-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90 mb-6">
+                <CardHeader>
+                  <CardTitle className="text-amber-100 flex items-center gap-2">
+                    <Map className="w-5 h-5 text-amber-500" />
+                    Trappers Brigade Trail
+                  </CardTitle>
+                  <CardDescription className="text-stone-400">
+                    Click on each camp to see your progress. Complete service hours to advance along the trail.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <TrappersBrigadeMap 
+                    approvedPoints={totals?.approvedPoints || 0}
+                    currentLevel={trappers?.level || "Starting Out"}
+                    nextAt={trappers?.nextAt || 20}
+                  />
+                </CardContent>
+              </Card>
 
               <Card className="border-amber-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90 mb-6">
                 <CardHeader>
