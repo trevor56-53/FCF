@@ -10,7 +10,8 @@ import {
   authDistricts, type AuthDistrict, type InsertAuthDistrict,
   authOutposts, type AuthOutpost, type InsertAuthOutpost,
   changeRequests, type ChangeRequest, type InsertChangeRequest,
-  auditLog, type AuditLog, type InsertAuditLog
+  auditLog, type AuditLog, type InsertAuditLog,
+  serviceEntries, type ServiceEntry, type InsertServiceEntry
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, gte, lte, or } from "drizzle-orm";
@@ -83,6 +84,14 @@ export interface IStorage {
   
   getSiteSettings(): Promise<SiteSettings | undefined>;
   upsertSiteSettings(settings: InsertSiteSettings): Promise<SiteSettings>;
+  
+  getServiceEntriesByUser(userId: string): Promise<ServiceEntry[]>;
+  createServiceEntry(entry: InsertServiceEntry): Promise<ServiceEntry>;
+  updateServiceEntry(id: number, userId: string, entry: Partial<InsertServiceEntry>): Promise<ServiceEntry | undefined>;
+  deleteServiceEntry(id: number, userId: string): Promise<boolean>;
+  getServiceEntry(id: number): Promise<ServiceEntry | undefined>;
+  verifyServiceEntry(id: number, verifiedByUserId: string, status: "approved" | "denied"): Promise<ServiceEntry | undefined>;
+  getServiceSummary(userId: string): Promise<{ approvedHours: number; approvedPoints: number; pendingHours: number; pendingPoints: number }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -386,6 +395,71 @@ export class DatabaseStorage implements IStorage {
       const [inserted] = await db.insert(siteSettings).values(settings).returning();
       return inserted;
     }
+  }
+
+  async getServiceEntriesByUser(userId: string): Promise<ServiceEntry[]> {
+    return db.select().from(serviceEntries)
+      .where(eq(serviceEntries.userId, userId))
+      .orderBy(serviceEntries.createdAt);
+  }
+
+  async createServiceEntry(entry: InsertServiceEntry): Promise<ServiceEntry> {
+    const [created] = await db.insert(serviceEntries).values(entry).returning();
+    return created;
+  }
+
+  async updateServiceEntry(id: number, userId: string, entry: Partial<InsertServiceEntry>): Promise<ServiceEntry | undefined> {
+    const [existing] = await db.select().from(serviceEntries)
+      .where(and(eq(serviceEntries.id, id), eq(serviceEntries.userId, userId), eq(serviceEntries.status, "pending")));
+    if (!existing) return undefined;
+    
+    const [updated] = await db.update(serviceEntries)
+      .set(entry)
+      .where(eq(serviceEntries.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteServiceEntry(id: number, userId: string): Promise<boolean> {
+    const [existing] = await db.select().from(serviceEntries)
+      .where(and(eq(serviceEntries.id, id), eq(serviceEntries.userId, userId), eq(serviceEntries.status, "pending")));
+    if (!existing) return false;
+    
+    await db.delete(serviceEntries).where(eq(serviceEntries.id, id));
+    return true;
+  }
+
+  async getServiceEntry(id: number): Promise<ServiceEntry | undefined> {
+    const [entry] = await db.select().from(serviceEntries).where(eq(serviceEntries.id, id));
+    return entry || undefined;
+  }
+
+  async verifyServiceEntry(id: number, verifiedByUserId: string, status: "approved" | "denied"): Promise<ServiceEntry | undefined> {
+    const [existing] = await db.select().from(serviceEntries)
+      .where(and(eq(serviceEntries.id, id), eq(serviceEntries.status, "pending")));
+    if (!existing) return undefined;
+
+    const [updated] = await db.update(serviceEntries)
+      .set({ status, verifiedByUserId, verifiedAt: new Date() })
+      .where(eq(serviceEntries.id, id))
+      .returning();
+    return updated;
+  }
+
+  async getServiceSummary(userId: string): Promise<{ approvedHours: number; approvedPoints: number; pendingHours: number; pendingPoints: number }> {
+    const entries = await db.select().from(serviceEntries).where(eq(serviceEntries.userId, userId));
+    
+    let approvedHours = 0, approvedPoints = 0, pendingHours = 0, pendingPoints = 0;
+    for (const entry of entries) {
+      if (entry.status === "approved") {
+        approvedHours += entry.hours;
+        approvedPoints += entry.points;
+      } else if (entry.status === "pending") {
+        pendingHours += entry.hours;
+        pendingPoints += entry.points;
+      }
+    }
+    return { approvedHours, approvedPoints, pendingHours, pendingPoints };
   }
 }
 
