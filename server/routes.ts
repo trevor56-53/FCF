@@ -171,7 +171,7 @@ export async function registerRoutes(
   
   app.use(authenticateSession);
 
-  app.get("/docs/fcf/:filename", requireAuth, (req, res) => {
+  app.get("/docs/fcf/:filename", requireFeature("DOCS_MEMBER"), (req, res) => {
     const sanitized = sanitizeFilename(req.params.filename);
     if (!sanitized) {
       return res.status(400).json({ error: "Invalid filename" });
@@ -185,7 +185,7 @@ export async function registerRoutes(
     fs.createReadStream(filePath).pipe(res);
   });
 
-  app.get("/api/docs/list", requireAuth, async (req, res) => {
+  app.get("/api/docs/list", requireFeature("DOCS_MEMBER"), async (req, res) => {
     try {
       if (!fs.existsSync(DOCS_DIR)) {
         return res.json({ files: [] });
@@ -208,7 +208,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/docs/upload", requireRole(ROLE_LEVELS.SUPER_ADMIN), uploadDocs.single("file"), (req, res) => {
+  app.post("/api/docs/upload", requireFeature("EDIT_GLOBAL_CONTENT"), uploadDocs.single("file"), (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No file uploaded" });
@@ -225,7 +225,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/docs/:filename", requireRole(ROLE_LEVELS.SUPER_ADMIN), (req, res) => {
+  app.delete("/api/docs/:filename", requireFeature("EDIT_GLOBAL_CONTENT"), (req, res) => {
     try {
       const sanitized = sanitizeFilename(req.params.filename);
       if (!sanitized) {
@@ -458,7 +458,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/admin/accounts", requireRole(ROLE_LEVELS.OUTPOST_COORDINATOR), async (req, res) => {
+  app.get("/api/admin/accounts", requireFeature("VIEW_ACCOUNTS"), async (req, res) => {
     try {
       const accounts = await storage.getAllUsersWithDetails();
       const filteredAccounts = accounts.filter(a => a.role < ROLE_LEVELS.MASTER);
@@ -469,7 +469,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/admin/accounts/:userId", requireRole(ROLE_LEVELS.OUTPOST_COORDINATOR), async (req, res) => {
+  app.patch("/api/admin/accounts/:userId", requireFeature("VIEW_ACCOUNTS"), async (req, res) => {
     try {
       const { userId } = req.params;
       const { name, role, status } = req.body;
@@ -521,7 +521,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/admin/accounts/:userId", requireRole(ROLE_LEVELS.MASTER), async (req, res) => {
+  app.delete("/api/admin/accounts/:userId", requireFeature("DELETE_ACCOUNTS"), async (req, res) => {
     try {
       const { userId } = req.params;
       const targetUser = await storage.getUser(userId);
@@ -544,7 +544,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/admin/accounts/:userId/reset-password", requireRole(ROLE_LEVELS.MASTER), async (req, res) => {
+  app.post("/api/admin/accounts/:userId/reset-password", requireFeature("RESET_PASSWORDS"), async (req, res) => {
     try {
       const { userId } = req.params;
       const { newPassword } = req.body;
@@ -569,7 +569,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/users", requireRole(ROLE_LEVELS.OUTPOST_COORDINATOR), async (req, res) => {
+  app.get("/api/users", requireFeature("VIEW_ACCOUNTS"), async (req, res) => {
     try {
       const currentUser = req.user!;
       let users: User[] = [];
@@ -592,7 +592,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/users/:userId/role", requireRole(ROLE_LEVELS.DISTRICT), async (req, res) => {
+  app.post("/api/users/:userId/role", requireFeature("APPROVE_ADVANCEMENT"), async (req, res) => {
     try {
       const { userId } = req.params;
       const { role } = req.body;
@@ -631,7 +631,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/users/:userId/reset-password", requireRole(ROLE_LEVELS.DISTRICT), async (req, res) => {
+  app.post("/api/users/:userId/reset-password", requireFeature("CHAPTER_DASHBOARD"), async (req, res) => {
     try {
       const { userId } = req.params;
       const { newPassword } = req.body;
@@ -775,7 +775,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/change-requests", requireRole(ROLE_LEVELS.OUTPOST_COORDINATOR), async (req, res) => {
+  app.get("/api/change-requests", requireFeature("OUTPOST_TOOLS"), async (req, res) => {
     try {
       const currentUser = req.user!;
       let requests = await storage.getChangeRequests();
@@ -803,7 +803,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/change-requests/:id/review", requireRole(ROLE_LEVELS.DISTRICT), async (req, res) => {
+  app.post("/api/change-requests/:id/review", requireFeature("VERIFY_SERVICE"), async (req, res) => {
     try {
       const { id } = req.params;
       const { action, notes } = req.body;

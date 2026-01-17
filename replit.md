@@ -59,6 +59,35 @@ Preferred communication style: Simple, everyday language.
 - **FCF Documents**: Organized document library with PDF links and icon sprite sheet
 - **Frontier Merit Trails**: Multiple skill-based progression trails (Tribesman, Rifleman, Scrivener, etc.)
 
+### Security & Access Control
+The site uses a tiered security level system defined in `shared/permissions.ts`:
+
+**Security Levels:**
+- 1 = Public (not logged in)
+- 2 = Member (Boy / Outpost)
+- 2.5 = Outpost Coordinator
+- 3 = District / Chapter Leader
+- 4 = Territory / Regional Leader
+- 5 = Super Admin (National Staff)
+- 6 = Master (hidden admin)
+
+**Key Components:**
+- `shared/permissions.ts` - Feature keys, levels, and `canAccess()` helper
+- `client/src/components/Require.tsx` - UI guard component for conditional rendering
+- `client/src/components/ProtectedPage.tsx` - Route protection with `requiredRole` or `requiredFeature`
+- `server/routes.ts` - `requireRole()` and `requireFeature()` API middleware
+
+**Feature Keys (sample):**
+- DOCS_MEMBER (2), TRAIL_PROGRESS (2)
+- VIEW_ACCOUNTS (2.5), OUTPOST_TOOLS (2.5)
+- CHAPTER_DASHBOARD (3), VERIFY_SERVICE (3), APPROVE_ADVANCEMENT (3)
+- REGIONAL_REPORTS (4), TERRITORY_MANAGEMENT (4)
+- NATIONAL_ADMIN_PANEL (5), EDIT_GLOBAL_CONTENT (5), ASSIGN_ROLES_1_5 (5)
+- MASTER_CONTROLS (6), DELETE_ACCOUNTS (6), RESET_PASSWORDS (6)
+
+**Signup Requirements:**
+- Territory and Chapter are required fields for all new accounts
+
 ### Build Configuration
 - Development: `npm run dev` starts Vite dev server with HMR
 - Production: `npm run build` bundles client with Vite, server with esbuild
