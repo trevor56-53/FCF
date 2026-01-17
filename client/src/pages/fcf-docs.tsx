@@ -8,49 +8,57 @@ import { toast } from "sonner";
 import { Search, ExternalLink, Copy, Download, AlertCircle } from "lucide-react";
 import { FCF_DOCUMENTS, DocItem } from "@/data/fcfDocuments";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
+import iconSpriteSheet from "@assets/ChatGPT_Image_Jan_16,_2026,_10_25_05_PM_1768624095379.png";
 
-const ICON_SIZE = 128;
-const GRID_COLUMNS = 8;
-
-const ICON_MAP: Record<string, { row: number; col: number }> = {
-  // Row 0
-  membership: { row: 0, col: 0 },
-  buckskinApp: { row: 0, col: 1 },
-  wildernessApp: { row: 0, col: 2 },
-  trappers: { row: 0, col: 3 },
-  serviceAward: { row: 0, col: 4 },
-  flameHonor: { row: 0, col: 5 },
-  flamePolicies: { row: 0, col: 6 },
-  // Row 1
-  frontiersmenWb: { row: 1, col: 0 },
-  buckskinWb: { row: 1, col: 1 },
-  wildernessWb: { row: 1, col: 2 },
-  mentorsGuide: { row: 1, col: 3 },
-  // Row 2
-  scoutPacket: { row: 2, col: 0 },
-  referenceForm: { row: 2, col: 1 },
-  scoutHandbook: { row: 2, col: 2 },
-  // Row 3
-  juniorAdvisor: { row: 3, col: 0 },
-  // Row 4
-  blackPowderTarget: { row: 4, col: 0 },
-  campsiteJudging: { row: 4, col: 1 },
-  cookingScore: { row: 4, col: 2 },
-  knifePermission: { row: 4, col: 4 },
-  frontierTrek: { row: 4, col: 6 },
+const ICON_MAP: Record<string, { x: number; y: number; w: number; h: number }> = {
+  // Row 1 - Applications
+  membership: { x: 0, y: 30, w: 90, h: 90 },
+  buckskinApp: { x: 110, y: 30, w: 90, h: 90 },
+  wildernessApp: { x: 210, y: 30, w: 90, h: 90 },
+  trappers: { x: 320, y: 30, w: 100, h: 90 },
+  serviceAward: { x: 430, y: 30, w: 90, h: 90 },
+  flameHonor: { x: 540, y: 30, w: 70, h: 90 },
+  flamePolicies: { x: 620, y: 30, w: 90, h: 90 },
+  flamePolicies2: { x: 720, y: 30, w: 90, h: 90 },
+  // Row 2 - Workbooks
+  frontiersmenWb: { x: 0, y: 170, w: 90, h: 90 },
+  buckskinWb: { x: 110, y: 170, w: 90, h: 90 },
+  wildernessWb: { x: 210, y: 170, w: 90, h: 90 },
+  mentorsGuide: { x: 320, y: 170, w: 90, h: 90 },
+  mentorsGuide2: { x: 430, y: 170, w: 90, h: 90 },
+  // Row 3 - Scout Info
+  scoutPacket: { x: 0, y: 295, w: 90, h: 90 },
+  referenceForm: { x: 110, y: 295, w: 90, h: 90 },
+  scoutHandbook: { x: 210, y: 295, w: 90, h: 90 },
+  scoutHandbook2: { x: 320, y: 295, w: 90, h: 90 },
+  // Row 4 - Junior Advisor
+  juniorAdvisor: { x: 0, y: 420, w: 90, h: 90 },
+  jaReferenceForm: { x: 110, y: 420, w: 90, h: 90 },
+  jaReferenceForm2: { x: 210, y: 420, w: 90, h: 90 },
+  // Row 5 - Miscellaneous
+  blackPowderTarget: { x: 0, y: 545, w: 90, h: 90 },
+  campsiteJudging: { x: 110, y: 545, w: 90, h: 90 },
+  cookingScore: { x: 210, y: 545, w: 100, h: 90 },
+  cookingScore2: { x: 320, y: 545, w: 100, h: 90 },
+  knifePermission: { x: 430, y: 545, w: 100, h: 90 },
+  foodPermission: { x: 545, y: 545, w: 100, h: 90 },
+  frontierTrek: { x: 660, y: 545, w: 90, h: 90 },
 };
 
 function DocIcon({ iconKey, className = "" }: { iconKey: string; className?: string }) {
-  const pos = ICON_MAP[iconKey] || { row: 0, col: 0 };
+  const pos = ICON_MAP[iconKey];
+  
+  if (!pos) {
+    return <div className={`w-16 h-16 flex-shrink-0 bg-amber-900/30 rounded ${className}`} />;
+  }
   
   return (
     <div 
       className={`w-16 h-16 flex-shrink-0 bg-no-repeat ${className}`}
       style={{
-        backgroundImage: 'url(/icons/fcf-doc-icons.png)',
-        backgroundSize: `${ICON_SIZE * GRID_COLUMNS}px`,
-        backgroundPosition: `-${pos.col * ICON_SIZE}px -${pos.row * ICON_SIZE}px`,
-        imageRendering: 'pixelated'
+        backgroundImage: `url(${iconSpriteSheet})`,
+        backgroundSize: '1024px auto',
+        backgroundPosition: `-${pos.x * 1.25}px -${pos.y * 1.25}px`,
       }}
     />
   );
