@@ -25,6 +25,18 @@ export interface IStorage {
   getUsersByDistrict(districtId: number): Promise<User[]>;
   updateUserPassword(id: string, hashedPassword: string): Promise<void>;
   updateUserRole(id: string, role: number): Promise<void>;
+  getAllUsersWithDetails(): Promise<{
+    id: string;
+    name: string;
+    email: string;
+    role: number;
+    territoryName: string | null;
+    districtName: string | null;
+    outpostNumber: string | null;
+    status: string;
+    createdAt: Date;
+    lastLoginAt: Date | null;
+  }[]>;
   
   createSession(session: InsertSession): Promise<Session>;
   getSession(id: string): Promise<Session | undefined>;
@@ -107,6 +119,41 @@ export class DatabaseStorage implements IStorage {
 
   async updateUserRole(id: string, role: number): Promise<void> {
     await db.update(users).set({ role }).where(eq(users.id, id));
+  }
+
+  async getAllUsersWithDetails() {
+    const results = await db
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        role: users.role,
+        territoryId: users.territoryId,
+        districtId: users.districtId,
+        outpostNumber: users.outpostNumber,
+        status: users.status,
+        createdAt: users.createdAt,
+        lastLoginAt: users.lastLoginAt,
+        territoryName: authTerritories.name,
+        districtName: authDistricts.name,
+      })
+      .from(users)
+      .leftJoin(authTerritories, eq(users.territoryId, authTerritories.id))
+      .leftJoin(authDistricts, eq(users.districtId, authDistricts.id))
+      .orderBy(users.createdAt);
+    
+    return results.map(r => ({
+      id: r.id,
+      name: r.name,
+      email: r.email,
+      role: r.role,
+      territoryName: r.territoryName,
+      districtName: r.districtName,
+      outpostNumber: r.outpostNumber,
+      status: r.status,
+      createdAt: r.createdAt,
+      lastLoginAt: r.lastLoginAt
+    }));
   }
 
   async createSession(session: InsertSession): Promise<Session> {

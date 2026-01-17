@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Flame, Map as MapIcon, Calendar, BookOpen, Menu, X, History, Lock, Users, LogIn, LogOut } from "lucide-react";
+import { Flame, Map as MapIcon, Calendar, BookOpen, Menu, X, History, Lock, Users, LogIn, LogOut, UserCog } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
@@ -74,11 +74,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </div>
             </Link>
             {isAdmin && (
-              <Link href="/admin">
-                <div className="text-white/20 hover:text-primary transition-colors p-1 relative z-[110] cursor-pointer" aria-label="Admin Dashboard">
-                  <Lock className="w-4 h-4" />
-                </div>
-              </Link>
+              <>
+                <Link href="/admin">
+                  <div className="text-white/20 hover:text-primary transition-colors p-1 relative z-[110] cursor-pointer" aria-label="Admin Dashboard">
+                    <Lock className="w-4 h-4" />
+                  </div>
+                </Link>
+                <Link href="/accounts">
+                  <div className="flex items-center gap-1 text-white/50 hover:text-primary transition-colors p-1 relative z-[110] cursor-pointer text-xs uppercase tracking-wide" aria-label="Accounts" data-testid="button-accounts">
+                    <UserCog className="w-4 h-4" />
+                    <span className="hidden md:inline">Accounts</span>
+                  </div>
+                </Link>
+              </>
             )}
           </div>
 

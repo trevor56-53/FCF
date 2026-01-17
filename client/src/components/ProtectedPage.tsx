@@ -7,13 +7,14 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { LogIn, Loader2 } from "lucide-react";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
-interface ProtectedPageProps {
+export interface ProtectedPageProps {
   children: ReactNode;
   title?: string;
   description?: string;
+  requiredRole?: number;
 }
 
-export default function ProtectedPage({ children, title = "Members Only", description }: ProtectedPageProps) {
+export default function ProtectedPage({ children, title = "Members Only", description, requiredRole }: ProtectedPageProps) {
   const { user, isLoading } = useAuth();
   const [location] = useLocation();
 
@@ -70,6 +71,38 @@ export default function ProtectedPage({ children, title = "Members Only", descri
                   </Button>
                 </Link>
               </div>
+            </CardContent>
+          </Card>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (requiredRole && user.role < requiredRole) {
+    return (
+      <Layout>
+        <div 
+          className="min-h-screen bg-background relative flex items-center justify-center py-20 px-4"
+          style={{
+            backgroundImage: `linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.9)), url(${woodTexture})`,
+            backgroundSize: 'cover',
+            backgroundAttachment: 'fixed'
+          }}
+        >
+          <Card className="w-full max-w-md bg-[#2a1e16] border border-[#5c4033] text-white">
+            <CardHeader className="text-center">
+              <LogIn className="w-16 h-16 text-red-500 mx-auto mb-4" />
+              <CardTitle className="text-2xl font-display uppercase tracking-widest">Access Denied</CardTitle>
+            </CardHeader>
+            <CardContent className="text-center space-y-4">
+              <p className="text-gray-400 font-serif">
+                You do not have permission to access this page. Please contact an administrator if you believe this is an error.
+              </p>
+              <Link href="/dashboard">
+                <Button className="bg-primary hover:bg-primary/90 text-white font-bold tracking-widest uppercase px-6">
+                  Return to Dashboard
+                </Button>
+              </Link>
             </CardContent>
           </Card>
         </div>

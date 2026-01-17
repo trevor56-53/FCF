@@ -69,7 +69,7 @@ const docsStorage = multer.diskStorage({
   filename: (_req, file, cb) => {
     const sanitized = sanitizeFilename(file.originalname);
     if (!sanitized) {
-      return cb(new Error("Invalid filename - must match allowed document names"));
+      return cb(new Error("Invalid filename - must match allowed document names"), "");
     }
     cb(null, sanitized);
   }
@@ -448,6 +448,16 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching auth outposts:", error);
       res.status(500).json({ error: "Failed to fetch outposts" });
+    }
+  });
+
+  app.get("/api/admin/accounts", requireRole(ROLE_LEVELS.SUPER_ADMIN), async (req, res) => {
+    try {
+      const accounts = await storage.getAllUsersWithDetails();
+      res.json(accounts);
+    } catch (error) {
+      console.error("Error fetching accounts:", error);
+      res.status(500).json({ error: "Failed to fetch accounts" });
     }
   });
 
