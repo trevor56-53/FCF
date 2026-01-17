@@ -48,9 +48,10 @@ export default function DetailedTerritoryMap() {
         // Merge with static data structure to ensure new fields/structure updates exist
         const merged = { ...TERRITORY_META };
         Object.keys(parsed).forEach(key => {
-          if (merged[key as any]) {
+          const territoryId = key as keyof typeof TERRITORY_META;
+          if (merged[territoryId]) {
              // We only want to preserve leadership and contact info really, but full object replacement is easier for now
-             merged[key as any] = { ...merged[key as any], ...parsed[key] };
+             merged[territoryId] = { ...merged[territoryId], ...parsed[key] };
           }
         });
         setLocalTerritoryData(merged);
@@ -77,7 +78,7 @@ export default function DetailedTerritoryMap() {
 
   // Helper to get data from local state instead of static
   const getTerritoryDataSafe = (tId: string) => {
-    return localTerritoryData[tId] || TERRITORY_META[tId as any];
+    return localTerritoryData[tId as keyof typeof localTerritoryData] || TERRITORY_META[tId as keyof typeof TERRITORY_META];
   };
 
   // Fetch TopoJSON

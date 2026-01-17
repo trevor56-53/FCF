@@ -20,6 +20,7 @@ interface SignupData {
   territoryId?: number;
   districtId?: number;
   outpostNumber?: string;
+  fcfRank?: string;
 }
 
 export function useAuth() {

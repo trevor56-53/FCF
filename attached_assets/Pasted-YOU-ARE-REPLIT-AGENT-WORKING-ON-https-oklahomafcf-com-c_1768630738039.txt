@@ -1,0 +1,123 @@
+YOU ARE REPLIT AGENT WORKING ON https://oklahomafcf.com codebase.
+
+PRIORITY 2 MISSION:
+Build parent trust and remove confusion for new families.
+
+DELIVERABLES:
+A) Add a NEW PUBLIC page: /for-parents
+B) Add a NEW PUBLIC page: /safety
+C) Add parent-focused CTAs on homepage + nav
+D) Add simple tooltips/definitions for confusing FCF terms across public pages
+
+RULES:
+- Must be accessible WITHOUT login
+- Keep it short, skimmable, mobile-friendly
+- No walls of text
+- Add a “Next step” CTA at bottom of each page
+
+-----------------------------------------
+A) CREATE: /for-parents  (PUBLIC)
+Page Title: “For Parents”
+Include these sections in this order:
+
+1) 10-second summary (2-3 sentences):
+What FCF is and why it exists for boys.
+
+2) “What your son will do” (bullets):
+campouts, outdoor skills, teamwork, service, devotions, events.
+
+3) “What your son will gain” (3 columns or bullets):
+Confidence, character, leadership, responsibility, friendships.
+
+4) “How safety works” (short + clear)
+- adult supervision
+- organized activities
+- clear expectations
+- parent communication route
+NOTE: Keep it honest; don’t claim background checks unless the program truly has them.
+
+5) “Who runs this?” (local credibility block)
+- Oklahoma FCF / Royal Rangers
+- contact route
+- mention leadership team is accountable
+(Use placeholders if needed but build the section cleanly.)
+
+6) “What to do next” CTA buttons:
+- Explore the Trail (Preview) -> /trail
+- Find a Chapter -> /chapters
+- Contact Us -> /contact (or anchor to existing contact form)
+
+-----------------------------------------
+B) CREATE: /safety  (PUBLIC)
+Page Title: “Safety & Supervision”
+Must include:
+
+1) “Supervision”
+Explain: activities are led by approved adults, group settings, no one-on-one private messaging through the site.
+
+2) “Communication”
+Explain how parents reach leaders (email/contact form/chapters).
+
+3) “Online Privacy”
+Explain:
+- The site is for schedules / advancement / resources
+- Private profiles are limited
+- No public messaging between users (if true in your system)
+If your system DOES have messaging, clearly state how it is moderated.
+
+4) “Reporting”
+Simple instructions:
+If something feels off, contact leadership immediately and include a button.
+
+Add CTA at bottom:
+- Back to For Parents -> /for-parents
+- Contact Us -> /contact
+
+-----------------------------------------
+C) HOMEPAGE + NAV UPDATES
+1) Add “For Parents” link in:
+- top nav menu
+- homepage hero area or just below hero
+
+2) Add a short “Parents start here” strip on homepage:
+Heading: “Parents: Start Here”
+Buttons:
+- For Parents
+- Safety & Supervision
+
+-----------------------------------------
+D) TOOLTIP / DEFINITIONS (REMOVE JARGON)
+Add a tiny “What does this mean?” tooltip or inline definition for these terms wherever they appear publicly:
+- Trace
+- Rendezvous
+- Outpost
+- Frontiersman
+- Buckskin
+- Wilderness
+- Territory
+
+Implementation options:
+- Simple hover tooltip component
+- Small (?) icon that opens a tiny popover
+- Or inline parentheses like: “Trace (an FCF camp/event)”
+
+Keep definitions SHORT:
+Trace = “an FCF camp/event”
+Rendezvous = “a larger regional gathering”
+Outpost = “your local Royal Rangers group”
+Territory = “your regional FCF area”
+Frontiersman/Buckskin/Wilderness = “advancement levels”
+
+-----------------------------------------
+QA CHECKS:
+- /for-parents works without login
+- /safety works without login
+- Links exist on homepage + nav
+- Tooltips appear on public pages
+- No false claims added (don’t state background checks unless confirmed)
+- Mobile view readable
+
+DELIVERABLE:
+- Commit changes
+- Provide file list changed
+- Provide short summary of what you added

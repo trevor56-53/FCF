@@ -227,27 +227,25 @@ export default function SignupPage() {
                   <p className="text-[10px] text-stone-500 mt-1">Your regional FCF area (you can change this later)</p>
                 </div>
 
-                {selectedTerritoryId && (
-                  <div className="space-y-2 mt-4">
-                    <Label htmlFor="district" className="text-stone-300">Chapter <span className="text-red-400">*</span></Label>
-                    <Select value={selectedDistrictId} onValueChange={setSelectedDistrictId}>
-                      <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100 h-11" data-testid="select-district">
-                        <SelectValue placeholder="Select your chapter" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-stone-800 border-stone-700 max-h-[300px]">
-                        {districts.map((district) => (
-                          <SelectItem 
-                            key={district.id} 
-                            value={district.id.toString()}
-                            className="text-stone-100"
-                          >
-                            {district.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
+                <div className="space-y-2 mt-4">
+                  <Label htmlFor="district" className="text-stone-300">Chapter <span className="text-red-400">*</span></Label>
+                  <Select value={selectedDistrictId} onValueChange={setSelectedDistrictId}>
+                    <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100 h-11" data-testid="select-district">
+                      <SelectValue placeholder="Select Chapter" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-stone-800 border-stone-700 max-h-[300px]">
+                      {districts.map((district) => (
+                        <SelectItem 
+                          key={district.id} 
+                          value={district.id.toString()}
+                          className="text-stone-100"
+                        >
+                          {district.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
 
                 <div className="space-y-2 mt-4">
                   <Label htmlFor="outpostNumber" className="text-stone-300">Outpost Number</Label>
@@ -266,8 +264,8 @@ export default function SignupPage() {
                 <div className="space-y-2 mt-4">
                   <Label htmlFor="fcfRank" className="text-stone-300">FCF Rank (optional)</Label>
                   <Select value={fcfRank} onValueChange={setFcfRank}>
-                    <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100" data-testid="select-fcf-rank">
-                      <SelectValue placeholder="Select your current FCF rank" />
+                    <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100 h-11" data-testid="select-fcf-rank">
+                      <SelectValue placeholder="Select current rank" />
                     </SelectTrigger>
                     <SelectContent className="bg-stone-800 border-stone-700">
                       <SelectItem value="Frontiersman" className="text-stone-100">Frontiersman</SelectItem>
@@ -275,7 +273,7 @@ export default function SignupPage() {
                       <SelectItem value="Wilderness" className="text-stone-100">Wilderness</SelectItem>
                     </SelectContent>
                   </Select>
-                  <p className="text-xs text-stone-500">If you're already an FCF member, select your current rank</p>
+                  <p className="text-[10px] text-stone-500 mt-1">If you're already an FCF member, select your current rank</p>
                 </div>
               </div>
             </CardContent>

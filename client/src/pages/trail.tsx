@@ -5,6 +5,7 @@ import { Link } from "wouter";
 import { Lock, Check, ChevronRight } from "lucide-react";
 import { advancementMaps } from "@/config/advancementMaps";
 import heroImage from "@assets/generated_images/dark_forest_campfire_scene_with_rugged_atmosphere.png";
+import { useAuth } from "@/hooks/use-auth";
 
 type MapKey = "frontiersman" | "buckskin" | "wilderness";
 
