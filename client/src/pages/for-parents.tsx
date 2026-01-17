@@ -107,7 +107,7 @@ export default function ForParents() {
               </ul>
               <div className="mt-6 pt-6 border-t border-stone-700">
                 <Link href="/safety">
-                  <Button variant="outline" className="border-amber-700 text-amber-500 hover:bg-amber-900/20">
+                  <Button variant="outline" className="border-amber-700 text-amber-500 hover:bg-amber-900/20" data-testid="button-learn-safety">
                     <Shield className="w-4 h-4 mr-2" />
                     Learn More About Safety
                   </Button>
@@ -145,21 +145,21 @@ export default function ForParents() {
               <p className="text-stone-300 mb-8">Ready to learn more? Take the next step:</p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link href="/trail?preview=true">
-                  <Button size="lg" className="bg-amber-700 hover:bg-amber-600 text-white w-full sm:w-auto">
+                  <Button size="lg" className="bg-amber-700 hover:bg-amber-600 text-white w-full sm:w-auto" data-testid="button-explore-trail-parents">
                     <Compass className="w-5 h-5 mr-2" />
                     Explore the Trail
                     <ChevronRight className="w-4 h-4 ml-2" />
                   </Button>
                 </Link>
                 <Link href="/chapters?preview=true">
-                  <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10 w-full sm:w-auto">
+                  <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10 w-full sm:w-auto" data-testid="button-find-chapter-parents">
                     <MapPin className="w-5 h-5 mr-2" />
                     Find a Chapter
                     <ChevronRight className="w-4 h-4 ml-2" />
                   </Button>
                 </Link>
                 <Link href="/#join">
-                  <Button size="lg" variant="outline" className="border-amber-700 text-amber-500 hover:bg-amber-900/20 w-full sm:w-auto">
+                  <Button size="lg" variant="outline" className="border-amber-700 text-amber-500 hover:bg-amber-900/20 w-full sm:w-auto" data-testid="button-contact-parents">
                     <Mail className="w-5 h-5 mr-2" />
                     Contact Us
                     <ChevronRight className="w-4 h-4 ml-2" />

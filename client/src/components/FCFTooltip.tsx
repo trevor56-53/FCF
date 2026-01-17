@@ -45,6 +45,7 @@ export default function FCFTooltip({ term, children, inline = false }: FCFToolti
         onMouseLeave={() => setIsOpen(false)}
         onClick={() => setIsOpen(!isOpen)}
         aria-label={`What is ${term}?`}
+        data-testid={`tooltip-${term.toLowerCase()}`}
       >
         <HelpCircle className="w-3.5 h-3.5" />
       </button>

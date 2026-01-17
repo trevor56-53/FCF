@@ -126,7 +126,7 @@ export default function SafetyPage() {
                 </p>
                 <div className="mt-6">
                   <Link href="/#join">
-                    <Button className="bg-red-700 hover:bg-red-600 text-white">
+                    <Button className="bg-red-700 hover:bg-red-600 text-white" data-testid="button-report-concern">
                       <Mail className="w-4 h-4 mr-2" />
                       Report a Concern
                     </Button>
@@ -140,13 +140,13 @@ export default function SafetyPage() {
               <p className="text-stone-300 mb-6">We're here to help and answer any concerns you may have.</p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link href="/for-parents">
-                  <Button variant="outline" className="border-white/30 text-white hover:bg-white/10 w-full sm:w-auto">
+                  <Button variant="outline" className="border-white/30 text-white hover:bg-white/10 w-full sm:w-auto" data-testid="button-back-parents">
                     <ChevronRight className="w-4 h-4 mr-2 rotate-180" />
                     Back to For Parents
                   </Button>
                 </Link>
                 <Link href="/#join">
-                  <Button size="lg" className="bg-amber-700 hover:bg-amber-600 text-white w-full sm:w-auto">
+                  <Button size="lg" className="bg-amber-700 hover:bg-amber-600 text-white w-full sm:w-auto" data-testid="button-contact-safety">
                     <Mail className="w-5 h-5 mr-2" />
                     Contact Us
                     <ChevronRight className="w-4 h-4 ml-2" />

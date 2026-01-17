@@ -3,7 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { Flame, LogIn, Loader2, CheckCircle } from "lucide-react";
+import { Flame, LogIn, Loader2, CheckCircle, Heart, Shield } from "lucide-react";
 import heroImage from "@assets/generated_images/dark_forest_campfire_scene_with_rugged_atmosphere.png";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
@@ -119,18 +119,50 @@ export default function Home() {
                   What is FCF?
                 </Button>
               </Link>
-              <Link href={user ? "/trail" : "/login?returnTo=/trail"}>
-                <Button size="lg" className="bg-primary hover:bg-primary/90 text-white font-bold tracking-wider uppercase px-8 py-6 text-lg rounded-sm shadow-[0_0_20px_rgba(234,88,12,0.3)] border border-white/20" data-testid="button-start-trail">
-                  {user ? "Start the Trail" : <><LogIn className="w-4 h-4 mr-2" />Login to Start</>}
+              <Link href="/for-parents">
+                <Button size="lg" variant="outline" className="border-white/50 text-white hover:bg-white/10 font-bold tracking-wider uppercase px-8 py-6 text-lg rounded-sm" data-testid="button-for-parents-hero">
+                  <Heart className="w-5 h-5 mr-2" />
+                  For Parents
                 </Button>
               </Link>
-              <Link href={user ? "/chapters" : "/login?returnTo=/chapters"}>
-                <Button variant="outline" size="lg" className="bg-white/5 backdrop-blur-sm hover:bg-white/10 text-white border-white/30 font-bold tracking-wider uppercase px-8 py-6 text-lg rounded-sm" data-testid="button-find-chapter">
-                  {user ? "Find a Chapter" : <><LogIn className="w-4 h-4 mr-2" />Login to Explore</>}
+              <Link href={user ? "/trail" : "/trail?preview=true"}>
+                <Button size="lg" className="bg-primary hover:bg-primary/90 text-white font-bold tracking-wider uppercase px-8 py-6 text-lg rounded-sm shadow-[0_0_20px_rgba(234,88,12,0.3)] border border-white/20" data-testid="button-start-trail">
+                  {user ? "Start the Trail" : "Explore the Trail"}
                 </Button>
               </Link>
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* Parents Start Here Strip */}
+      <section className="py-8 bg-gradient-to-r from-amber-950/50 to-amber-900/30 border-y border-amber-800/30">
+        <div className="container mx-auto px-6">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-amber-900/50 rounded-full flex items-center justify-center border border-amber-700/50">
+                <Heart className="w-6 h-6 text-amber-400" />
+              </div>
+              <div>
+                <h3 className="text-lg font-display font-bold text-white">Parents: Start Here</h3>
+                <p className="text-sm text-amber-200/70">Learn about what your son will experience in FCF</p>
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Link href="/for-parents">
+                <Button className="bg-amber-700 hover:bg-amber-600 text-white font-bold uppercase tracking-wider" data-testid="button-for-parents-strip">
+                  <Heart className="w-4 h-4 mr-2" />
+                  For Parents
+                </Button>
+              </Link>
+              <Link href="/safety">
+                <Button variant="outline" className="border-amber-700 text-amber-400 hover:bg-amber-900/30 font-bold uppercase tracking-wider" data-testid="button-safety-strip">
+                  <Shield className="w-4 h-4 mr-2" />
+                  Safety & Supervision
+                </Button>
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
