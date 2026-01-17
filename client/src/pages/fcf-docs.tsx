@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Search, ExternalLink, Copy, Download } from "lucide-react";
+import { Search, ExternalLink, Copy, Download, AlertCircle } from "lucide-react";
 import { FCF_DOCUMENTS, DocItem } from "@/data/fcfDocuments";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
@@ -67,9 +67,32 @@ export default function FCFDocuments() {
     )
   })).filter(section => section.items.length > 0);
 
-  const handleCopy = (url: string) => {
+  const getDocUrl = (doc: DocItem) => {
+    if (doc.available) {
+      return `/docs/fcf/${doc.filename}`;
+    }
+    return doc.externalUrl || '#';
+  };
+
+  const handleCopy = (doc: DocItem) => {
+    const url = doc.available 
+      ? `${window.location.origin}/docs/fcf/${doc.filename}`
+      : (doc.externalUrl || '');
     navigator.clipboard.writeText(url);
     toast.success("Link copied to clipboard!");
+  };
+
+  const handleDownload = (doc: DocItem) => {
+    if (doc.available) {
+      const link = document.createElement('a');
+      link.href = `/docs/fcf/${doc.filename}`;
+      link.download = doc.filename;
+      link.click();
+    } else if (doc.externalUrl) {
+      window.open(doc.externalUrl, '_blank');
+    } else {
+      toast.error("This document is not yet available");
+    }
   };
 
   return (
@@ -124,31 +147,42 @@ export default function FCFDocuments() {
                           </div>
                         </div>
                         
-                        <div className="bg-black/20 p-4 border-t border-[#5c4033]/30 flex flex-wrap gap-2">
+                        <div className="bg-black/20 p-4 border-t border-[#5c4033]/30 flex flex-wrap gap-2 items-center">
+                          {!doc.available && (
+                            <div className="flex items-center gap-2 text-yellow-500 text-xs mr-2" data-testid={`status-unavailable-${doc.id}`}>
+                              <AlertCircle className="w-4 h-4" />
+                              <span>Upload needed</span>
+                            </div>
+                          )}
                           <Button 
-                            className="bg-primary hover:bg-primary/90 text-white font-bold uppercase tracking-widest text-[10px] h-9 px-4 flex items-center gap-2 flex-grow sm:flex-grow-0"
-                            onClick={() => window.open(doc.url, '_blank')}
+                            className={`font-bold uppercase tracking-widest text-[10px] h-9 px-4 flex items-center gap-2 flex-grow sm:flex-grow-0 ${
+                              doc.available 
+                                ? 'bg-primary hover:bg-primary/90 text-white' 
+                                : 'bg-gray-600 hover:bg-gray-500 text-gray-300'
+                            }`}
+                            onClick={() => window.open(getDocUrl(doc), '_blank')}
+                            data-testid={`button-open-${doc.id}`}
                           >
                             <ExternalLink className="w-3 h-3" />
-                            Open PDF
+                            {doc.available ? 'Open PDF' : 'External Link'}
                           </Button>
                           <Button 
                             variant="outline"
                             className="border-[#5c4033]/50 text-gray-400 hover:text-white hover:bg-white/5 uppercase tracking-widest text-[10px] h-9 px-4 flex items-center gap-2"
-                            onClick={() => handleCopy(doc.url)}
+                            onClick={() => handleCopy(doc)}
+                            data-testid={`button-copy-${doc.id}`}
                           >
                             <Copy className="w-3 h-3" />
                             Copy Link
                           </Button>
                           <Button 
                             variant="ghost"
-                            className="text-gray-500 hover:text-white uppercase tracking-widest text-[10px] h-9 px-4 flex items-center gap-2 ml-auto"
-                            onClick={() => {
-                              const link = document.createElement('a');
-                              link.href = doc.url;
-                              link.download = doc.title;
-                              link.click();
-                            }}
+                            className={`uppercase tracking-widest text-[10px] h-9 px-4 flex items-center gap-2 ml-auto ${
+                              doc.available ? 'text-gray-500 hover:text-white' : 'text-gray-600 cursor-not-allowed'
+                            }`}
+                            onClick={() => handleDownload(doc)}
+                            disabled={!doc.available}
+                            data-testid={`button-download-${doc.id}`}
                           >
                             <Download className="w-3 h-3" />
                             Download

@@ -1,0 +1,84 @@
+You are Replit Agent working on my website project.
+
+GOAL:
+Turn my FCF document list into a STANDALONE “Document Library” inside MY website.
+Do NOT link out to other websites for downloads.
+Instead, store copies of the PDFs in this project and serve them from my own domain.
+
+REQUIREMENTS:
+1) Create a /public/docs/fcf/ folder (or equivalent static folder for this project).
+2) Add ALL PDFs listed below into that folder so they are hosted by my website.
+   - If the PDFs are currently on external URLs, download them ONCE and commit them into the repo.
+   - If any file can’t be downloaded automatically, generate a “missing file” list and add placeholders.
+3) Create a single “FCF Documents” page in the website that:
+   - Shows each document as a card (icon + title + 1–2 sentence description + Download button)
+   - The Download button must download the locally hosted PDF from /docs/fcf/<filename>.pdf
+   - No external links for downloads.
+4) Create an admin-only upload option (simple):
+   - An admin page to upload/replace PDFs into /public/docs/fcf/
+   - This must work even after redeploy
+   - Restrict access with a simple admin password stored in env var ADMIN_PASSWORD
+5) Add a JSON manifest file used by the UI:
+   - /data/fcf-docs.json
+   - Each entry includes:
+     id, title, section, filename, description, iconKey
+   - The page reads this JSON and renders the cards.
+6) Add a “Last Updated” stamp per file:
+   - On the admin page, show file size + last modified date
+7) Make sure it works in production:
+   - PDFs must be served as static assets
+   - Download must work on mobile and desktop
+   - No 404s
+
+TECH NOTES:
+- If this is a Next.js app: use /public/docs/fcf and link with href="/docs/fcf/..."
+- If this is Vite/React: use public/docs/fcf and same href path
+- If this is Express: serve static folder with express.static
+- Do NOT store PDFs only in memory. They must persist in the repo OR a persistent storage solution.
+
+DOCUMENTS TO INCLUDE (as local files):
+SECTION: Applications
+- 8.2 Application for Membership-2020.pdf
+- 8.3 Application for Buckskin-2020.pdf
+- 8.4 Application for Wilderness-2020.pdf
+- 8.11 Trappers Brigade Application-2017.pdf
+- FCF Outstanding Service Award Application.pdf
+- Flame of Honor Application.pdf
+- 7.4 Flame of Honor Policies and Procedures.pdf
+
+SECTION: Workbooks
+- Frontiersmen Workbook 2023.pdf
+- Buckskin Workbook 2017.pdf
+- Wilderness Workbook 2017.pdf
+- FCF Mentors Guide.pdf
+
+SECTION: Scout Info
+- Scout Application & Testing Packet February 2025.pdf
+- 8.9 Personal Reference Form.pdf
+- 2018 FCF Scout Handbook Final.pdf
+
+SECTION: Junior Field Advisor
+- 8.10 Junior Field Advisor Application 2015.pdf
+- 8.9 Personal Reference Form.pdf
+
+SECTION: Outfit Judging
+- Colonial OJF.pdf
+- Long Hunter OJF.pdf
+- Military OJF.pdf
+- Mountainman OJF.pdf
+- Professional OJF.pdf
+- Taos OJF.pdf
+- Voyager OJF.pdf
+
+SECTION: Miscellaneous
+- Black Powder - Archery Target v2021.pdf
+- Campsite Judging Form.pdf
+- Cooking Competition Score Sheet.pdf
+- Knife and Blackpowder Permission Form.pdf
+- Frontier Trek (include all official Frontier Trek PDFs available)
+
+OUTPUT:
+- Show me the folder path where the PDFs live
+- Show me the final /data/fcf-docs.json manifest
+- Show me the route/page URL for “FCF Documents”
+- Confirm downloads work WITHOUT leaving my website
