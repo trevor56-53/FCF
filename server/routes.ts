@@ -12,6 +12,7 @@ import {
   insertEventSchema, 
   insertSiteSettingsSchema,
   insertUserSchema,
+  insertServiceEntrySchema,
   type User
 } from "@shared/schema";
 import { ROLE_LEVELS, FEATURE_PERMISSIONS, canAccess, type FeatureKey } from "@shared/permissions";
@@ -981,6 +982,137 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error saving site settings:", error);
       res.status(500).json({ error: "Failed to save site settings" });
+    }
+  });
+
+  function trappersStatus(totalApprovedPoints: number) {
+    const COMPANY = 20;
+    const BOURGEOIS = 60;
+    const FREE = 120;
+    const NUMERAL_STEP = 30;
+
+    if (totalApprovedPoints < COMPANY) {
+      return { level: "Not Yet Company Trapper", nextAt: COMPANY };
+    }
+    if (totalApprovedPoints < BOURGEOIS) {
+      return { level: "Company Trapper", nextAt: BOURGEOIS };
+    }
+    if (totalApprovedPoints < FREE) {
+      return { level: "Bourgeois Trapper", nextAt: FREE };
+    }
+
+    const extra = totalApprovedPoints - FREE;
+    const numerals = Math.floor(extra / NUMERAL_STEP);
+    if (numerals <= 0) return { level: "Free Trapper", nextAt: FREE + NUMERAL_STEP };
+
+    return { level: `Numbered Free Trapper (+${numerals})`, nextAt: FREE + (numerals + 1) * NUMERAL_STEP };
+  }
+
+  app.get("/api/service/entries", requireFeature("SERVICE_LOG_SELF"), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const targetUserId = req.query.userId?.toString();
+      const isLeader = currentUser.role >= ROLE_LEVELS.OUTPOST_COORDINATOR;
+      
+      const userId = targetUserId && isLeader ? targetUserId : currentUser.id;
+      const entries = await storage.getServiceEntriesByUser(userId);
+      res.json({ entries });
+    } catch (error) {
+      console.error("Error fetching service entries:", error);
+      res.status(500).json({ error: "Failed to fetch service entries" });
+    }
+  });
+
+  app.post("/api/service/entries", requireFeature("SERVICE_LOG_SELF"), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const schema = insertServiceEntrySchema.extend({ userId: z.string().optional() });
+      const parsed = schema.parse(req.body);
+      
+      const entry = await storage.createServiceEntry({
+        ...parsed,
+        userId: currentUser.id
+      });
+      res.json({ ok: true, id: entry.id });
+    } catch (error) {
+      console.error("Error creating service entry:", error);
+      res.status(500).json({ error: "Failed to create service entry" });
+    }
+  });
+
+  app.put("/api/service/entries/:id", requireFeature("SERVICE_LOG_SELF"), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const id = parseInt(req.params.id);
+      const schema = insertServiceEntrySchema.partial();
+      const parsed = schema.parse(req.body);
+      
+      const updated = await storage.updateServiceEntry(id, currentUser.id, parsed);
+      if (!updated) {
+        return res.status(400).json({ error: "Entry not found or already verified" });
+      }
+      res.json({ ok: true });
+    } catch (error) {
+      console.error("Error updating service entry:", error);
+      res.status(500).json({ error: "Failed to update service entry" });
+    }
+  });
+
+  app.delete("/api/service/entries/:id", requireFeature("SERVICE_LOG_SELF"), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const id = parseInt(req.params.id);
+      
+      const deleted = await storage.deleteServiceEntry(id, currentUser.id);
+      if (!deleted) {
+        return res.status(400).json({ error: "Entry not found or already verified" });
+      }
+      res.json({ ok: true });
+    } catch (error) {
+      console.error("Error deleting service entry:", error);
+      res.status(500).json({ error: "Failed to delete service entry" });
+    }
+  });
+
+  app.get("/api/service/summary", requireFeature("SERVICE_LOG_SELF"), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const targetUserId = req.query.userId?.toString();
+      const isLeader = currentUser.role >= ROLE_LEVELS.OUTPOST_COORDINATOR;
+      
+      const userId = targetUserId && isLeader ? targetUserId : currentUser.id;
+      const totals = await storage.getServiceSummary(userId);
+      const trappers = trappersStatus(totals.approvedPoints);
+      res.json({ totals, trappers });
+    } catch (error) {
+      console.error("Error fetching service summary:", error);
+      res.status(500).json({ error: "Failed to fetch service summary" });
+    }
+  });
+
+  app.post("/api/service/entries/:id/verify", requireFeature("VERIFY_SERVICE"), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const id = parseInt(req.params.id);
+      const { decision } = req.body;
+      
+      if (!["approved", "denied"].includes(decision)) {
+        return res.status(400).json({ error: "Decision must be approved or denied" });
+      }
+      
+      const entry = await storage.getServiceEntry(id);
+      if (!entry) {
+        return res.status(404).json({ error: "Entry not found" });
+      }
+      if (entry.status !== "pending") {
+        return res.status(400).json({ error: "Entry already verified" });
+      }
+      
+      const updated = await storage.verifyServiceEntry(id, currentUser.id, decision);
+      res.json({ ok: true, entry: updated });
+    } catch (error) {
+      console.error("Error verifying service entry:", error);
+      res.status(500).json({ error: "Failed to verify service entry" });
     }
   });
 
