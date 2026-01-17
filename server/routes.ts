@@ -451,13 +451,57 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/admin/accounts", requireRole(ROLE_LEVELS.SUPER_ADMIN), async (req, res) => {
+  app.get("/api/admin/accounts", requireRole(ROLE_LEVELS.OUTPOST_COORDINATOR), async (req, res) => {
     try {
       const accounts = await storage.getAllUsersWithDetails();
       res.json(accounts);
     } catch (error) {
       console.error("Error fetching accounts:", error);
       res.status(500).json({ error: "Failed to fetch accounts" });
+    }
+  });
+
+  app.patch("/api/admin/accounts/:userId", requireRole(ROLE_LEVELS.OUTPOST_COORDINATOR), async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const { name, role, status } = req.body;
+      const currentUser = req.user!;
+
+      const targetUser = await storage.getUser(userId);
+      if (!targetUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      if (targetUser.role >= currentUser.role) {
+        return res.status(403).json({ error: "Cannot modify user with equal or higher role" });
+      }
+
+      if (typeof role === "number") {
+        if (role >= currentUser.role) {
+          return res.status(403).json({ error: "Cannot assign role equal to or higher than your own" });
+        }
+        await storage.updateUserRole(userId, role);
+      }
+
+      if (name || status) {
+        await storage.updateUser(userId, { 
+          ...(name && { name }), 
+          ...(status && { status }) 
+        });
+      }
+
+      await storage.createAuditLog({
+        actorUserId: currentUser.id,
+        actionType: "user_update",
+        targetUserId: userId,
+        metadata: { name, role, status }
+      });
+
+      const updatedUser = await storage.getUser(userId);
+      res.json({ success: true, user: updatedUser });
+    } catch (error) {
+      console.error("Error updating account:", error);
+      res.status(500).json({ error: "Failed to update account" });
     }
   });
 

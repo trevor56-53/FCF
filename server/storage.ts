@@ -25,11 +25,14 @@ export interface IStorage {
   getUsersByDistrict(districtId: number): Promise<User[]>;
   updateUserPassword(id: string, hashedPassword: string): Promise<void>;
   updateUserRole(id: string, role: number): Promise<void>;
+  updateUser(id: string, data: { name?: string; status?: string }): Promise<void>;
   getAllUsersWithDetails(): Promise<{
     id: string;
     name: string;
     email: string;
     role: number;
+    territoryId: number | null;
+    districtId: number | null;
     territoryName: string | null;
     districtName: string | null;
     outpostNumber: string | null;
@@ -121,6 +124,15 @@ export class DatabaseStorage implements IStorage {
     await db.update(users).set({ role }).where(eq(users.id, id));
   }
 
+  async updateUser(id: string, data: { name?: string; status?: string }): Promise<void> {
+    const updateData: Partial<{ name: string; status: string }> = {};
+    if (data.name) updateData.name = data.name;
+    if (data.status) updateData.status = data.status;
+    if (Object.keys(updateData).length > 0) {
+      await db.update(users).set(updateData).where(eq(users.id, id));
+    }
+  }
+
   async getAllUsersWithDetails() {
     const results = await db
       .select({
@@ -147,6 +159,8 @@ export class DatabaseStorage implements IStorage {
       name: r.name,
       email: r.email,
       role: r.role,
+      territoryId: r.territoryId,
+      districtId: r.districtId,
       territoryName: r.territoryName,
       districtName: r.districtName,
       outpostNumber: r.outpostNumber,

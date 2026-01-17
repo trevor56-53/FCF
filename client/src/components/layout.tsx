@@ -7,6 +7,7 @@ import { DEFAULT_CONTACT, ContactInfo } from "@/data/siteSettings";
 import { useAuth } from "@/hooks/use-auth";
 
 const ROLE_LEVELS = {
+  OUTPOST_COORDINATOR: 2.5,
   SUPER_ADMIN: 5
 };
 
@@ -17,6 +18,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   
   const isAdmin = user && user.role >= ROLE_LEVELS.SUPER_ADMIN;
+  const canManageAccounts = user && user.role >= ROLE_LEVELS.OUTPOST_COORDINATOR;
 
   const { data: settingsData } = useQuery({
     queryKey: ["/api/settings"],
@@ -74,19 +76,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </div>
             </Link>
             {isAdmin && (
-              <>
-                <Link href="/admin">
-                  <div className="text-white/20 hover:text-primary transition-colors p-1 relative z-[110] cursor-pointer" aria-label="Admin Dashboard">
-                    <Lock className="w-4 h-4" />
-                  </div>
-                </Link>
-                <Link href="/accounts">
-                  <div className="flex items-center gap-1 text-white/50 hover:text-primary transition-colors p-1 relative z-[110] cursor-pointer text-xs uppercase tracking-wide" aria-label="Accounts" data-testid="button-accounts">
-                    <UserCog className="w-4 h-4" />
-                    <span className="hidden md:inline">Accounts</span>
-                  </div>
-                </Link>
-              </>
+              <Link href="/admin">
+                <div className="text-white/20 hover:text-primary transition-colors p-1 relative z-[110] cursor-pointer" aria-label="Admin Dashboard">
+                  <Lock className="w-4 h-4" />
+                </div>
+              </Link>
+            )}
+            {canManageAccounts && (
+              <Link href="/accounts">
+                <div className="flex items-center gap-1 text-white/50 hover:text-primary transition-colors p-1 relative z-[110] cursor-pointer text-xs uppercase tracking-wide" aria-label="Accounts" data-testid="button-accounts">
+                  <UserCog className="w-4 h-4" />
+                  <span className="hidden md:inline">Accounts</span>
+                </div>
+              </Link>
             )}
           </div>
 

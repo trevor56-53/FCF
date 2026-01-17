@@ -1,15 +1,25 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Layout from "@/components/layout";
 import ProtectedPage from "@/components/ProtectedPage";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Users, Shield, Calendar, Mail } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Users, Shield, Calendar, Mail, Edit, Loader2 } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
 
 interface UserAccount {
   id: string;
   name: string;
   email: string;
   role: number;
+  territoryId: number | null;
+  districtId: number | null;
   territoryName: string | null;
   districtName: string | null;
   outpostNumber: string | null;
@@ -36,7 +46,21 @@ const ROLE_COLORS: Record<number, string> = {
   5: "bg-red-600"
 };
 
+const ROLE_OPTIONS = [
+  { value: 2, label: "Member" },
+  { value: 2.5, label: "Outpost Coordinator" },
+  { value: 3, label: "District Leader" },
+  { value: 4, label: "Territory Leader" },
+  { value: 5, label: "Super Admin" }
+];
+
 export default function AccountsPage() {
+  const { user: currentUser } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [editingAccount, setEditingAccount] = useState<UserAccount | null>(null);
+  const [editForm, setEditForm] = useState({ name: "", role: 2, status: "active" });
+
   const { data: accounts = [], isLoading } = useQuery<UserAccount[]>({
     queryKey: ["admin", "accounts"],
     queryFn: async () => {
@@ -46,16 +70,63 @@ export default function AccountsPage() {
     },
   });
 
+  const updateMutation = useMutation({
+    mutationFn: async (data: { id: string; name: string; role: number; status: string }) => {
+      const res = await fetch(`/api/admin/accounts/${data.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: data.name, role: data.role, status: data.status }),
+      });
+      if (!res.ok) throw new Error("Failed to update account");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "accounts"] });
+      setEditingAccount(null);
+      toast({ title: "Account Updated", description: "The account has been updated successfully." });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Update Failed", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const canEditAccount = (account: UserAccount): boolean => {
+    if (!currentUser) return false;
+    if (account.id === currentUser.id) return false;
+    if (currentUser.role <= account.role) return false;
+    return true;
+  };
+
+  const getMaxAssignableRole = (): number => {
+    if (!currentUser) return 1;
+    return currentUser.role - 0.5;
+  };
+
+  const openEditDialog = (account: UserAccount) => {
+    setEditingAccount(account);
+    setEditForm({ name: account.name, role: account.role, status: account.status });
+  };
+
+  const handleSaveEdit = () => {
+    if (!editingAccount) return;
+    updateMutation.mutate({
+      id: editingAccount.id,
+      name: editForm.name,
+      role: editForm.role,
+      status: editForm.status,
+    });
+  };
+
   return (
-    <ProtectedPage requiredRole={5}>
+    <ProtectedPage requiredRole={2.5}>
       <Layout>
         <div className="container mx-auto px-6 py-12">
           <div className="mb-8">
             <div className="flex items-center gap-3 mb-2">
               <Users className="w-8 h-8 text-amber-500" />
-              <h1 className="text-3xl font-cinzel font-bold text-amber-100">All Accounts</h1>
+              <h1 className="text-3xl font-cinzel font-bold text-amber-100">Manage Accounts</h1>
             </div>
-            <p className="text-stone-400">View and manage all registered accounts</p>
+            <p className="text-stone-400">View and manage accounts under your leadership</p>
           </div>
 
           {isLoading ? (
@@ -83,6 +154,7 @@ export default function AccountsPage() {
                           <th className="text-left py-3 px-2">Chapter</th>
                           <th className="text-left py-3 px-2">Status</th>
                           <th className="text-left py-3 px-2">Created</th>
+                          <th className="text-left py-3 px-2">Actions</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -123,6 +195,19 @@ export default function AccountsPage() {
                                 {new Date(account.createdAt).toLocaleDateString()}
                               </div>
                             </td>
+                            <td className="py-3 px-2">
+                              {canEditAccount(account) && (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="text-amber-500 hover:text-amber-400 hover:bg-amber-900/20"
+                                  onClick={() => openEditDialog(account)}
+                                  data-testid={`edit-account-${account.id}`}
+                                >
+                                  <Edit className="w-4 h-4" />
+                                </Button>
+                              )}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -133,6 +218,93 @@ export default function AccountsPage() {
             </div>
           )}
         </div>
+
+        <Dialog open={!!editingAccount} onOpenChange={(open) => !open && setEditingAccount(null)}>
+          <DialogContent className="bg-stone-900 border-amber-900/30 text-stone-100">
+            <DialogHeader>
+              <DialogTitle className="text-amber-100 font-cinzel">Edit Account</DialogTitle>
+            </DialogHeader>
+            {editingAccount && (
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label className="text-stone-300">Name</Label>
+                  <Input
+                    value={editForm.name}
+                    onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                    className="bg-stone-800 border-stone-700 text-stone-100"
+                    data-testid="input-edit-name"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-stone-300">Email (read-only)</Label>
+                  <Input
+                    value={editingAccount.email}
+                    disabled
+                    className="bg-stone-800/50 border-stone-700 text-stone-400"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-stone-300">Role</Label>
+                  <Select
+                    value={editForm.role.toString()}
+                    onValueChange={(v) => setEditForm({ ...editForm, role: parseFloat(v) })}
+                  >
+                    <SelectTrigger className="bg-stone-800 border-stone-700 text-stone-100" data-testid="select-edit-role">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-stone-800 border-stone-700">
+                      {ROLE_OPTIONS.filter(r => r.value <= getMaxAssignableRole()).map((role) => (
+                        <SelectItem key={role.value} value={role.value.toString()} className="text-stone-100">
+                          {role.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-stone-300">Status</Label>
+                  <Select
+                    value={editForm.status}
+                    onValueChange={(v) => setEditForm({ ...editForm, status: v })}
+                  >
+                    <SelectTrigger className="bg-stone-800 border-stone-700 text-stone-100" data-testid="select-edit-status">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-stone-800 border-stone-700">
+                      <SelectItem value="active" className="text-stone-100">Active</SelectItem>
+                      <SelectItem value="inactive" className="text-stone-100">Inactive</SelectItem>
+                      <SelectItem value="suspended" className="text-stone-100">Suspended</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            )}
+            <DialogFooter>
+              <Button
+                variant="ghost"
+                onClick={() => setEditingAccount(null)}
+                className="text-stone-400"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSaveEdit}
+                disabled={updateMutation.isPending}
+                className="bg-amber-700 hover:bg-amber-600 text-white"
+                data-testid="button-save-edit"
+              >
+                {updateMutation.isPending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  "Save Changes"
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </Layout>
     </ProtectedPage>
   );
