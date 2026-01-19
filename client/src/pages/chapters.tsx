@@ -45,10 +45,10 @@ export default function ChaptersPage() {
               <h3 className="text-xl font-display font-bold text-white mb-4 text-center">Your Next Step</h3>
               <p className="text-stone-400 text-center mb-6">Ready to get involved? Here's how to continue:</p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Link href="/what-is-fcf">
-                  <Button variant="outline" className="border-stone-600 text-stone-300 hover:bg-stone-800 w-full sm:w-auto" data-testid="button-what-is-fcf-chapters">
+                <Link href="/about">
+                  <Button variant="outline" className="border-stone-600 text-stone-300 hover:bg-stone-800 w-full sm:w-auto" data-testid="button-about-fcf-chapters">
                     <BookOpen className="w-4 h-4 mr-2" />
-                    What is FCF?
+                    About FCF
                   </Button>
                 </Link>
                 <Link href="/trail?preview=true">

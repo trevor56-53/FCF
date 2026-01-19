@@ -114,9 +114,9 @@ export default function Home() {
             </p>
             
             <div className="flex flex-col md:flex-row gap-4 justify-center items-center">
-              <Link href="/what-is-fcf">
-                <Button size="lg" variant="outline" className="border-primary text-primary hover:bg-primary/10 font-bold tracking-wider uppercase px-8 py-6 text-lg rounded-sm" data-testid="button-what-is-fcf">
-                  What is FCF?
+              <Link href="/about">
+                <Button size="lg" variant="outline" className="border-primary text-primary hover:bg-primary/10 font-bold tracking-wider uppercase px-8 py-6 text-lg rounded-sm" data-testid="button-about-fcf">
+                  About FCF
                 </Button>
               </Link>
               <Link href={user ? "/trail" : "/trail?preview=true"}>
