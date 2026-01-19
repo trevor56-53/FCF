@@ -29,6 +29,7 @@ import ForParents from "@/pages/for-parents";
 import ForBoys from "@/pages/for-boys";
 import ForLeaders from "@/pages/for-leaders";
 import SafetyPage from "@/pages/safety";
+import FamilyWeekendPage from "@/pages/family-weekend";
 import MissingPage from "@/pages/missing";
 import CompleteFrontiersman from "@/pages/complete-frontiersman";
 import CompleteBuckskin from "@/pages/complete-buckskin";
@@ -47,6 +48,7 @@ function Router() {
       <Route path="/signup" component={SignupPage} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/events" component={EventsPage} />
+      <Route path="/family-weekend" component={FamilyWeekendPage} />
       <Route path="/fcf-docs" component={FCFDocuments} />
       <Route path="/trail" component={Trail} />
       <Route path="/trail/frontiersman" component={TrailFrontiersman} />

@@ -2,7 +2,7 @@ import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
-import { CheckCircle2, Users, Shield, Map, Compass, BookOpen, Flame, GraduationCap } from "lucide-react";
+import { CheckCircle2, Users, Shield, Map, Compass, BookOpen, Flame, GraduationCap, AlertTriangle, Heart, Eye, Brain, HandHeart } from "lucide-react";
 
 export default function WhatIsFCF() {
   const sections = [
@@ -133,6 +133,129 @@ export default function WhatIsFCF() {
                   )}
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="py-20 bg-secondary/20">
+          <div className="container mx-auto px-6 max-w-4xl">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-display font-bold text-white mb-4">Is FCF Right for You?</h2>
+              <p className="text-gray-400 font-serif">An honest look at what FCF requires and who it's for</p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-8 mb-8">
+              <div className="bg-card p-6 rounded-lg border border-white/5">
+                <div className="flex items-center gap-3 mb-4">
+                  <Heart className="w-6 h-6 text-green-500" />
+                  <h3 className="text-lg font-display font-bold text-white">FCF May Be Right for You If...</h3>
+                </div>
+                <ul className="space-y-3 text-gray-400 font-serif text-sm">
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-green-500 mt-1 flex-shrink-0" />
+                    You have interest in outdoor skills and adventure
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-green-500 mt-1 flex-shrink-0" />
+                    You're willing to put in effort to learn and grow
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-green-500 mt-1 flex-shrink-0" />
+                    You value brotherhood and serving others
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-green-500 mt-1 flex-shrink-0" />
+                    Even a small spark of interest can grow with mentorship
+                  </li>
+                </ul>
+              </div>
+
+              <div className="bg-card p-6 rounded-lg border border-white/5">
+                <div className="flex items-center gap-3 mb-4">
+                  <AlertTriangle className="w-6 h-6 text-amber-500" />
+                  <h3 className="text-lg font-display font-bold text-white">Consider Carefully If...</h3>
+                </div>
+                <ul className="space-y-3 text-gray-400 font-serif text-sm">
+                  <li className="flex items-start gap-2">
+                    <span className="w-4 h-4 text-amber-500 mt-1 flex-shrink-0">•</span>
+                    Outdoor activities don't interest you at all
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="w-4 h-4 text-amber-500 mt-1 flex-shrink-0">•</span>
+                    You're joining only because someone else wants you to
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="w-4 h-4 text-amber-500 mt-1 flex-shrink-0">•</span>
+                    The commitment seems like more than you want to give
+                  </li>
+                </ul>
+                <p className="text-gray-500 text-xs mt-4 italic">
+                  FCF isn't for everyone, and that's okay. It's better to wait until you're ready than to start frustrated.
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-card/50 p-6 rounded-lg border border-white/5">
+              <h3 className="text-lg font-display font-bold text-white mb-4 text-center">Readiness Check</h3>
+              <div className="grid md:grid-cols-4 gap-4">
+                {[
+                  { icon: HandHeart, label: "Physical", desc: "Ready for outdoor activities" },
+                  { icon: Brain, label: "Mental", desc: "Willing to learn and study" },
+                  { icon: Users, label: "Social", desc: "Open to teamwork and brotherhood" },
+                  { icon: Heart, label: "Spiritual", desc: "Growing in faith" }
+                ].map((item, i) => (
+                  <div key={i} className="text-center p-4">
+                    <item.icon className="w-8 h-8 text-primary mx-auto mb-2" />
+                    <h4 className="font-bold text-white text-sm">{item.label}</h4>
+                    <p className="text-gray-500 text-xs">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="py-20 container mx-auto px-6">
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-gradient-to-br from-amber-900/20 to-transparent p-8 rounded-xl border border-amber-700/20">
+              <div className="flex items-start gap-4 mb-6">
+                <div className="w-14 h-14 bg-amber-900/30 rounded-xl flex items-center justify-center flex-shrink-0">
+                  <Eye className="w-7 h-7 text-amber-500" />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-display font-bold text-white mb-2">Alertness: The Frontiersman Mindset</h2>
+                  <p className="text-gray-400 font-serif">
+                    On the frontier, alertness could mean the difference between success and failure. 
+                    FCF develops the same awareness in modern life.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-4 mb-6">
+                <div className="bg-card/30 p-4 rounded-lg border border-white/5 text-center">
+                  <h4 className="font-bold text-primary text-sm mb-1">Physically Alert</h4>
+                  <p className="text-gray-500 text-xs">Aware of your surroundings and ready to act</p>
+                </div>
+                <div className="bg-card/30 p-4 rounded-lg border border-white/5 text-center">
+                  <h4 className="font-bold text-primary text-sm mb-1">Mentally Alert</h4>
+                  <p className="text-gray-500 text-xs">Sharp thinking and quick problem-solving</p>
+                </div>
+                <div className="bg-card/30 p-4 rounded-lg border border-white/5 text-center">
+                  <h4 className="font-bold text-primary text-sm mb-1">Socially Alert</h4>
+                  <p className="text-gray-500 text-xs">Attentive to others' needs and feelings</p>
+                </div>
+              </div>
+
+              <div className="bg-card/20 p-4 rounded-lg border border-white/5">
+                <p className="text-gray-400 text-sm italic text-center">
+                  <span className="text-primary font-bold">"Look carefully then how you walk, not as unwise but as wise"</span>
+                  <span className="text-gray-500"> — Ephesians 5:15</span>
+                </p>
+                <p className="text-gray-400 text-sm italic text-center mt-2">
+                  <span className="text-primary font-bold">"Incline your ear, and come to me; hear, that your soul may live"</span>
+                  <span className="text-gray-500"> — Isaiah 55:3</span>
+                </p>
+              </div>
             </div>
           </div>
         </section>

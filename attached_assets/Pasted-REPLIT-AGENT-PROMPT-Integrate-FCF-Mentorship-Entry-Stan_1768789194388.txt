@@ -1,0 +1,152 @@
+REPLIT AGENT PROMPT — Integrate FCF Mentorship + Entry Standards + Event Standards (EXCLUDE #3 and #15)
+
+PROJECT
+FCF website/app (existing system already has ranks/steps and five user levels). We are NOT replacing requirements, tests, or rank structure. We are integrating new guidance content and navigation.
+
+ABSOLUTE RULES
+- Do NOT break auth, roles, billing, settings, or secrets/config.
+- Do NOT delete or rename DB tables/collections.
+- Do NOT remove existing advancement steps; only ADD “integration layers” (helper sections, panels, checklists, templates).
+- Keep existing terminology for ranks and tests. Add supportive language only.
+- EXCLUDE these entirely for now:
+  - #3 Pyramid visuals / inverted pyramid mockups
+  - #15 Wilderness Development Center progression (classes/patch levels)
+
+GOALS (WHAT TO ADD)
+We are integrating the following sections into the website/app:
+
+A) MENTORSHIP (Frontiersmen are learners; mentors are essential)
+B) 5-STEP MODEL as an “overlay” framework (not a replacement)
+C) WILDERNESS NON-STAGNATION expectations (culture expectations, not punishments)
+D) EVENTS THEMES (2026 Corps of Discovery / Lewis & Clark idea)
+E) FCF FAMILY WEEKEND event format (family-friendly, call-outs, testing moments)
+F) ALERTNESS teaching + scripture tie-ins
+G) “Is FCF Right for You?” entry standards guidance
+H) COUNCIL FIRE / EVENT STANDARDS (planning + execution rules)
+
+NOTE: Territory identity (#7) already exists — do NOT modify it.
+
+INTEGRATION PLAN (WHERE THIS CONTENT GOES)
+
+1) FRONTIERSMAN / LEVEL 1 — “START HERE” (Add, don’t replace)
+Create a new section block called:
+- “Frontiersman Orientation: You’re Not Alone”
+
+Add:
+- Short explanation: Frontiersmen are learners; they need guidance; mentorship is part of the fellowship culture.
+- CTA: “Request a Mentor” (or “Find a Mentor”) — if a real mentor system exists, connect it; if not, create a placeholder UI that collects a request and routes to leadership/admin queue (no destructive changes).
+
+Add a new block called:
+- “5 Steps to Success (Overlay Guide)”
+This must be PRESENTED as a helper framework and should visually look like a checklist.
+Steps:
+1. Begin: get workbook, confirm qualification, ask for help/mentor
+2. Prepare: complete workbook + learn expectations + practice ahead
+3. Train: learn/practice skills; informal check
+4. Test: sign up + take test
+5. Belong: become a member; begin helping others
+IMPORTANT: label it clearly: “This does not replace official requirements—this is a success path.”
+
+2) ABOUT FCF / “HOW TO ENTER”
+Add a new page section (or accordion panels) titled:
+- “Is FCF Right for You?”
+Tone: honest and respectful.
+Include guidance:
+- FCF is not for everyone and that’s okay
+- Lack of interest leads to frustration and problems
+- Even a small interest + mentoring can grow into a strong member
+- Encourage readiness: physical, mental, social, spiritual preparedness
+Add scripture tie-ins ONLY if existing site uses scripture styling; otherwise keep as optional expandable “Devotional Tie-in.”
+
+Also add a small section called:
+- “Alertness: The Frontiersman Mindset”
+Include:
+- Alert physically, mentally, socially
+- Frontier survival analogy (short; avoid graphic language)
+Scripture references:
+- Ephesians 5:15
+- Isaiah 55:3
+Keep content concise and scannable.
+
+3) WILDERNESS — “EXPECTATIONS” (Culture expectation only)
+Add a Wilderness page panel titled:
+- “Wilderness Responsibility: Don’t Stagnate”
+Include:
+- Wilderness members should mentor and help others rise
+- Present challenges and vision
+- Encourage seeking, listening, obeying (faith framing)
+Do NOT add enforcement, penalties, or gating features.
+
+4) EVENTS — ALWAYS-ON EVENT STANDARDS (Used every time)
+Create a central “Event Standards” section used across all FCF event pages (Rendezvous, Campouts, Family Weekend, etc.)
+Add two parts:
+
+PART 1: Council Fire Planning Checklist
+- Know attendance; plan seating for visibility/hearing
+- Location + time + backup plan
+- Weather contingency options
+- Resources: complexity scale (simple vs advanced)
+(If the site has “7 S’s” referenced, keep a placeholder label “Follow the 7 S’s” without inventing what they are.)
+
+PART 2: Council Fire Execution Guidelines
+- Survey and prep fire area
+- Prep fire pit; keep materials dry
+- Establish entry points; greeting team; direct seating; orderly flow
+- Make opening ceremony memorable; keep attention
+- Light fire in an exciting/unusual way
+- Worship guidance: 2 fast + 1 slow + 1 worship (no more)
+- Speaker guidance: prefer Scouts / Territorial / National Scout; avoid speakers unfamiliar with RR/FCF
+IMPORTANT: Present as “Best Practices” to improve quality, not as hard rules.
+
+Also add a short philosophy block:
+- “If FCF is only another campout, people disengage. When it challenges and inspires, people lean in.”
+
+5) EVENTS — OPTIONAL 2026 THEME (Corps of Discovery)
+Add an optional “Theme Year” card:
+- “2026: Corps of Discovery (Lewis & Clark) — Optional Event Theme”
+Include:
+- Suggest events/classes/competitions that highlight exploration and frontier skills
+- A note: “Contact Lewis & Clark National Historic Trail resources for ideas” (do not add external links if your policy avoids links; otherwise it’s okay to link).
+
+6) EVENTS — NEW EVENT TYPE: FCF FAMILY WEEKEND
+Add a new event type template page or a builder template called:
+- “FCF Family Weekend (Template)”
+Include:
+- Coordinate with District Coordinator, Women’s Ministry, Girls Ministry
+- Invite families; separate activities for girls + some combined activities
+- Special sessions for women and men
+- During Service #1: call out new members + Buckskin candidates; take candidates to test
+- During Service #2: introduce new members; call out new Wilderness candidates; present wilderness pouch (if that’s a recognized local practice)
+- Details: family-friendly council fire, good prizes, take lots of photos, pitch-in dinner closing
+Add these as editable fields in the template:
+- Schedule blocks
+- Roles needed (greeters, worship, speaker, testing team, photo team, food lead)
+- Supplies checklist
+- Prize plan
+- Photo plan
+
+UI/CONTENT IMPLEMENTATION NOTES
+- Use the site’s existing component patterns (cards/accordions/checklists).
+- Keep everything short, scannable, and consistent with current styling.
+- Add these items to navigation in logical places:
+  - Start Here (Frontiersman) — add orientation + 5-step overlay
+  - About / How to Enter — add “Is FCF Right for You?” + Alertness
+  - Wilderness — add “Don’t Stagnate” panel
+  - Events — add “Event Standards” + optional 2026 theme card + Family Weekend template
+- Do NOT touch or rewrite the existing Territory identity content.
+
+DELIVERABLES
+1) New/updated pages/sections implemented in the UI
+2) Reusable “Event Standards” component included on all event pages
+3) “FCF Family Weekend” template page (editable)
+4) No breaking changes to existing advancement, tests, or roles
+
+TESTING CHECKLIST
+- Confirm existing advancement pages still display and function unchanged
+- Confirm new sections render on mobile cleanly
+- Confirm navigation links work
+- Confirm no auth/role/billing/settings regressions
+- Confirm Family Weekend template can be created/viewed without errors
+
+START NOW
+Implement the above changes with minimal risk. Use existing structures and patterns.

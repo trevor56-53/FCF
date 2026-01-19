@@ -5,8 +5,10 @@ import ProtectedPage from "@/components/ProtectedPage";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
 import { useAuth } from "@/hooks/use-auth";
-import { LogIn } from "lucide-react";
+import { LogIn, Heart, ChevronRight } from "lucide-react";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
+import { EventStandards } from "@/components/EventStandards";
+import { Theme2026 } from "@/components/Theme2026";
 
 export default function EventsPage() {
   const { user, isLoading: authLoading } = useAuth();
@@ -117,6 +119,30 @@ export default function EventsPage() {
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="mt-16 max-w-4xl mx-auto space-y-8">
+            <Theme2026 />
+            
+            <div className="bg-stone-900/50 rounded-xl border border-stone-700 p-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Heart className="w-6 h-6 text-pink-400" />
+                  <div>
+                    <h3 className="text-lg font-display font-bold text-white">FCF Family Weekend</h3>
+                    <p className="text-stone-400 text-sm">Planning template for family-friendly FCF events</p>
+                  </div>
+                </div>
+                <Link href="/family-weekend">
+                  <Button variant="outline" className="border-stone-600 text-stone-300 hover:bg-stone-800" data-testid="button-family-weekend">
+                    View Template
+                    <ChevronRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            <EventStandards />
           </div>
         </div>
       </div>
