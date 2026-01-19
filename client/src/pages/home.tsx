@@ -3,7 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { Flame, LogIn, Loader2, CheckCircle, Heart, Shield, Users, Star, Award } from "lucide-react";
+import { Flame, LogIn, Loader2, CheckCircle, Shield, Users, Star, Award } from "lucide-react";
 import heroImage from "@assets/generated_images/dark_forest_campfire_scene_with_rugged_atmosphere.png";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
@@ -119,12 +119,6 @@ export default function Home() {
                   What is FCF?
                 </Button>
               </Link>
-              <Link href="/for-parents">
-                <Button size="lg" variant="outline" className="border-white/50 text-white hover:bg-white/10 font-bold tracking-wider uppercase px-8 py-6 text-lg rounded-sm" data-testid="button-for-parents-hero">
-                  <Heart className="w-5 h-5 mr-2" />
-                  For Parents
-                </Button>
-              </Link>
               <Link href={user ? "/trail" : "/trail?preview=true"}>
                 <Button size="lg" className="bg-primary hover:bg-primary/90 text-white font-bold tracking-wider uppercase px-8 py-6 text-lg rounded-sm shadow-[0_0_20px_rgba(234,88,12,0.3)] border border-white/20" data-testid="button-start-trail">
                   {user ? "Start the Trail" : "Explore the Trail"}
@@ -142,7 +136,7 @@ export default function Home() {
             <h2 className="text-3xl font-display font-bold text-white mb-2">Choose Your Path</h2>
             <p className="text-stone-400">Find the information that's right for you</p>
           </div>
-          <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-6 max-w-2xl mx-auto">
             <Link href="/for-boys">
               <div className="group p-6 bg-gradient-to-br from-amber-900/30 to-amber-800/20 rounded-xl border border-amber-700/30 hover:border-amber-500/50 transition-all cursor-pointer text-center" data-testid="card-boys-path">
                 <div className="w-16 h-16 bg-amber-900/50 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
@@ -150,15 +144,6 @@ export default function Home() {
                 </div>
                 <h3 className="text-xl font-display font-bold text-white mb-2">Boys Start Here</h3>
                 <p className="text-sm text-stone-400">Adventure, skills, and brotherhood await</p>
-              </div>
-            </Link>
-            <Link href="/for-parents">
-              <div className="group p-6 bg-gradient-to-br from-stone-800/50 to-stone-900/50 rounded-xl border border-stone-700 hover:border-amber-500/50 transition-all cursor-pointer text-center" data-testid="card-parents-path">
-                <div className="w-16 h-16 bg-stone-800 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
-                  <Heart className="w-8 h-8 text-amber-400" />
-                </div>
-                <h3 className="text-xl font-display font-bold text-white mb-2">Parents Start Here</h3>
-                <p className="text-sm text-stone-400">Learn about FCF and safety</p>
               </div>
             </Link>
             <Link href="/for-leaders">

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Flame, Map as MapIcon, Calendar, BookOpen, Menu, X, History, Lock, Users, LogIn, LogOut, UserCog, Shield, LayoutDashboard, ClipboardList, Heart } from "lucide-react";
+import { Flame, Map as MapIcon, Calendar, BookOpen, Menu, X, History, Lock, Users, LogIn, LogOut, UserCog, Shield, LayoutDashboard, ClipboardList } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
@@ -59,7 +59,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   const navLinks = [
     { href: "/", label: "Home", icon: <Flame className="w-5 h-5" /> },
-    { href: "/for-parents", label: "For Parents", icon: <Heart className="w-5 h-5" /> },
     ...(user ? [
       { href: "/service-tracker", label: "Service Tracker", icon: <ClipboardList className="w-5 h-5" /> },
     ] : []),
@@ -291,7 +290,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <h4 className="font-display font-bold text-lg mb-6 text-primary">Explore</h4>
             <ul className="space-y-3 text-gray-400 text-sm">
               <li><Link href="/" className="hover:text-white transition-colors">Home</Link></li>
-              <li><Link href="/for-parents" className="hover:text-white transition-colors">For Parents</Link></li>
               <li><Link href="/safety" className="hover:text-white transition-colors">Safety & Supervision</Link></li>
               <li><Link href="/trail" className="hover:text-white transition-colors">Trail of the Grizzly</Link></li>
               <li><Link href="/history" className="hover:text-white transition-colors">History Archive</Link></li>

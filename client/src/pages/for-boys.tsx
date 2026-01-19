@@ -150,16 +150,6 @@ export default function ForBoys() {
           </div>
         </section>
 
-        <section className="py-8 bg-stone-950">
-          <div className="container mx-auto px-6 text-center">
-            <p className="text-stone-500 text-sm">
-              Parents: Want to learn more about FCF?{" "}
-              <Link href="/for-parents" className="text-amber-500 hover:text-amber-400 underline" data-testid="link-parents-boys">
-                Start here
-              </Link>
-            </p>
-          </div>
-        </section>
       </div>
     </Layout>
   );

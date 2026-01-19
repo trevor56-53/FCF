@@ -25,7 +25,6 @@ import TrailFrontiersman from "@/pages/trail-frontiersman";
 import TrailBuckskin from "@/pages/trail-buckskin";
 import TrailWilderness from "@/pages/trail-wilderness";
 import WhatIsFCF from "@/pages/what-is-fcf";
-import ForParents from "@/pages/for-parents";
 import ForBoys from "@/pages/for-boys";
 import ForLeaders from "@/pages/for-leaders";
 import SafetyPage from "@/pages/safety";
@@ -41,7 +40,6 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/what-is-fcf" component={WhatIsFCF} />
-      <Route path="/for-parents" component={ForParents} />
       <Route path="/for-boys" component={ForBoys} />
       <Route path="/for-leaders" component={ForLeaders} />
       <Route path="/safety" component={SafetyPage} />

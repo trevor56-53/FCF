@@ -139,10 +139,10 @@ export default function SafetyPage() {
               <h2 className="text-xl font-display font-bold text-white mb-4">Have More Questions?</h2>
               <p className="text-stone-300 mb-6">We're here to help and answer any concerns you may have.</p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link href="/for-parents">
-                  <Button variant="outline" className="border-white/30 text-white hover:bg-white/10 w-full sm:w-auto" data-testid="button-back-parents">
+                <Link href="/">
+                  <Button variant="outline" className="border-white/30 text-white hover:bg-white/10 w-full sm:w-auto" data-testid="button-back-home">
                     <ChevronRight className="w-4 h-4 mr-2 rotate-180" />
-                    Back to For Parents
+                    Back to Home
                   </Button>
                 </Link>
                 <Link href="/#join">
