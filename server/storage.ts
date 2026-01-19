@@ -13,7 +13,8 @@ import {
   auditLog, type AuditLog, type InsertAuditLog,
   serviceEntries, type ServiceEntry, type InsertServiceEntry,
   contactMessages, type ContactMessage, type InsertContactMessage,
-  credentials, type Credential, type InsertCredential
+  credentials, type Credential, type InsertCredential,
+  eventIdeas, type EventIdea, type InsertEventIdea
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, gte, lte, or } from "drizzle-orm";
@@ -104,6 +105,10 @@ export interface IStorage {
   createCredential(credential: InsertCredential): Promise<Credential>;
   updateCredential(id: number, userId: string, data: Partial<InsertCredential>): Promise<Credential | undefined>;
   deleteCredential(id: number, userId: string): Promise<boolean>;
+  
+  createEventIdea(idea: InsertEventIdea): Promise<EventIdea>;
+  getEventIdeas(): Promise<EventIdea[]>;
+  getEventIdeasByUser(userId: string): Promise<EventIdea[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -518,6 +523,19 @@ export class DatabaseStorage implements IStorage {
 
     await db.delete(credentials).where(eq(credentials.id, id));
     return true;
+  }
+
+  async createEventIdea(idea: InsertEventIdea): Promise<EventIdea> {
+    const [created] = await db.insert(eventIdeas).values(idea).returning();
+    return created;
+  }
+
+  async getEventIdeas(): Promise<EventIdea[]> {
+    return db.select().from(eventIdeas).orderBy(eventIdeas.createdAt);
+  }
+
+  async getEventIdeasByUser(userId: string): Promise<EventIdea[]> {
+    return db.select().from(eventIdeas).where(eq(eventIdeas.userId, userId)).orderBy(eventIdeas.createdAt);
   }
 }
 

@@ -1228,5 +1228,64 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/event-ideas", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      
+      const bodyValidation = z.object({
+        title: z.string().min(1).max(200),
+        description: z.string().min(1).max(2000),
+        eventType: z.string().min(1).max(50),
+        targetAudience: z.string().min(1).max(50),
+        suggestedDate: z.string().optional().nullable(),
+        location: z.string().max(200).optional().nullable()
+      });
+      
+      const parsed = bodyValidation.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Invalid input", details: parsed.error.issues });
+      }
+
+      const { title, description, eventType, targetAudience, suggestedDate, location } = parsed.data;
+
+      const idea = await storage.createEventIdea({
+        userId: currentUser.id,
+        userName: currentUser.name,
+        userEmail: currentUser.email,
+        title,
+        description,
+        eventType,
+        targetAudience,
+        suggestedDate: suggestedDate || null,
+        location: location || null
+      });
+      res.json(idea);
+    } catch (error) {
+      console.error("Error creating event idea:", error);
+      res.status(400).json({ error: "Failed to submit event idea" });
+    }
+  });
+
+  app.get("/api/event-ideas", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const ideas = await storage.getEventIdeasByUser(currentUser.id);
+      res.json(ideas);
+    } catch (error) {
+      console.error("Error fetching event ideas:", error);
+      res.status(500).json({ error: "Failed to fetch event ideas" });
+    }
+  });
+
+  app.get("/api/event-ideas/all", requireRole(ROLE_LEVELS.CHAPTER_LEADER), async (req, res) => {
+    try {
+      const ideas = await storage.getEventIdeas();
+      res.json(ideas);
+    } catch (error) {
+      console.error("Error fetching all event ideas:", error);
+      res.status(500).json({ error: "Failed to fetch event ideas" });
+    }
+  });
+
   return httpServer;
 }

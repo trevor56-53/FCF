@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, User, Shield, LogOut, Settings, Users, FileText, Calendar, MapPin as MapIcon, ClipboardList, Wallet } from "lucide-react";
+import { AchievementsProgress } from "@/components/AchievementsProgress";
 
 export default function Dashboard() {
   const [, navigate] = useLocation();
@@ -69,6 +70,8 @@ export default function Dashboard() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <AchievementsProgress />
+
           <Card className="border-amber-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
             <CardHeader>
               <div className="w-12 h-12 bg-amber-900/30 rounded-lg flex items-center justify-center mb-2">

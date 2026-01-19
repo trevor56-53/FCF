@@ -21,7 +21,15 @@ import { archerRequirements } from "@/data/frontierArcher";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { CheckCircle2, Circle, Clock, Flame, Info, Lock, Map as MapIcon, RefreshCw, Trophy, Download } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { CheckCircle2, Circle, Clock, Flame, Info, Lock, Map as MapIcon, RefreshCw, Trophy, Download, Link2 } from "lucide-react";
+import { 
+  getSharedRequirements, 
+  markSharedRequirement, 
+  unmarkSharedRequirement, 
+  isSharedRequirementComplete,
+  getCompletedSharedRequirementInfo
+} from "@/lib/sharedRequirements";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
@@ -149,17 +157,21 @@ const RequirementModal = ({
   isOpen, 
   onClose, 
   status, 
-  onUpdateStatus 
+  onUpdateStatus,
+  currentTrailTitle
 }: { 
   req: Requirement | null; 
   isOpen: boolean; 
   onClose: () => void; 
   status: RequirementStatus;
   onUpdateStatus: (status: RequirementStatus) => void;
+  currentTrailTitle: string;
 }) => {
   if (!req) return null;
 
   const Icon = req.icon;
+  const sharedInfo = getCompletedSharedRequirementInfo(req.title);
+  const isSharedFromOther = sharedInfo && sharedInfo.completedInTrail !== currentTrailTitle;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -171,13 +183,30 @@ const RequirementModal = ({
             </div>
             <div>
               <DialogTitle className="text-2xl font-display font-bold">{req.title}</DialogTitle>
-              <DialogDescription className="text-gray-400 flex items-center gap-2 mt-1">
+              <DialogDescription className="text-gray-400 flex items-center gap-2 mt-1 flex-wrap">
                 <span className="bg-primary/20 text-primary px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider">{req.category}</span>
                 <span className="text-white/50">•</span>
                 <span className="text-white font-bold">{req.points} Points</span>
+                {isSharedFromOther && (
+                  <>
+                    <span className="text-white/50">•</span>
+                    <span className="text-green-400 text-xs flex items-center gap-1">
+                      <Link2 className="w-3 h-3" /> 
+                      Shared
+                    </span>
+                  </>
+                )}
               </DialogDescription>
             </div>
           </div>
+          {isSharedFromOther && (
+            <div className="bg-green-900/20 border border-green-700/30 rounded-lg p-3 mb-2">
+              <p className="text-sm text-green-300 flex items-center gap-2">
+                <Link2 className="w-4 h-4" />
+                This requirement was completed in <strong>{sharedInfo.completedInTrail}</strong> and automatically credited here.
+              </p>
+            </div>
+          )}
         </DialogHeader>
 
         <div className="space-y-6 py-4">
@@ -279,12 +308,13 @@ export default function TribesmanTrail() {
   const [selectedReq, setSelectedReq] = useState<Requirement | null>(null);
   const [showSummary, setShowSummary] = useState(false);
 
-  // Load progress from localStorage on mount (unique per trail)
+  // Load progress from localStorage on mount (unique per trail), with shared requirement sync
   useEffect(() => {
+    let baseProgress: Record<string, RequirementStatus> = {};
     const saved = localStorage.getItem(`frontierProgress_${trailKey}`);
     if (saved) {
       try {
-        setProgress(JSON.parse(saved));
+        baseProgress = JSON.parse(saved);
       } catch (e) {
         console.error("Failed to parse progress", e);
       }
@@ -292,18 +322,37 @@ export default function TribesmanTrail() {
       // Fallback for tribesman legacy key
       if (trailKey === "tribesman-trail") {
         const legacy = localStorage.getItem("frontierTribesmanProgress");
-        if (legacy) setProgress(JSON.parse(legacy));
-      } else {
-        setProgress({});
+        if (legacy) baseProgress = JSON.parse(legacy);
       }
     }
-  }, [trailKey]);
+    
+    // Check shared requirements and auto-complete matching ones
+    const sharedReqs = getSharedRequirements();
+    currentTrail.requirements.forEach(req => {
+      if (sharedReqs[req.title] && baseProgress[req.id] !== "completed") {
+        baseProgress[req.id] = "completed";
+      }
+    });
+    
+    setProgress(baseProgress);
+    localStorage.setItem(`frontierProgress_${trailKey}`, JSON.stringify(baseProgress));
+  }, [trailKey, currentTrail.requirements]);
 
-  // Save progress
+  // Save progress and sync shared requirements
   const updateProgress = (id: string, status: RequirementStatus) => {
     const newProgress = { ...progress, [id]: status };
     setProgress(newProgress);
     localStorage.setItem(`frontierProgress_${trailKey}`, JSON.stringify(newProgress));
+    
+    // Sync with shared requirements
+    const req = currentTrail.requirements.find(r => r.id === id);
+    if (req) {
+      if (status === "completed") {
+        markSharedRequirement(req.title, currentTrail.title);
+      } else {
+        unmarkSharedRequirement(req.title);
+      }
+    }
   };
 
   const handleReset = () => {
@@ -689,6 +738,7 @@ export default function TribesmanTrail() {
         onUpdateStatus={(status) => {
           if (selectedReq) updateProgress(selectedReq.id, status);
         }}
+        currentTrailTitle={currentTrail.title}
       />
     </Layout>
     </ProtectedPage>

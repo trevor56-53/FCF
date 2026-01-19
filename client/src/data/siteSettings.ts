@@ -46,9 +46,9 @@ export interface ContactInfo {
 }
 
 export const DEFAULT_CONTACT: ContactInfo = {
-  email: "support@fcf.org",
-  phone: "555-0123",
-  address: "National Office, 123 Ranger Way",
+  email: "Trevormccrate@gmail.com",
+  phone: "918-527-4236",
+  address: "Trevor McCrate, Oklahoma FCF",
   motto: "Ad Dare Servire",
   mottoTranslation: "To Give and To Serve"
 };

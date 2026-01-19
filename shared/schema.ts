@@ -246,3 +246,28 @@ export const insertCredentialSchema = createInsertSchema(credentials).omit({
 });
 export type InsertCredential = z.infer<typeof insertCredentialSchema>;
 export type Credential = typeof credentials.$inferSelect;
+
+export const eventIdeas = pgTable("event_ideas", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  userName: text("user_name").notNull(),
+  userEmail: text("user_email").notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  eventType: text("event_type").notNull(),
+  targetAudience: text("target_audience").notNull(),
+  suggestedDate: text("suggested_date"),
+  location: text("location"),
+  status: text("status").notNull().default("pending"),
+  adminNotes: text("admin_notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertEventIdeaSchema = createInsertSchema(eventIdeas).omit({ 
+  id: true, 
+  createdAt: true,
+  status: true,
+  adminNotes: true
+});
+export type InsertEventIdea = z.infer<typeof insertEventIdeaSchema>;
+export type EventIdea = typeof eventIdeas.$inferSelect;

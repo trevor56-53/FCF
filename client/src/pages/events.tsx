@@ -5,7 +5,7 @@ import ProtectedPage from "@/components/ProtectedPage";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
 import { useAuth } from "@/hooks/use-auth";
-import { LogIn, Heart, ChevronRight } from "lucide-react";
+import { LogIn, Heart, ChevronRight, Lightbulb } from "lucide-react";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { EventStandards } from "@/components/EventStandards";
 import { Theme2026 } from "@/components/Theme2026";
@@ -136,6 +136,24 @@ export default function EventsPage() {
                 <Link href="/family-weekend">
                   <Button variant="outline" className="border-stone-600 text-stone-300 hover:bg-stone-800" data-testid="button-family-weekend">
                     View Template
+                    <ChevronRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            <div className="bg-amber-900/20 rounded-xl border border-amber-700/30 p-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Lightbulb className="w-6 h-6 text-amber-400" />
+                  <div>
+                    <h3 className="text-lg font-display font-bold text-white">Have an Event Idea?</h3>
+                    <p className="text-stone-400 text-sm">Share your ideas for future FCF events with leadership</p>
+                  </div>
+                </div>
+                <Link href="/event-ideas">
+                  <Button className="bg-amber-700 hover:bg-amber-600 text-white" data-testid="button-event-ideas">
+                    Submit Idea
                     <ChevronRight className="w-4 h-4 ml-2" />
                   </Button>
                 </Link>
