@@ -7,27 +7,27 @@ export function FrontiersmanOrientation() {
     {
       step: 1,
       title: "Begin",
-      desc: "Get your workbook, confirm you qualify, and ask for a mentor to guide you."
+      items: ["Get the workbook", "See if you qualify", "Ask for help / get a mentor"]
     },
     {
       step: 2,
       title: "Prepare",
-      desc: "Complete your workbook, learn expectations, and practice skills ahead of time."
+      items: ["Complete the workbook", "Learn expectations", "Practice before testing"]
     },
     {
       step: 3,
       title: "Train",
-      desc: "Learn and practice skills with your mentor; get informal feedback before testing."
+      items: ["Learn and practice required skills", "Be evaluated informally"]
     },
     {
       step: 4,
       title: "Test",
-      desc: "Sign up for testing when ready, then take and complete your advancement test."
+      items: ["Sign up", "Take the official test"]
     },
     {
       step: 5,
       title: "Belong",
-      desc: "Become a member of the fellowship and begin helping others on their journey."
+      items: ["Become a recognized member", "Take responsibility for others"]
     }
   ];
 
@@ -84,8 +84,15 @@ export function FrontiersmanOrientation() {
                 <span className="text-amber-400 font-bold">{item.step}</span>
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white mb-1">{item.title}</h3>
-                <p className="text-stone-400 text-sm">{item.desc}</p>
+                <h3 className="text-lg font-bold text-white mb-2">{item.title}</h3>
+                <ul className="space-y-1">
+                  {item.items.map((bullet, i) => (
+                    <li key={i} className="text-stone-400 text-sm flex items-start gap-2">
+                      <CheckCircle className="w-3 h-3 text-amber-500 mt-1 flex-shrink-0" />
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           ))}
