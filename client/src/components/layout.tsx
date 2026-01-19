@@ -168,101 +168,102 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        {/* Retractable Sidebar Nav */}
-        <div className={`fixed inset-0 z-[90] transition-all duration-500 ${mobileMenuOpen ? "visible" : "invisible"}`}>
-          {/* Backdrop */}
+      </nav>
+
+      {/* Retractable Sidebar Nav - Outside nav for proper z-index stacking */}
+      <div className={`fixed inset-0 z-[200] transition-all duration-500 ${mobileMenuOpen ? "visible" : "invisible"}`}>
+        {/* Backdrop */}
+        <div 
+          className={`absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity duration-500 ${mobileMenuOpen ? "opacity-100" : "opacity-0"}`}
+          onClick={() => setMobileMenuOpen(false)}
+        />
+        
+        {/* Side Drawer */}
+        <div className={`absolute top-0 right-0 h-full w-full max-w-sm bg-[#1a1410] border-l border-white/10 shadow-2xl transition-transform duration-500 transform ${mobileMenuOpen ? "translate-x-0" : "translate-x-full"} flex flex-col overflow-y-auto overscroll-contain`}>
           <div 
-            className={`absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity duration-500 ${mobileMenuOpen ? "opacity-100" : "opacity-0"}`}
-            onClick={() => setMobileMenuOpen(false)}
+            className="absolute inset-0 opacity-5 pointer-events-none"
+            style={{
+              backgroundImage: `url(${woodTexture})`,
+              backgroundSize: 'cover'
+            }}
           />
           
-          {/* Side Drawer */}
-          <div className={`absolute top-0 right-0 h-full w-full max-w-sm bg-[#1a1410] border-l border-white/10 shadow-2xl transition-transform duration-500 transform ${mobileMenuOpen ? "translate-x-0" : "translate-x-full"} flex flex-col overflow-y-auto overscroll-contain`}>
-            <div 
-              className="absolute inset-0 opacity-5 pointer-events-none"
-              style={{
-                backgroundImage: `url(${woodTexture})`,
-                backgroundSize: 'cover'
-              }}
-            />
-            
-            <div className="p-8 flex-grow flex flex-col justify-start pt-20 relative z-10">
-              <div className="mb-12">
-                <p className="text-primary font-bold uppercase tracking-[0.3em] text-xs mb-2">The Frontier Awaits</p>
-                <h2 className="text-3xl font-display font-bold text-white uppercase">Navigation</h2>
-                <div className="w-12 h-1 bg-primary mt-4" />
-              </div>
-
-              <div className="space-y-2">
-                {navLinks.map((link) => (
-                  <Link key={link.href} href={link.href}>
-                    <div 
-                      className={`flex items-center gap-4 py-4 px-6 rounded transition-all cursor-pointer group ${
-                        location === link.href ? "bg-primary text-white" : "text-gray-400 hover:text-white hover:bg-white/5"
-                      }`}
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      <span className={`${location === link.href ? "text-white" : "text-primary"} group-hover:scale-110 transition-transform`}>
-                        {link.icon || <Flame className="w-5 h-5" />}
-                      </span>
-                      <span className="text-lg font-display font-bold uppercase tracking-widest">{link.label}</span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-
-              <div className="mt-12 space-y-4">
-                <Link href="/chapters">
-                  <div 
-                    className="md:hidden w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold py-4 rounded-sm uppercase tracking-wider transition-all border border-white/20 cursor-pointer"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    <MapIcon className="w-5 h-5" /> Find a Chapter
-                  </div>
-                </Link>
-                <Link href="/trail">
-                  <div 
-                    className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-sm uppercase tracking-wider transition-all shadow-lg shadow-primary/20 cursor-pointer"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    Join the Brotherhood
-                  </div>
-                </Link>
-                
-                {user ? (
-                  <button
-                    onClick={async () => {
-                      setMobileMenuOpen(false);
-                      await logout();
-                      navigate("/");
-                    }}
-                    disabled={isLoggingOut}
-                    className="w-full flex items-center justify-center gap-2 bg-red-900/50 hover:bg-red-900 text-white font-bold py-4 rounded-sm uppercase tracking-wider transition-all border border-red-800/50 cursor-pointer"
-                    data-testid="button-logout-mobile"
-                  >
-                    <LogOut className="w-5 h-5" />
-                    {isLoggingOut ? "Logging out..." : "Logout"}
-                  </button>
-                ) : (
-                  <Link href="/login">
-                    <div 
-                      className="w-full flex items-center justify-center gap-2 bg-green-800/50 hover:bg-green-800 text-white font-bold py-4 rounded-sm uppercase tracking-wider transition-all border border-green-700/50 cursor-pointer"
-                      onClick={() => setMobileMenuOpen(false)}
-                      data-testid="button-login-mobile"
-                    >
-                      <LogIn className="w-5 h-5" /> Login
-                    </div>
-                  </Link>
-                )}
-              </div>
+          <div className="p-8 flex-grow flex flex-col justify-start pt-20 relative z-10">
+            <div className="mb-12">
+              <p className="text-primary font-bold uppercase tracking-[0.3em] text-xs mb-2">The Frontier Awaits</p>
+              <h2 className="text-3xl font-display font-bold text-white uppercase">Navigation</h2>
+              <div className="w-12 h-1 bg-primary mt-4" />
             </div>
 
-            <div className="p-8 border-t border-white/5 relative z-10 text-center">
-              <p className="text-[10px] text-gray-500 uppercase tracking-widest">© {new Date().getFullYear()} Frontiersmen Camping Fellowship</p>
+            <div className="space-y-2">
+              {navLinks.map((link) => (
+                <Link key={link.href} href={link.href}>
+                  <div 
+                    className={`flex items-center gap-4 py-4 px-6 rounded transition-all cursor-pointer group ${
+                      location === link.href ? "bg-primary text-white" : "text-gray-400 hover:text-white hover:bg-white/5"
+                    }`}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <span className={`${location === link.href ? "text-white" : "text-primary"} group-hover:scale-110 transition-transform`}>
+                      {link.icon || <Flame className="w-5 h-5" />}
+                    </span>
+                    <span className="text-lg font-display font-bold uppercase tracking-widest">{link.label}</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            <div className="mt-12 space-y-4">
+              <Link href="/chapters">
+                <div 
+                  className="md:hidden w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold py-4 rounded-sm uppercase tracking-wider transition-all border border-white/20 cursor-pointer"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <MapIcon className="w-5 h-5" /> Find a Chapter
+                </div>
+              </Link>
+              <Link href="/trail">
+                <div 
+                  className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-sm uppercase tracking-wider transition-all shadow-lg shadow-primary/20 cursor-pointer"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Join the Brotherhood
+                </div>
+              </Link>
+              
+              {user ? (
+                <button
+                  onClick={async () => {
+                    setMobileMenuOpen(false);
+                    await logout();
+                    navigate("/");
+                  }}
+                  disabled={isLoggingOut}
+                  className="w-full flex items-center justify-center gap-2 bg-red-900/50 hover:bg-red-900 text-white font-bold py-4 rounded-sm uppercase tracking-wider transition-all border border-red-800/50 cursor-pointer"
+                  data-testid="button-logout-mobile"
+                >
+                  <LogOut className="w-5 h-5" />
+                  {isLoggingOut ? "Logging out..." : "Logout"}
+                </button>
+              ) : (
+                <Link href="/login">
+                  <div 
+                    className="w-full flex items-center justify-center gap-2 bg-green-800/50 hover:bg-green-800 text-white font-bold py-4 rounded-sm uppercase tracking-wider transition-all border border-green-700/50 cursor-pointer"
+                    onClick={() => setMobileMenuOpen(false)}
+                    data-testid="button-login-mobile"
+                  >
+                    <LogIn className="w-5 h-5" /> Login
+                  </div>
+                </Link>
+              )}
             </div>
           </div>
+
+          <div className="p-8 border-t border-white/5 relative z-10 text-center">
+            <p className="text-[10px] text-gray-500 uppercase tracking-widest">© {new Date().getFullYear()} Frontiersmen Camping Fellowship</p>
+          </div>
         </div>
-      </nav>
+      </div>
 
       {/* Main Content */}
       <main className="flex-grow pt-28 md:pt-32 relative z-0">{children}</main>
