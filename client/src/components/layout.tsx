@@ -46,6 +46,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
+
   const navLinks = [
     { href: "/", label: "Home", icon: <Flame className="w-5 h-5" /> },
     { href: "/for-parents", label: "For Parents", icon: <Heart className="w-5 h-5" /> },
@@ -166,7 +177,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           />
           
           {/* Side Drawer */}
-          <div className={`absolute top-0 right-0 h-full w-full max-w-sm bg-[#1a1410] border-l border-white/10 shadow-2xl transition-transform duration-500 transform ${mobileMenuOpen ? "translate-x-0" : "translate-x-full"} flex flex-col`}>
+          <div className={`absolute top-0 right-0 h-full w-full max-w-sm bg-[#1a1410] border-l border-white/10 shadow-2xl transition-transform duration-500 transform ${mobileMenuOpen ? "translate-x-0" : "translate-x-full"} flex flex-col overflow-y-auto overscroll-contain`}>
             <div 
               className="absolute inset-0 opacity-5 pointer-events-none"
               style={{
@@ -175,7 +186,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               }}
             />
             
-            <div className="p-8 flex-grow flex flex-col justify-center relative z-10">
+            <div className="p-8 flex-grow flex flex-col justify-start pt-20 relative z-10">
               <div className="mb-12">
                 <p className="text-primary font-bold uppercase tracking-[0.3em] text-xs mb-2">The Frontier Awaits</p>
                 <h2 className="text-3xl font-display font-bold text-white uppercase">Navigation</h2>
