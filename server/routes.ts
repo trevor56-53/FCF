@@ -13,10 +13,12 @@ import {
   insertSiteSettingsSchema,
   insertUserSchema,
   insertServiceEntrySchema,
+  insertCredentialSchema,
   type User
 } from "@shared/schema";
 import { ROLE_LEVELS, FEATURE_PERMISSIONS, canAccess, type FeatureKey, ROLE_NAMES } from "@shared/permissions";
 import { z } from "zod";
+import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 import bcrypt from "bcryptjs";
 
 const DOCS_DIR = path.resolve(process.cwd(), "public", "docs", "fcf");
@@ -1155,6 +1157,74 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching contact messages:", error);
       res.status(500).json({ error: "Failed to fetch contact messages" });
+    }
+  });
+
+  registerObjectStorageRoutes(app);
+
+  app.get("/api/credentials", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const credentials = await storage.getCredentialsByUser(currentUser.id);
+      res.json(credentials);
+    } catch (error) {
+      console.error("Error fetching credentials:", error);
+      res.status(500).json({ error: "Failed to fetch credentials" });
+    }
+  });
+
+  app.post("/api/credentials", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const data = insertCredentialSchema.parse({
+        ...req.body,
+        userId: currentUser.id
+      });
+      const credential = await storage.createCredential(data);
+      res.json(credential);
+    } catch (error) {
+      console.error("Error creating credential:", error);
+      res.status(400).json({ error: "Failed to create credential" });
+    }
+  });
+
+  app.put("/api/credentials/:id", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const id = parseInt(req.params.id);
+      const { name, type, issueDate, expirationDate, notes } = req.body;
+      
+      const updated = await storage.updateCredential(id, currentUser.id, {
+        name,
+        type,
+        issueDate,
+        expirationDate,
+        notes
+      });
+      
+      if (!updated) {
+        return res.status(404).json({ error: "Credential not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating credential:", error);
+      res.status(500).json({ error: "Failed to update credential" });
+    }
+  });
+
+  app.delete("/api/credentials/:id", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteCredential(id, currentUser.id);
+      
+      if (!deleted) {
+        return res.status(404).json({ error: "Credential not found" });
+      }
+      res.json({ ok: true });
+    } catch (error) {
+      console.error("Error deleting credential:", error);
+      res.status(500).json({ error: "Failed to delete credential" });
     }
   });
 

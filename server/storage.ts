@@ -12,7 +12,8 @@ import {
   changeRequests, type ChangeRequest, type InsertChangeRequest,
   auditLog, type AuditLog, type InsertAuditLog,
   serviceEntries, type ServiceEntry, type InsertServiceEntry,
-  contactMessages, type ContactMessage, type InsertContactMessage
+  contactMessages, type ContactMessage, type InsertContactMessage,
+  credentials, type Credential, type InsertCredential
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, gte, lte, or } from "drizzle-orm";
@@ -97,6 +98,12 @@ export interface IStorage {
   
   createContactMessage(message: InsertContactMessage): Promise<ContactMessage>;
   getContactMessages(): Promise<ContactMessage[]>;
+  
+  getCredentialsByUser(userId: string): Promise<Credential[]>;
+  getCredential(id: number): Promise<Credential | undefined>;
+  createCredential(credential: InsertCredential): Promise<Credential>;
+  updateCredential(id: number, userId: string, data: Partial<InsertCredential>): Promise<Credential | undefined>;
+  deleteCredential(id: number, userId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -476,6 +483,41 @@ export class DatabaseStorage implements IStorage {
 
   async getContactMessages(): Promise<ContactMessage[]> {
     return db.select().from(contactMessages).orderBy(contactMessages.createdAt);
+  }
+
+  async getCredentialsByUser(userId: string): Promise<Credential[]> {
+    return db.select().from(credentials).where(eq(credentials.userId, userId)).orderBy(credentials.createdAt);
+  }
+
+  async getCredential(id: number): Promise<Credential | undefined> {
+    const [credential] = await db.select().from(credentials).where(eq(credentials.id, id));
+    return credential || undefined;
+  }
+
+  async createCredential(credential: InsertCredential): Promise<Credential> {
+    const [created] = await db.insert(credentials).values(credential).returning();
+    return created;
+  }
+
+  async updateCredential(id: number, userId: string, data: Partial<InsertCredential>): Promise<Credential | undefined> {
+    const [existing] = await db.select().from(credentials)
+      .where(and(eq(credentials.id, id), eq(credentials.userId, userId)));
+    if (!existing) return undefined;
+
+    const [updated] = await db.update(credentials)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(credentials.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteCredential(id: number, userId: string): Promise<boolean> {
+    const [existing] = await db.select().from(credentials)
+      .where(and(eq(credentials.id, id), eq(credentials.userId, userId)));
+    if (!existing) return false;
+
+    await db.delete(credentials).where(eq(credentials.id, id));
+    return true;
   }
 }
 
