@@ -32,7 +32,7 @@ export default function MissingPage() {
   useEffect(() => {
     const userProgress: Record<string, string[]> = {};
     ["frontiersman", "buckskin", "wilderness"].forEach(key => {
-      const saved = localStorage.getItem(`fcf_${key}_progress`);
+      const saved = localStorage.getItem(`fcf_${key}_progress_v2`);
       userProgress[key] = saved ? JSON.parse(saved) : [];
     });
 

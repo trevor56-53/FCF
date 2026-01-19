@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Lock, Circle, X, Upload, AlertTriangle, ClipboardList, ArrowLeft } from "lucide-react";
+import { Check, Lock, Circle, X, Upload, ChevronDown, ChevronUp, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { advancementMaps, markerPositions, MapStep } from "@/config/advancementMaps";
+import { advancementMaps, markerPositions, MapStep, SubItem } from "@/config/advancementMaps";
 import { TrailLegend } from "@/components/TrailLegend";
 
 interface Props {
@@ -18,12 +18,11 @@ export function AdvancementMapPage({ mapKey }: Props) {
   const mapConfig = advancementMaps[mapKey];
   const positions = markerPositions[mapKey];
 
-  const [completedSteps, setCompletedSteps] = useState<string[]>([]);
+  const [completedSubItems, setCompletedSubItems] = useState<string[]>([]);
   const [selectedStep, setSelectedStep] = useState<MapStep | null>(null);
-  const [showServiceGate, setShowServiceGate] = useState(false);
-  const [serviceGateStep, setServiceGateStep] = useState<MapStep | null>(null);
+  const [expandedSteps, setExpandedSteps] = useState<string[]>([]);
 
-  const hasServiceGates = mapConfig.steps.some(s => s.type === "serviceGate");
+  const hasServiceGates = mapConfig.steps.some(s => s.subItems.some(sub => sub.type === "serviceGate"));
 
   const { data: serviceSummary } = useQuery({
     queryKey: ["/api/service/summary"],
@@ -35,53 +34,46 @@ export function AdvancementMapPage({ mapKey }: Props) {
     enabled: !!user
   });
 
-  const storageKey = `fcf_${mapKey}_progress`;
+  const storageKey = `fcf_${mapKey}_progress_v2`;
 
   useEffect(() => {
     const saved = localStorage.getItem(storageKey);
     if (saved) {
-      setCompletedSteps(JSON.parse(saved));
+      setCompletedSubItems(JSON.parse(saved));
     }
   }, [storageKey]);
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const openStepId = params.get("openStep");
-    if (openStepId) {
-      const step = mapConfig.steps.find(s => s.id === openStepId);
-      if (step) {
-        const index = mapConfig.steps.indexOf(step);
-        const status = getStepStatus(step, index);
-        if (status !== "locked") {
-          setSelectedStep(step);
-        }
-      }
-      window.history.replaceState({}, "", window.location.pathname);
-    }
-  }, [mapConfig.steps]);
-
-  
   const isGateLocked = (): boolean => {
     if (!mapConfig.gate) return false;
-    const requiredKey = `fcf_${mapConfig.gate.requiresAchievement}_progress`;
+    const requiredKey = `fcf_${mapConfig.gate.requiresAchievement}_progress_v2`;
     const saved = localStorage.getItem(requiredKey);
     if (!saved) return true;
     const progress = JSON.parse(saved);
     const requiredMap = advancementMaps[mapConfig.gate.requiresAchievement];
-    return !requiredMap.steps.every(s => progress.includes(s.id));
+    const allSubItems = requiredMap.steps.flatMap(s => s.subItems.map(sub => sub.id));
+    return !allSubItems.every(id => progress.includes(id));
   };
 
-  const meetsServiceRequirement = (step: MapStep): boolean => {
-    if (step.type !== "serviceGate") return true;
+  const meetsServiceRequirement = (subItem: SubItem): boolean => {
+    if (subItem.type !== "serviceGate") return true;
     if (!serviceSummary) return false;
     const approvedPoints = serviceSummary.totals?.approvedPoints || 0;
-    return approvedPoints >= (step.requiredPointsMin || 0);
+    return approvedPoints >= (subItem.requiredPointsMin || 0);
+  };
+
+  const isStepComplete = (step: MapStep): boolean => {
+    return step.subItems.every(sub => completedSubItems.includes(sub.id));
+  };
+
+  const getStepProgress = (step: MapStep): { completed: number; total: number } => {
+    const completed = step.subItems.filter(sub => completedSubItems.includes(sub.id)).length;
+    return { completed, total: step.subItems.length };
   };
 
   const getStepStatus = (step: MapStep, index: number): "completed" | "current" | "locked" => {
-    if (completedSteps.includes(step.id)) return "completed";
+    if (isStepComplete(step)) return "completed";
     const prevSteps = mapConfig.steps.slice(0, index);
-    const allPrevComplete = prevSteps.every(s => completedSteps.includes(s.id));
+    const allPrevComplete = prevSteps.every(s => isStepComplete(s));
     if (!allPrevComplete) return "locked";
     return "current";
   };
@@ -94,30 +86,34 @@ export function AdvancementMapPage({ mapKey }: Props) {
       return;
     }
 
-    if (step.type === "serviceGate" && !meetsServiceRequirement(step)) {
-      navigate(`/missing?map=${mapKey}&step=${step.id}`);
-      return;
-    }
-
     setSelectedStep(step);
   };
 
-  const toggleStep = (id: string) => {
-    let newSteps;
-    if (completedSteps.includes(id)) {
-      newSteps = completedSteps.filter(s => s !== id);
+  const toggleSubItem = (id: string) => {
+    let newItems;
+    if (completedSubItems.includes(id)) {
+      newItems = completedSubItems.filter(s => s !== id);
     } else {
-      newSteps = [...completedSteps, id];
+      newItems = [...completedSubItems, id];
     }
-    setCompletedSteps(newSteps);
-    localStorage.setItem(storageKey, JSON.stringify(newSteps));
-    setSelectedStep(null);
+    setCompletedSubItems(newItems);
+    localStorage.setItem(storageKey, JSON.stringify(newItems));
     
-    const allComplete = mapConfig.steps.every(s => newSteps.includes(s.id));
+    const allSubItems = mapConfig.steps.flatMap(s => s.subItems.map(sub => sub.id));
+    const allComplete = allSubItems.every(id => newItems.includes(id));
     if (allComplete) {
+      setSelectedStep(null);
       setTimeout(() => {
         navigate(`/complete/${mapKey}`);
       }, 300);
+    }
+  };
+
+  const toggleExpandStep = (stepId: string) => {
+    if (expandedSteps.includes(stepId)) {
+      setExpandedSteps(expandedSteps.filter(id => id !== stepId));
+    } else {
+      setExpandedSteps([...expandedSteps, stepId]);
     }
   };
 
@@ -168,6 +164,7 @@ export function AdvancementMapPage({ mapKey }: Props) {
         {mapConfig.steps.map((step, index) => {
           const status = getStepStatus(step, index);
           const pos = positions[index];
+          const progress = getStepProgress(step);
 
           let markerStyle = "bg-gray-700 border-gray-500 text-gray-400";
           if (status === "completed") {
@@ -180,7 +177,7 @@ export function AdvancementMapPage({ mapKey }: Props) {
             <button
               key={step.id}
               onClick={() => handleMarkerClick(step, index)}
-              className={`absolute w-10 h-10 rounded-full border-3 flex items-center justify-center z-20 transition-all duration-300 hover:scale-110 -translate-x-1/2 -translate-y-1/2 ${markerStyle} ${status === "locked" ? "opacity-50 cursor-pointer" : "cursor-pointer"}`}
+              className={`absolute w-12 h-12 rounded-full border-3 flex flex-col items-center justify-center z-20 transition-all duration-300 hover:scale-110 -translate-x-1/2 -translate-y-1/2 ${markerStyle} ${status === "locked" ? "opacity-50 cursor-pointer" : "cursor-pointer"}`}
               style={{ top: pos.top, left: pos.left }}
               data-testid={`marker-${step.id}`}
             >
@@ -189,7 +186,7 @@ export function AdvancementMapPage({ mapKey }: Props) {
               ) : status === "locked" ? (
                 <Lock className="w-4 h-4" />
               ) : (
-                <Circle className="w-5 h-5" />
+                <span className="text-xs font-bold">{progress.completed}/{progress.total}</span>
               )}
             </button>
           );
@@ -199,26 +196,112 @@ export function AdvancementMapPage({ mapKey }: Props) {
       <div className="w-full max-w-md mt-6 space-y-2">
         {mapConfig.steps.map((step, index) => {
           const status = getStepStatus(step, index);
+          const progress = getStepProgress(step);
+          const isExpanded = expandedSteps.includes(step.id);
+          
           return (
-            <button
-              key={step.id}
-              onClick={() => handleMarkerClick(step, index)}
-              className={`w-full flex items-center gap-3 p-3 rounded border transition-colors ${
-                status === "completed" ? "bg-green-900/20 border-green-800/50 text-green-300 hover:bg-green-900/30" :
-                status === "current" ? "bg-amber-900/20 border-amber-800/50 text-amber-300 hover:bg-amber-900/30" :
-                "bg-gray-900/20 border-gray-800/50 text-gray-500 hover:bg-gray-900/30"
-              }`}
-              data-testid={`step-list-${step.id}`}
+            <div key={step.id} className="rounded border overflow-hidden transition-colors"
+              style={{
+                backgroundColor: status === "completed" ? "rgba(34, 197, 94, 0.1)" :
+                  status === "current" ? "rgba(245, 158, 11, 0.1)" : "rgba(31, 41, 55, 0.3)",
+                borderColor: status === "completed" ? "rgba(34, 197, 94, 0.3)" :
+                  status === "current" ? "rgba(245, 158, 11, 0.3)" : "rgba(55, 65, 81, 0.5)"
+              }}
             >
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 ${
-                status === "completed" ? "bg-green-600" : status === "current" ? "bg-amber-600" : "bg-gray-700"
-              }`}>
-                {status === "completed" ? <Check className="w-4 h-4 text-white" /> : 
-                 status === "locked" ? <Lock className="w-3 h-3 text-gray-400" /> :
-                 <span className="text-xs font-bold text-white">{index + 1}</span>}
-              </div>
-              <span className="text-sm text-left">{step.label}</span>
-            </button>
+              <button
+                onClick={() => status !== "locked" ? toggleExpandStep(step.id) : handleMarkerClick(step, index)}
+                className="w-full flex items-center gap-3 p-4"
+                data-testid={`step-list-${step.id}`}
+              >
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
+                  status === "completed" ? "bg-green-600" : status === "current" ? "bg-amber-600" : "bg-gray-700"
+                }`}>
+                  {status === "completed" ? <Check className="w-5 h-5 text-white" /> : 
+                   status === "locked" ? <Lock className="w-4 h-4 text-gray-400" /> :
+                   <span className="text-sm font-bold text-white">{index + 1}</span>}
+                </div>
+                <div className="flex-1 text-left">
+                  <div className={`text-base font-bold ${
+                    status === "completed" ? "text-green-300" :
+                    status === "current" ? "text-amber-300" : "text-gray-500"
+                  }`}>
+                    {step.label}
+                  </div>
+                  <div className="text-xs text-gray-500">{step.description}</div>
+                  {status !== "locked" && (
+                    <div className="text-xs mt-1">
+                      <span className={status === "completed" ? "text-green-400" : "text-amber-400"}>
+                        {progress.completed}/{progress.total} complete
+                      </span>
+                    </div>
+                  )}
+                </div>
+                {status !== "locked" && (
+                  isExpanded ? <ChevronUp className="w-5 h-5 text-gray-400" /> : <ChevronDown className="w-5 h-5 text-gray-400" />
+                )}
+              </button>
+
+              <AnimatePresence>
+                {isExpanded && status !== "locked" && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="px-4 pb-4 space-y-2">
+                      {step.subItems.map((subItem) => {
+                        const isComplete = completedSubItems.includes(subItem.id);
+                        const meetsService = meetsServiceRequirement(subItem);
+                        
+                        return (
+                          <div
+                            key={subItem.id}
+                            className={`flex items-center gap-3 p-3 rounded border transition-colors ${
+                              isComplete ? "bg-green-900/30 border-green-800/50" :
+                              subItem.type === "serviceGate" && !meetsService ? "bg-red-900/20 border-red-800/50" :
+                              "bg-black/20 border-gray-700/50"
+                            }`}
+                          >
+                            <button
+                              onClick={() => user && (subItem.type !== "serviceGate" || meetsService) ? toggleSubItem(subItem.id) : null}
+                              disabled={!user || (subItem.type === "serviceGate" && !meetsService)}
+                              className={`w-6 h-6 rounded flex items-center justify-center flex-shrink-0 transition-colors ${
+                                isComplete ? "bg-green-600" :
+                                !user ? "bg-gray-700" :
+                                subItem.type === "serviceGate" && !meetsService ? "bg-red-700" :
+                                "bg-gray-700 hover:bg-amber-600"
+                              }`}
+                              data-testid={`subitem-${subItem.id}`}
+                            >
+                              {isComplete ? <Check className="w-4 h-4 text-white" /> :
+                               !user ? <Lock className="w-3 h-3 text-gray-400" /> :
+                               <Circle className="w-3 h-3 text-gray-400" />}
+                            </button>
+                            <div className="flex-1">
+                              <span className={`text-sm ${isComplete ? "text-green-300 line-through" : "text-gray-300"}`}>
+                                {subItem.label}
+                              </span>
+                              {subItem.type === "proofUpload" && !isComplete && (
+                                <div className="flex items-center gap-1 mt-1">
+                                  <Upload className="w-3 h-3 text-amber-500" />
+                                  <span className="text-[10px] text-amber-500">Proof upload coming soon</span>
+                                </div>
+                              )}
+                              {subItem.type === "serviceGate" && !meetsService && (
+                                <div className="text-[10px] text-red-400 mt-1">
+                                  Requires {subItem.requiredPointsMin} service points
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           );
         })}
       </div>
@@ -230,34 +313,83 @@ export function AdvancementMapPage({ mapKey }: Props) {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-[#2a1e16] border-2 border-[#5c4033] p-6 rounded-lg max-w-sm w-full shadow-2xl relative"
+              className="bg-[#2a1e16] border-2 border-[#5c4033] p-6 rounded-lg max-w-md w-full shadow-2xl relative max-h-[80vh] overflow-y-auto"
               onClick={e => e.stopPropagation()}
             >
               <button onClick={() => setSelectedStep(null)} className="absolute top-2 right-2 text-gray-400 hover:text-white">
                 <X className="w-5 h-5" />
               </button>
 
-              <h3 className="text-lg font-display font-bold text-amber-400 mb-4">{selectedStep.label}</h3>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 rounded-full bg-amber-600 flex items-center justify-center">
+                  <span className="text-xl font-bold text-white">{mapConfig.steps.indexOf(selectedStep) + 1}</span>
+                </div>
+                <div>
+                  <h3 className="text-xl font-display font-bold text-amber-400">{selectedStep.label}</h3>
+                  <p className="text-sm text-gray-400">{selectedStep.description}</p>
+                </div>
+              </div>
 
-              {selectedStep.type === "proofUpload" && (
-                <div className="mb-4 p-4 border border-dashed border-amber-700/50 rounded bg-black/20 text-center">
-                  <Upload className="w-8 h-8 text-amber-500 mx-auto mb-2" />
-                  <p className="text-sm text-gray-400">Proof upload coming soon</p>
+              <div className="space-y-3">
+                {selectedStep.subItems.map((subItem) => {
+                  const isComplete = completedSubItems.includes(subItem.id);
+                  const meetsService = meetsServiceRequirement(subItem);
+                  
+                  return (
+                    <div
+                      key={subItem.id}
+                      className={`flex items-center gap-3 p-3 rounded border ${
+                        isComplete ? "bg-green-900/30 border-green-800/50" :
+                        subItem.type === "serviceGate" && !meetsService ? "bg-red-900/20 border-red-800/50" :
+                        "bg-black/30 border-gray-700/50"
+                      }`}
+                    >
+                      <button
+                        onClick={() => user && (subItem.type !== "serviceGate" || meetsService) ? toggleSubItem(subItem.id) : null}
+                        disabled={!user || (subItem.type === "serviceGate" && !meetsService)}
+                        className={`w-7 h-7 rounded flex items-center justify-center flex-shrink-0 transition-colors ${
+                          isComplete ? "bg-green-600" :
+                          !user ? "bg-gray-700" :
+                          subItem.type === "serviceGate" && !meetsService ? "bg-red-700" :
+                          "bg-gray-700 hover:bg-amber-600 cursor-pointer"
+                        }`}
+                      >
+                        {isComplete ? <Check className="w-4 h-4 text-white" /> :
+                         !user ? <Lock className="w-3 h-3 text-gray-400" /> :
+                         <Circle className="w-3 h-3 text-gray-400" />}
+                      </button>
+                      <div className="flex-1">
+                        <span className={`text-sm ${isComplete ? "text-green-300 line-through" : "text-gray-200"}`}>
+                          {subItem.label}
+                        </span>
+                        {subItem.type === "proofUpload" && !isComplete && (
+                          <div className="flex items-center gap-1 mt-1">
+                            <Upload className="w-3 h-3 text-amber-500" />
+                            <span className="text-[10px] text-amber-500">Proof upload coming soon</span>
+                          </div>
+                        )}
+                        {subItem.type === "serviceGate" && !meetsService && (
+                          <div className="text-[10px] text-red-400 mt-1">
+                            Requires {subItem.requiredPointsMin} service points
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {!user && (
+                <div className="mt-4 p-3 bg-amber-900/30 border border-amber-700/50 rounded text-center">
+                  <Lock className="w-5 h-5 text-amber-500 mx-auto mb-2" />
+                  <p className="text-sm text-amber-300">Login to track your progress</p>
+                  <Link href="/login">
+                    <Button className="mt-2 bg-amber-700 hover:bg-amber-600 text-white text-sm">
+                      Login
+                    </Button>
+                  </Link>
                 </div>
               )}
-
-              <Button
-                onClick={() => user ? toggleStep(selectedStep.id) : null}
-                disabled={!user}
-                className={`w-full font-bold uppercase tracking-widest py-5 ${
-                  completedSteps.includes(selectedStep.id)
-                    ? "bg-red-900/50 hover:bg-red-900 text-red-200 border border-red-800"
-                    : "bg-green-700 hover:bg-green-600 text-white border border-green-500"
-                }`}
-              >
-                {!user && <Lock className="w-4 h-4 mr-2 text-amber-500" />}
-                {completedSteps.includes(selectedStep.id) ? "Mark Incomplete" : user ? "Mark Complete" : "Login to Track Progress"}
-              </Button>
             </motion.div>
           </div>
         )}

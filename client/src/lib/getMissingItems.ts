@@ -1,4 +1,4 @@
-import { advancementMaps, MapStep } from "@/config/advancementMaps";
+import { advancementMaps, MapStep, SubItem } from "@/config/advancementMaps";
 
 export interface MissingItem {
   type: "prior_achievement" | "service" | "proof_upload" | "check";
@@ -7,6 +7,7 @@ export interface MissingItem {
   buttonLabel: string;
   buttonHref: string;
   step?: MapStep;
+  subItem?: SubItem;
 }
 
 interface GetMissingItemsParams {
@@ -30,7 +31,8 @@ export function getMissingItems({
   if (map.gate?.requiresAchievement) {
     const reqMap = advancementMaps[map.gate.requiresAchievement];
     const reqProgress = userProgress[map.gate.requiresAchievement] || [];
-    const isComplete = reqMap.steps.every(s => reqProgress.includes(s.id));
+    const allSubItems = reqMap.steps.flatMap(s => s.subItems.map(sub => sub.id));
+    const isComplete = allSubItems.every(id => reqProgress.includes(id));
     
     if (!isComplete) {
       missing.push({
@@ -48,40 +50,45 @@ export function getMissingItems({
   const stepsToCheck = stepIndex >= 0 ? map.steps.slice(0, stepIndex + 1) : map.steps;
 
   for (const step of stepsToCheck) {
-    if (currentProgress.includes(step.id)) continue;
+    for (const subItem of step.subItems) {
+      if (currentProgress.includes(subItem.id)) continue;
 
-    if (step.type === "serviceGate") {
-      const approvedPoints = serviceSummary?.totals?.approvedPoints || 0;
-      const requiredPoints = step.requiredPointsMin || 0;
-      
-      if (approvedPoints < requiredPoints) {
+      if (subItem.type === "serviceGate") {
+        const approvedPoints = serviceSummary?.totals?.approvedPoints || 0;
+        const requiredPoints = subItem.requiredPointsMin || 0;
+        
+        if (approvedPoints < requiredPoints) {
+          missing.push({
+            type: "service",
+            label: `Service Required: ${subItem.requiredTrappers}`,
+            description: `Reach Trappers Brigade status ${subItem.requiredTrappers} (minimum ${requiredPoints} points).`,
+            buttonLabel: "Go to Service Tracker",
+            buttonHref: "/service-tracker",
+            step,
+            subItem
+          });
+        }
+      } else if (subItem.type === "proofUpload") {
         missing.push({
-          type: "service",
-          label: `Service Required: ${step.requiredTrappers}`,
-          description: `Reach Trappers Brigade status ${step.requiredTrappers} (minimum ${requiredPoints} points).`,
-          buttonLabel: "Go to Service Tracker",
-          buttonHref: "/service-tracker",
-          step
+          type: "proof_upload",
+          label: `Upload proof for: ${subItem.label}`,
+          description: `Part of "${step.label}" step`,
+          buttonLabel: "Open Step",
+          buttonHref: `/trail/${mapKey}`,
+          step,
+          subItem
+        });
+      } else if (subItem.type === "check") {
+        missing.push({
+          type: "check",
+          label: `Complete: ${subItem.label}`,
+          description: `Part of "${step.label}" step`,
+          buttonLabel: "Open Step",
+          buttonHref: `/trail/${mapKey}`,
+          step,
+          subItem
         });
       }
-    } else if (step.type === "proofUpload") {
-      missing.push({
-        type: "proof_upload",
-        label: `Upload proof for: ${step.label}`,
-        description: step.label,
-        buttonLabel: "Open Step",
-        buttonHref: `/trail/${mapKey}?openStep=${step.id}`,
-        step
-      });
-    } else if (step.type === "check") {
-      missing.push({
-        type: "check",
-        label: `Complete: ${step.label}`,
-        description: step.label,
-        buttonLabel: "Open Step",
-        buttonHref: `/trail/${mapKey}?openStep=${step.id}`,
-        step
-      });
     }
   }
 
