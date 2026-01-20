@@ -105,10 +105,20 @@ export default function SignupPage() {
       return;
     }
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email.trim())) {
+      toast({
+        title: "Invalid Email",
+        description: "Please enter a valid email address (e.g., name@example.com).",
+        variant: "destructive",
+      });
+      return;
+    }
+
     try {
       await signup({
-        name,
-        email,
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
         password,
         territoryId: selectedTerritoryId ? parseInt(selectedTerritoryId) : undefined,
         districtId: selectedDistrictId ? parseInt(selectedDistrictId) : undefined,
@@ -121,9 +131,19 @@ export default function SignupPage() {
       });
       navigate(returnTo);
     } catch (error: any) {
+      let errorMessage = "Could not create account. Please try again.";
+      if (error?.message) {
+        if (error.message.includes("Invalid email")) {
+          errorMessage = "Please enter a valid email address.";
+        } else if (error.message.includes("already registered")) {
+          errorMessage = "This email is already registered. Try logging in instead.";
+        } else {
+          errorMessage = error.message;
+        }
+      }
       toast({
         title: "Signup Failed",
-        description: error?.message || "Could not create account. Please try again.",
+        description: errorMessage,
         variant: "destructive",
       });
     }
