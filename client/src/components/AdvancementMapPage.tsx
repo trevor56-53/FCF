@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Lock, Circle, X, Upload, ChevronDown, ChevronUp, ArrowLeft } from "lucide-react";
+import { Check, Lock, Circle, X, Upload, ChevronDown, ChevronUp, ArrowLeft, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
@@ -293,6 +293,12 @@ export function AdvancementMapPage({ mapKey }: Props) {
                                   Requires {subItem.requiredPointsMin} service points
                                 </div>
                               )}
+                              {subItem.type === "mentorLink" && !isComplete && (
+                                <Link href="/mentorship" className="flex items-center gap-1 mt-1 text-amber-500 hover:text-amber-400">
+                                  <Heart className="w-3 h-3" />
+                                  <span className="text-[10px] underline">Request a mentor</span>
+                                </Link>
+                              )}
                             </div>
                           </div>
                         );
@@ -372,6 +378,12 @@ export function AdvancementMapPage({ mapKey }: Props) {
                           <div className="text-[10px] text-red-400 mt-1">
                             Requires {subItem.requiredPointsMin} service points
                           </div>
+                        )}
+                        {subItem.type === "mentorLink" && !isComplete && (
+                          <Link href="/mentorship" className="flex items-center gap-1 mt-1 text-amber-500 hover:text-amber-400">
+                            <Heart className="w-3 h-3" />
+                            <span className="text-[10px] underline">Request a mentor</span>
+                          </Link>
                         )}
                       </div>
                     </div>

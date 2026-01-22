@@ -2,7 +2,7 @@ import frontiersmanMap from "@assets/generated_images/frontiersman_valley_trail_
 import buckskinMap from "@assets/generated_images/buckskin_forest_trail_map.png";
 import wildernessMap from "@assets/generated_images/wilderness_mountain_trail_map.png";
 
-export type StepType = "check" | "proofUpload" | "serviceGate";
+export type StepType = "check" | "proofUpload" | "serviceGate" | "mentorLink";
 
 export interface SubItem {
   id: string;
@@ -47,7 +47,7 @@ export const advancementMaps: Record<string, AdvancementMap> = {
         subItems: [
           { id: "get_workbook", label: "Get the Frontiersman workbook", type: "check" },
           { id: "age_grade", label: "See if you qualify (11+ and 5th grade graduate)", type: "check" },
-          { id: "get_mentor", label: "Ask for help / get a mentor", type: "check" }
+          { id: "get_mentor", label: "Ask for help / get a mentor", type: "mentorLink" }
         ]
       },
       {
@@ -107,7 +107,7 @@ export const advancementMaps: Record<string, AdvancementMap> = {
         subItems: [
           { id: "get_workbook", label: "Get the Buckskin workbook", type: "check" },
           { id: "verify_frontiersman", label: "Verify you've completed Frontiersman", type: "check" },
-          { id: "get_mentor", label: "Connect with a Buckskin mentor", type: "check" }
+          { id: "get_mentor", label: "Connect with a Buckskin mentor", type: "mentorLink" }
         ]
       },
       {
@@ -169,7 +169,7 @@ export const advancementMaps: Record<string, AdvancementMap> = {
         subItems: [
           { id: "get_workbook", label: "Get the Wilderness workbook", type: "check" },
           { id: "verify_buckskin", label: "Verify you've completed Buckskin", type: "check" },
-          { id: "get_mentor", label: "Connect with a Wilderness mentor", type: "check" }
+          { id: "get_mentor", label: "Connect with a Wilderness mentor", type: "mentorLink" }
         ]
       },
       {
