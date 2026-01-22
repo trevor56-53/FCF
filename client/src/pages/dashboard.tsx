@@ -4,7 +4,7 @@ import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, User, Shield, LogOut, Settings, Users, FileText, Calendar, MapPin as MapIcon, ClipboardList, Wallet } from "lucide-react";
+import { Loader2, User, Shield, LogOut, Settings, Users, FileText, Calendar, MapPin as MapIcon, ClipboardList, Wallet, Heart } from "lucide-react";
 import { AchievementsProgress } from "@/components/AchievementsProgress";
 
 export default function Dashboard() {
@@ -174,6 +174,28 @@ export default function Dashboard() {
                 data-testid="button-view-credentials"
               >
                 View Credentials
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="border-amber-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
+            <CardHeader>
+              <div className="w-12 h-12 bg-amber-900/30 rounded-lg flex items-center justify-center mb-2">
+                <Heart className="w-6 h-6 text-amber-500" />
+              </div>
+              <CardTitle className="text-amber-100">Mentorship</CardTitle>
+              <CardDescription className="text-stone-400">
+                Find a mentor or help guide newer members
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button
+                variant="outline"
+                className="w-full border-amber-700 text-amber-200 hover:bg-amber-900/30"
+                onClick={() => navigate("/mentorship")}
+                data-testid="button-view-mentorship"
+              >
+                Mentorship Program
               </Button>
             </CardContent>
           </Card>

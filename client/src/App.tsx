@@ -34,6 +34,7 @@ import CompleteBuckskin from "@/pages/complete-buckskin";
 import CompleteWilderness from "@/pages/complete-wilderness";
 import CredentialsWallet from "@/pages/credentials-wallet";
 import EventIdeas from "@/pages/event-ideas";
+import MentorshipPage from "@/pages/mentorship";
 
 function Router() {
   return (
@@ -64,6 +65,7 @@ function Router() {
       <Route path="/service-tracker" component={ServiceTracker} />
       <Route path="/credentials" component={CredentialsWallet} />
       <Route path="/event-ideas" component={EventIdeas} />
+      <Route path="/mentorship" component={MentorshipPage} />
       <Route path="/history" component={HistoryPage} />
       <Route path="/about" component={About} />
       <Route path="/tribesman-trail" component={TribesmanTrail} />
