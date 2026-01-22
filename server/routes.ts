@@ -5,6 +5,8 @@ import path from "path";
 import fs from "fs";
 import multer from "multer";
 import { storage } from "./storage";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 import { 
   insertLeadershipSlotSchema, 
   insertTerritorySchema, 
@@ -14,7 +16,8 @@ import {
   insertUserSchema,
   insertServiceEntrySchema,
   insertCredentialSchema,
-  type User
+  type User,
+  mentorProfiles
 } from "@shared/schema";
 import { ROLE_LEVELS, FEATURE_PERMISSIONS, canAccess, type FeatureKey, ROLE_NAMES } from "@shared/permissions";
 import { z } from "zod";
@@ -1277,13 +1280,663 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/event-ideas/all", requireRole(ROLE_LEVELS.CHAPTER_LEADER), async (req, res) => {
+  app.get("/api/event-ideas/all", requireRole(ROLE_LEVELS.DISTRICT_LEADER), async (req, res) => {
     try {
       const ideas = await storage.getEventIdeas();
       res.json(ideas);
     } catch (error) {
       console.error("Error fetching all event ideas:", error);
       res.status(500).json({ error: "Failed to fetch event ideas" });
+    }
+  });
+
+  // ============ MENTORSHIP SYSTEM ============
+  
+  // Mentor Profile endpoints
+  app.get("/api/mentorship/mentor-profile", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const profile = await storage.getMentorProfile(currentUser.id);
+      res.json(profile || null);
+    } catch (error) {
+      console.error("Error fetching mentor profile:", error);
+      res.status(500).json({ error: "Failed to fetch mentor profile" });
+    }
+  });
+
+  app.post("/api/mentorship/mentor-profile", requireRole(ROLE_LEVELS.OUTPOST_COORDINATOR), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      
+      const existingProfile = await storage.getMentorProfile(currentUser.id);
+      if (existingProfile) {
+        return res.status(400).json({ error: "Mentor profile already exists" });
+      }
+
+      if (!currentUser.territoryId) {
+        return res.status(400).json({ error: "You must have a territory assigned to become a mentor" });
+      }
+
+      const profileSchema = z.object({
+        fcfLevel: z.enum(["FRONTIERSMEN", "BUCKSKIN", "WILDERNESS"]),
+        bioShort: z.string().max(250).optional(),
+        skillsTags: z.string().max(500).optional()
+      });
+
+      const parsed = profileSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Invalid input", details: parsed.error.issues });
+      }
+
+      const profile = await storage.createMentorProfile({
+        userId: currentUser.id,
+        territoryId: currentUser.territoryId,
+        fcfLevel: parsed.data.fcfLevel,
+        bioShort: parsed.data.bioShort || null,
+        skillsTags: parsed.data.skillsTags || null,
+        emailVerified: true,
+        backgroundCheckStatus: "PENDING",
+        isActiveMentor: false
+      });
+
+      res.json(profile);
+    } catch (error) {
+      console.error("Error creating mentor profile:", error);
+      res.status(500).json({ error: "Failed to create mentor profile" });
+    }
+  });
+
+  app.patch("/api/mentorship/mentor-profile", requireRole(ROLE_LEVELS.OUTPOST_COORDINATOR), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      
+      const updateSchema = z.object({
+        bioShort: z.string().max(250).optional(),
+        skillsTags: z.string().max(500).optional(),
+        isActiveMentor: z.boolean().optional()
+      });
+
+      const parsed = updateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Invalid input", details: parsed.error.issues });
+      }
+
+      const profile = await storage.updateMentorProfile(currentUser.id, parsed.data);
+      if (!profile) {
+        return res.status(404).json({ error: "Mentor profile not found" });
+      }
+
+      res.json(profile);
+    } catch (error) {
+      console.error("Error updating mentor profile:", error);
+      res.status(500).json({ error: "Failed to update mentor profile" });
+    }
+  });
+
+  // Mentee Request endpoints
+  app.get("/api/mentorship/my-request", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const request = await storage.getMenteeRequestByUser(currentUser.id);
+      res.json(request || null);
+    } catch (error) {
+      console.error("Error fetching mentee request:", error);
+      res.status(500).json({ error: "Failed to fetch mentee request" });
+    }
+  });
+
+  app.post("/api/mentorship/request", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+
+      if (!currentUser.territoryId) {
+        return res.status(400).json({ error: "You must have a territory assigned to request a mentor" });
+      }
+
+      const existingRequest = await storage.getMenteeRequestByUser(currentUser.id);
+      if (existingRequest) {
+        return res.status(400).json({ error: "You already have an open mentor request" });
+      }
+
+      const requestSchema = z.object({
+        menteeFcfLevel: z.enum(["PRE_FCF", "FRONTIERSMEN", "BUCKSKIN"]),
+        helpTopic: z.string().min(1).max(100),
+        note: z.string().max(500).optional(),
+        targetStepId: z.string().optional()
+      });
+
+      const parsed = requestSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Invalid input", details: parsed.error.issues });
+      }
+
+      const request = await storage.createMenteeRequest({
+        menteeUserId: currentUser.id,
+        territoryId: currentUser.territoryId,
+        menteeFcfLevel: parsed.data.menteeFcfLevel,
+        helpTopic: parsed.data.helpTopic,
+        note: parsed.data.note || null,
+        targetStepId: parsed.data.targetStepId || null
+      });
+
+      res.json(request);
+    } catch (error) {
+      console.error("Error creating mentee request:", error);
+      res.status(500).json({ error: "Failed to create mentee request" });
+    }
+  });
+
+  app.delete("/api/mentorship/request/:id", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const requestId = parseInt(req.params.id);
+
+      const request = await storage.getMenteeRequest(requestId);
+      if (!request) {
+        return res.status(404).json({ error: "Request not found" });
+      }
+
+      if (request.menteeUserId !== currentUser.id) {
+        return res.status(403).json({ error: "Cannot cancel another user's request" });
+      }
+
+      if (request.status !== "OPEN") {
+        return res.status(400).json({ error: "Can only cancel open requests" });
+      }
+
+      await storage.updateMenteeRequestStatus(requestId, "CLOSED");
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error canceling mentee request:", error);
+      res.status(500).json({ error: "Failed to cancel request" });
+    }
+  });
+
+  // Mentor browsing and pickup endpoints
+  app.get("/api/mentorship/requests", requireFeature("MENTORSHIP_MENTOR"), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const mentorProfile = await storage.getMentorProfile(currentUser.id);
+
+      if (!mentorProfile) {
+        return res.status(403).json({ error: "You must have a mentor profile to view requests" });
+      }
+
+      if (!mentorProfile.isActiveMentor || mentorProfile.backgroundCheckStatus !== "APPROVED") {
+        return res.status(403).json({ error: "Your mentor profile is not yet verified" });
+      }
+
+      const requests = await storage.getOpenMenteeRequestsByTerritory(mentorProfile.territoryId);
+      
+      // Filter out requests that this mentor can't mentor based on FCF level
+      const { canMentor } = await import("@shared/permissions");
+      const eligibleRequests = requests.filter(r => canMentor(mentorProfile.fcfLevel, r.menteeFcfLevel));
+
+      res.json(eligibleRequests);
+    } catch (error) {
+      console.error("Error fetching mentee requests:", error);
+      res.status(500).json({ error: "Failed to fetch requests" });
+    }
+  });
+
+  app.post("/api/mentorship/pickup/:requestId", requireFeature("MENTORSHIP_MENTOR"), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const requestId = parseInt(req.params.requestId);
+
+      const mentorProfile = await storage.getMentorProfile(currentUser.id);
+      if (!mentorProfile || !mentorProfile.isActiveMentor || mentorProfile.backgroundCheckStatus !== "APPROVED") {
+        return res.status(403).json({ error: "You are not an approved mentor" });
+      }
+
+      const request = await storage.getMenteeRequest(requestId);
+      if (!request) {
+        return res.status(404).json({ error: "Request not found" });
+      }
+
+      if (request.status !== "OPEN") {
+        return res.status(400).json({ error: "This request is no longer open" });
+      }
+
+      if (request.territoryId !== mentorProfile.territoryId) {
+        return res.status(403).json({ error: "Request is not in your territory" });
+      }
+
+      const { canMentor } = await import("@shared/permissions");
+      if (!canMentor(mentorProfile.fcfLevel, request.menteeFcfLevel)) {
+        return res.status(403).json({ error: "Your FCF level does not qualify you to mentor this member" });
+      }
+
+      // Create assignment
+      const assignment = await storage.createMentorAssignment({
+        menteeRequestId: requestId,
+        mentorUserId: currentUser.id,
+        menteeUserId: request.menteeUserId,
+        territoryId: request.territoryId
+      });
+
+      // Create message thread
+      await storage.createMessageThread({
+        assignmentId: assignment.id,
+        mentorUserId: currentUser.id,
+        menteeUserId: request.menteeUserId,
+        territoryId: request.territoryId
+      });
+
+      // Update request status
+      await storage.updateMenteeRequestStatus(requestId, "MATCHED");
+
+      // Create audit log
+      await storage.createAuditLog({
+        actorUserId: currentUser.id,
+        actionType: "mentorship_pickup",
+        targetUserId: request.menteeUserId,
+        targetId: String(requestId),
+        metadata: { assignmentId: assignment.id }
+      });
+
+      res.json(assignment);
+    } catch (error) {
+      console.error("Error picking up mentee:", error);
+      res.status(500).json({ error: "Failed to pick up mentee" });
+    }
+  });
+
+  // Mentor's mentees
+  app.get("/api/mentorship/my-mentees", requireFeature("MENTORSHIP_MENTOR"), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const assignments = await storage.getMentorAssignmentsByMentor(currentUser.id);
+      res.json(assignments);
+    } catch (error) {
+      console.error("Error fetching mentees:", error);
+      res.status(500).json({ error: "Failed to fetch mentees" });
+    }
+  });
+
+  // Mentee's assignment status
+  app.get("/api/mentorship/my-assignment", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const assignment = await storage.getActiveMentorAssignment(currentUser.id);
+      res.json(assignment || null);
+    } catch (error) {
+      console.error("Error fetching assignment:", error);
+      res.status(500).json({ error: "Failed to fetch assignment" });
+    }
+  });
+
+  // End mentorship
+  app.post("/api/mentorship/end/:assignmentId", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const assignmentId = parseInt(req.params.assignmentId);
+
+      const assignment = await storage.getMentorAssignment(assignmentId);
+      if (!assignment) {
+        return res.status(404).json({ error: "Assignment not found" });
+      }
+
+      // Both mentor and mentee can end the assignment
+      if (assignment.mentorUserId !== currentUser.id && assignment.menteeUserId !== currentUser.id) {
+        return res.status(403).json({ error: "You are not part of this mentorship" });
+      }
+
+      await storage.endMentorAssignment(assignmentId);
+      await storage.updateMenteeRequestStatus(assignment.menteeRequestId, "CLOSED");
+
+      await storage.createAuditLog({
+        actorUserId: currentUser.id,
+        actionType: "mentorship_ended",
+        targetId: String(assignmentId)
+      });
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error ending mentorship:", error);
+      res.status(500).json({ error: "Failed to end mentorship" });
+    }
+  });
+
+  // ============ SAFE MESSAGING ============
+  
+  // Profanity and link blocking utilities
+  const BLOCKED_PATTERNS = [
+    /https?:\/\//i,
+    /www\./i,
+    /\.com\b/i,
+    /\.net\b/i,
+    /\.org\b/i,
+    /\.edu\b/i,
+    /\.gov\b/i,
+    /\.io\b/i,
+    /\.(co|me|tv|info|biz)\b/i
+  ];
+
+  const PROFANITY_LIST = [
+    "fuck", "shit", "ass", "damn", "bitch", "bastard", "crap", "piss",
+    "dick", "cock", "pussy", "cunt", "whore", "slut", "fag", "nigger",
+    "retard", "homo", "dyke"
+  ];
+
+  function containsBlockedContent(text: string): { blocked: boolean; reason?: string } {
+    const lowerText = text.toLowerCase();
+    
+    // Check for URLs/links
+    for (const pattern of BLOCKED_PATTERNS) {
+      if (pattern.test(text)) {
+        return { blocked: true, reason: "LINK_BLOCKED" };
+      }
+    }
+    
+    // Check for profanity
+    for (const word of PROFANITY_LIST) {
+      const regex = new RegExp(`\\b${word}\\b`, 'i');
+      if (regex.test(lowerText)) {
+        return { blocked: true, reason: "PROFANITY_BLOCKED" };
+      }
+    }
+    
+    return { blocked: false };
+  }
+
+  // Get user's message threads
+  app.get("/api/messages/threads", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const threads = await storage.getMessageThreadsByUser(currentUser.id);
+      res.json(threads);
+    } catch (error) {
+      console.error("Error fetching threads:", error);
+      res.status(500).json({ error: "Failed to fetch threads" });
+    }
+  });
+
+  // Get specific thread with messages
+  app.get("/api/messages/threads/:id", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const threadId = parseInt(req.params.id);
+
+      const thread = await storage.getMessageThread(threadId);
+      if (!thread) {
+        return res.status(404).json({ error: "Thread not found" });
+      }
+
+      // Check if user is part of this thread or is admin
+      if (thread.mentorUserId !== currentUser.id && 
+          thread.menteeUserId !== currentUser.id && 
+          currentUser.role < ROLE_LEVELS.SUPER_ADMIN) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+
+      const messages = await storage.getMessagesByThread(threadId);
+      res.json({ thread, messages });
+    } catch (error) {
+      console.error("Error fetching thread:", error);
+      res.status(500).json({ error: "Failed to fetch thread" });
+    }
+  });
+
+  // Send message (with safety checks)
+  app.post("/api/messages/send", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+
+      const messageSchema = z.object({
+        threadId: z.number(),
+        body: z.string().min(1).max(2000)
+      });
+
+      const parsed = messageSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Invalid input", details: parsed.error.issues });
+      }
+
+      const thread = await storage.getMessageThread(parsed.data.threadId);
+      if (!thread) {
+        return res.status(404).json({ error: "Thread not found" });
+      }
+
+      // Check if user is part of this thread
+      if (thread.mentorUserId !== currentUser.id && thread.menteeUserId !== currentUser.id) {
+        return res.status(403).json({ error: "You are not part of this conversation" });
+      }
+
+      // Check if thread is locked
+      if (thread.isLocked) {
+        return res.status(403).json({ error: "This conversation has been locked by an administrator" });
+      }
+
+      // Safety check
+      const contentCheck = containsBlockedContent(parsed.data.body);
+      if (contentCheck.blocked) {
+        // Log the blocked message
+        await storage.createModerationEvent({
+          threadId: parsed.data.threadId,
+          actorUserId: currentUser.id,
+          eventType: contentCheck.reason || "CONTENT_BLOCKED",
+          details: { attemptedMessage: parsed.data.body.substring(0, 200) }
+        });
+
+        return res.status(400).json({ 
+          error: contentCheck.reason === "LINK_BLOCKED" 
+            ? "Links are not allowed in messages for safety" 
+            : "Message blocked for inappropriate content"
+        });
+      }
+
+      const message = await storage.createMessage({
+        threadId: parsed.data.threadId,
+        senderUserId: currentUser.id,
+        body: parsed.data.body
+      });
+
+      res.json(message);
+    } catch (error) {
+      console.error("Error sending message:", error);
+      res.status(500).json({ error: "Failed to send message" });
+    }
+  });
+
+  // Report a thread
+  app.post("/api/messages/report/:threadId", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const threadId = parseInt(req.params.threadId);
+
+      const thread = await storage.getMessageThread(threadId);
+      if (!thread) {
+        return res.status(404).json({ error: "Thread not found" });
+      }
+
+      // Check if user is part of this thread
+      if (thread.mentorUserId !== currentUser.id && thread.menteeUserId !== currentUser.id) {
+        return res.status(403).json({ error: "You can only report your own conversations" });
+      }
+
+      const reportSchema = z.object({
+        reason: z.string().min(1).max(500)
+      });
+
+      const parsed = reportSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Please provide a reason for the report" });
+      }
+
+      await storage.createModerationEvent({
+        threadId,
+        actorUserId: currentUser.id,
+        eventType: "REPORT_SUBMITTED",
+        details: { reason: parsed.data.reason }
+      });
+
+      res.json({ success: true, message: "Report submitted. Staff will review this conversation." });
+    } catch (error) {
+      console.error("Error reporting thread:", error);
+      res.status(500).json({ error: "Failed to submit report" });
+    }
+  });
+
+  // ============ MENTORSHIP ADMIN ============
+
+  // Admin: View all mentee requests
+  app.get("/api/admin/mentorship/requests", requireFeature("MENTORSHIP_ADMIN"), async (req, res) => {
+    try {
+      const requests = await storage.getAllMenteeRequests();
+      res.json(requests);
+    } catch (error) {
+      console.error("Error fetching all requests:", error);
+      res.status(500).json({ error: "Failed to fetch requests" });
+    }
+  });
+
+  // Admin: View all assignments
+  app.get("/api/admin/mentorship/assignments", requireFeature("MENTORSHIP_ADMIN"), async (req, res) => {
+    try {
+      const assignments = await storage.getAllMentorAssignments();
+      res.json(assignments);
+    } catch (error) {
+      console.error("Error fetching assignments:", error);
+      res.status(500).json({ error: "Failed to fetch assignments" });
+    }
+  });
+
+  // Admin: View all threads
+  app.get("/api/admin/mentorship/threads", requireFeature("MENTORSHIP_ADMIN"), async (req, res) => {
+    try {
+      const threads = await storage.getAllMessageThreads();
+      res.json(threads);
+    } catch (error) {
+      console.error("Error fetching threads:", error);
+      res.status(500).json({ error: "Failed to fetch threads" });
+    }
+  });
+
+  // Admin: View moderation events
+  app.get("/api/admin/mentorship/moderation", requireFeature("MENTORSHIP_ADMIN"), async (req, res) => {
+    try {
+      const events = await storage.getAllModerationEvents();
+      res.json(events);
+    } catch (error) {
+      console.error("Error fetching moderation events:", error);
+      res.status(500).json({ error: "Failed to fetch moderation events" });
+    }
+  });
+
+  // Admin: Lock/unlock thread
+  app.post("/api/admin/mentorship/threads/:id/lock", requireFeature("MENTORSHIP_ADMIN"), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const threadId = parseInt(req.params.id);
+      const { locked } = req.body;
+
+      const thread = locked 
+        ? await storage.lockMessageThread(threadId)
+        : await storage.unlockMessageThread(threadId);
+
+      if (!thread) {
+        return res.status(404).json({ error: "Thread not found" });
+      }
+
+      await storage.createModerationEvent({
+        threadId,
+        actorUserId: currentUser.id,
+        eventType: locked ? "THREAD_LOCKED" : "THREAD_UNLOCKED",
+        details: {}
+      });
+
+      res.json(thread);
+    } catch (error) {
+      console.error("Error toggling thread lock:", error);
+      res.status(500).json({ error: "Failed to update thread" });
+    }
+  });
+
+  // Admin: Approve mentor background check
+  app.post("/api/admin/mentorship/approve/:userId", requireFeature("MENTORSHIP_ADMIN"), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const targetUserId = req.params.userId;
+
+      const profile = await storage.approveMentorBackgroundCheck(targetUserId, currentUser.id);
+      if (!profile) {
+        return res.status(404).json({ error: "Mentor profile not found" });
+      }
+
+      await storage.createAuditLog({
+        actorUserId: currentUser.id,
+        actionType: "mentor_approved",
+        targetUserId
+      });
+
+      res.json(profile);
+    } catch (error) {
+      console.error("Error approving mentor:", error);
+      res.status(500).json({ error: "Failed to approve mentor" });
+    }
+  });
+
+  // Admin: Deny mentor background check
+  app.post("/api/admin/mentorship/deny/:userId", requireFeature("MENTORSHIP_ADMIN"), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const targetUserId = req.params.userId;
+
+      const profile = await storage.denyMentorBackgroundCheck(targetUserId);
+      if (!profile) {
+        return res.status(404).json({ error: "Mentor profile not found" });
+      }
+
+      await storage.createAuditLog({
+        actorUserId: currentUser.id,
+        actionType: "mentor_denied",
+        targetUserId
+      });
+
+      res.json(profile);
+    } catch (error) {
+      console.error("Error denying mentor:", error);
+      res.status(500).json({ error: "Failed to deny mentor" });
+    }
+  });
+
+  // Admin: End any assignment
+  app.post("/api/admin/mentorship/assignments/:id/end", requireFeature("MENTORSHIP_ADMIN"), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const assignmentId = parseInt(req.params.id);
+
+      const assignment = await storage.getMentorAssignment(assignmentId);
+      if (!assignment) {
+        return res.status(404).json({ error: "Assignment not found" });
+      }
+
+      await storage.endMentorAssignment(assignmentId);
+      await storage.updateMenteeRequestStatus(assignment.menteeRequestId, "CLOSED");
+
+      await storage.createAuditLog({
+        actorUserId: currentUser.id,
+        actionType: "admin_mentorship_ended",
+        targetId: String(assignmentId)
+      });
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error ending assignment:", error);
+      res.status(500).json({ error: "Failed to end assignment" });
+    }
+  });
+
+  // Get pending mentor profiles (for admin approval)
+  app.get("/api/admin/mentorship/pending-mentors", requireFeature("MENTORSHIP_ADMIN"), async (req, res) => {
+    try {
+      const allProfiles = await db.select().from(mentorProfiles)
+        .where(eq(mentorProfiles.backgroundCheckStatus, "PENDING"));
+      res.json(allProfiles);
+    } catch (error) {
+      console.error("Error fetching pending mentors:", error);
+      res.status(500).json({ error: "Failed to fetch pending mentors" });
     }
   });
 
