@@ -372,6 +372,7 @@ export default function TribesmanTrail() {
   }, 0);
 
   const TARGET_POINTS = currentTrail.target;
+  const completionPercentage = Math.min(100, (pointsEarned / TARGET_POINTS) * 100);
   const isComplete = pointsEarned >= TARGET_POINTS;
 
   // Trigger celebration when complete
