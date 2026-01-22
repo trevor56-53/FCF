@@ -296,10 +296,9 @@ export async function registerRoutes(
         }
         const outposts = await storage.getAuthOutpostsByDistrict(districtId);
         const matchingOutpost = outposts.find(o => o.outpostNumber === parsed.outpostNumber);
-        if (!matchingOutpost) {
-          return res.status(400).json({ error: "Outpost number not found in the selected district" });
+        if (matchingOutpost) {
+          outpostId = matchingOutpost.id;
         }
-        outpostId = matchingOutpost.id;
       }
 
       const user = await storage.createUser({
