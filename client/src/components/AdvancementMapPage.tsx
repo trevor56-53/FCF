@@ -289,9 +289,10 @@ export function AdvancementMapPage({ mapKey }: Props) {
                                 </div>
                               )}
                               {subItem.type === "serviceGate" && !meetsService && (
-                                <div className="text-[10px] text-red-400 mt-1">
-                                  Requires {subItem.requiredPointsMin} service points
-                                </div>
+                                <Link href="/service-tracker" className="flex items-center gap-1 mt-1 text-red-400 hover:text-red-300">
+                                  <span className="text-[10px]">Requires {subItem.requiredPointsMin} service points - </span>
+                                  <span className="text-[10px] underline">Log service hours</span>
+                                </Link>
                               )}
                               {subItem.type === "mentorLink" && !isComplete && (
                                 <Link href="/mentorship" className="flex items-center gap-1 mt-1 text-amber-500 hover:text-amber-400">
@@ -375,9 +376,10 @@ export function AdvancementMapPage({ mapKey }: Props) {
                           </div>
                         )}
                         {subItem.type === "serviceGate" && !meetsService && (
-                          <div className="text-[10px] text-red-400 mt-1">
-                            Requires {subItem.requiredPointsMin} service points
-                          </div>
+                          <Link href="/service-tracker" className="flex items-center gap-1 mt-1 text-red-400 hover:text-red-300">
+                            <span className="text-[10px]">Requires {subItem.requiredPointsMin} service points - </span>
+                            <span className="text-[10px] underline">Log service hours</span>
+                          </Link>
                         )}
                         {subItem.type === "mentorLink" && !isComplete && (
                           <Link href="/mentorship" className="flex items-center gap-1 mt-1 text-amber-500 hover:text-amber-400">
