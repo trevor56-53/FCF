@@ -14,10 +14,16 @@ import {
   serviceEntries, type ServiceEntry, type InsertServiceEntry,
   contactMessages, type ContactMessage, type InsertContactMessage,
   credentials, type Credential, type InsertCredential,
-  eventIdeas, type EventIdea, type InsertEventIdea
+  eventIdeas, type EventIdea, type InsertEventIdea,
+  mentorProfiles, type MentorProfile, type InsertMentorProfile,
+  menteeRequests, type MenteeRequest, type InsertMenteeRequest,
+  mentorAssignments, type MentorAssignment, type InsertMentorAssignment,
+  messageThreads, type MessageThread, type InsertMessageThread,
+  messages, type Message, type InsertMessage,
+  moderationEvents, type ModerationEvent, type InsertModerationEvent
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, gte, lte, or } from "drizzle-orm";
+import { eq, and, gte, lte, or, desc, inArray } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -109,6 +115,44 @@ export interface IStorage {
   createEventIdea(idea: InsertEventIdea): Promise<EventIdea>;
   getEventIdeas(): Promise<EventIdea[]>;
   getEventIdeasByUser(userId: string): Promise<EventIdea[]>;
+  
+  // Mentorship
+  getMentorProfile(userId: string): Promise<MentorProfile | undefined>;
+  createMentorProfile(profile: InsertMentorProfile): Promise<MentorProfile>;
+  updateMentorProfile(userId: string, data: Partial<InsertMentorProfile>): Promise<MentorProfile | undefined>;
+  getVerifiedMentorsByTerritory(territoryId: number): Promise<MentorProfile[]>;
+  approveMentorBackgroundCheck(userId: string, approvedByUserId: string): Promise<MentorProfile | undefined>;
+  denyMentorBackgroundCheck(userId: string): Promise<MentorProfile | undefined>;
+  
+  getMenteeRequest(id: number): Promise<MenteeRequest | undefined>;
+  getMenteeRequestByUser(userId: string): Promise<MenteeRequest | undefined>;
+  getOpenMenteeRequestsByTerritory(territoryId: number): Promise<MenteeRequest[]>;
+  getAllMenteeRequests(): Promise<MenteeRequest[]>;
+  createMenteeRequest(request: InsertMenteeRequest): Promise<MenteeRequest>;
+  updateMenteeRequestStatus(id: number, status: string): Promise<MenteeRequest | undefined>;
+  
+  getMentorAssignment(id: number): Promise<MentorAssignment | undefined>;
+  getMentorAssignmentsByMentor(mentorUserId: string): Promise<MentorAssignment[]>;
+  getMentorAssignmentsByMentee(menteeUserId: string): Promise<MentorAssignment[]>;
+  getActiveMentorAssignment(menteeUserId: string): Promise<MentorAssignment | undefined>;
+  getAllMentorAssignments(): Promise<MentorAssignment[]>;
+  createMentorAssignment(assignment: InsertMentorAssignment): Promise<MentorAssignment>;
+  endMentorAssignment(id: number): Promise<MentorAssignment | undefined>;
+  
+  getMessageThread(id: number): Promise<MessageThread | undefined>;
+  getMessageThreadByAssignment(assignmentId: number): Promise<MessageThread | undefined>;
+  getMessageThreadsByUser(userId: string): Promise<MessageThread[]>;
+  getAllMessageThreads(): Promise<MessageThread[]>;
+  createMessageThread(thread: InsertMessageThread): Promise<MessageThread>;
+  lockMessageThread(id: number): Promise<MessageThread | undefined>;
+  unlockMessageThread(id: number): Promise<MessageThread | undefined>;
+  
+  getMessagesByThread(threadId: number): Promise<Message[]>;
+  createMessage(message: InsertMessage): Promise<Message>;
+  
+  createModerationEvent(event: InsertModerationEvent): Promise<ModerationEvent>;
+  getModerationEventsByThread(threadId: number): Promise<ModerationEvent[]>;
+  getAllModerationEvents(): Promise<ModerationEvent[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -536,6 +580,217 @@ export class DatabaseStorage implements IStorage {
 
   async getEventIdeasByUser(userId: string): Promise<EventIdea[]> {
     return db.select().from(eventIdeas).where(eq(eventIdeas.userId, userId)).orderBy(eventIdeas.createdAt);
+  }
+
+  // Mentorship - Mentor Profiles
+  async getMentorProfile(userId: string): Promise<MentorProfile | undefined> {
+    const [profile] = await db.select().from(mentorProfiles).where(eq(mentorProfiles.userId, userId));
+    return profile || undefined;
+  }
+
+  async createMentorProfile(profile: InsertMentorProfile): Promise<MentorProfile> {
+    const [created] = await db.insert(mentorProfiles).values(profile).returning();
+    return created;
+  }
+
+  async updateMentorProfile(userId: string, data: Partial<InsertMentorProfile>): Promise<MentorProfile | undefined> {
+    const [existing] = await db.select().from(mentorProfiles).where(eq(mentorProfiles.userId, userId));
+    if (!existing) return undefined;
+    
+    const [updated] = await db.update(mentorProfiles)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(mentorProfiles.userId, userId))
+      .returning();
+    return updated;
+  }
+
+  async getVerifiedMentorsByTerritory(territoryId: number): Promise<MentorProfile[]> {
+    return db.select().from(mentorProfiles).where(
+      and(
+        eq(mentorProfiles.territoryId, territoryId),
+        eq(mentorProfiles.backgroundCheckStatus, "APPROVED"),
+        eq(mentorProfiles.isActiveMentor, true),
+        eq(mentorProfiles.emailVerified, true)
+      )
+    );
+  }
+
+  async approveMentorBackgroundCheck(userId: string, approvedByUserId: string): Promise<MentorProfile | undefined> {
+    const [updated] = await db.update(mentorProfiles)
+      .set({ 
+        backgroundCheckStatus: "APPROVED",
+        backgroundCheckApprovedAt: new Date(),
+        backgroundCheckApprovedBy: approvedByUserId,
+        isActiveMentor: true,
+        updatedAt: new Date()
+      })
+      .where(eq(mentorProfiles.userId, userId))
+      .returning();
+    return updated;
+  }
+
+  async denyMentorBackgroundCheck(userId: string): Promise<MentorProfile | undefined> {
+    const [updated] = await db.update(mentorProfiles)
+      .set({ 
+        backgroundCheckStatus: "REJECTED",
+        isActiveMentor: false,
+        updatedAt: new Date()
+      })
+      .where(eq(mentorProfiles.userId, userId))
+      .returning();
+    return updated;
+  }
+
+  // Mentorship - Mentee Requests
+  async getMenteeRequest(id: number): Promise<MenteeRequest | undefined> {
+    const [request] = await db.select().from(menteeRequests).where(eq(menteeRequests.id, id));
+    return request || undefined;
+  }
+
+  async getMenteeRequestByUser(userId: string): Promise<MenteeRequest | undefined> {
+    const [request] = await db.select().from(menteeRequests)
+      .where(and(eq(menteeRequests.menteeUserId, userId), eq(menteeRequests.status, "OPEN")));
+    return request || undefined;
+  }
+
+  async getOpenMenteeRequestsByTerritory(territoryId: number): Promise<MenteeRequest[]> {
+    return db.select().from(menteeRequests).where(
+      and(
+        eq(menteeRequests.territoryId, territoryId),
+        eq(menteeRequests.status, "OPEN")
+      )
+    ).orderBy(desc(menteeRequests.createdAt));
+  }
+
+  async getAllMenteeRequests(): Promise<MenteeRequest[]> {
+    return db.select().from(menteeRequests).orderBy(desc(menteeRequests.createdAt));
+  }
+
+  async createMenteeRequest(request: InsertMenteeRequest): Promise<MenteeRequest> {
+    const [created] = await db.insert(menteeRequests).values(request).returning();
+    return created;
+  }
+
+  async updateMenteeRequestStatus(id: number, status: string): Promise<MenteeRequest | undefined> {
+    const [updated] = await db.update(menteeRequests)
+      .set({ status, updatedAt: new Date() })
+      .where(eq(menteeRequests.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Mentorship - Assignments
+  async getMentorAssignment(id: number): Promise<MentorAssignment | undefined> {
+    const [assignment] = await db.select().from(mentorAssignments).where(eq(mentorAssignments.id, id));
+    return assignment || undefined;
+  }
+
+  async getMentorAssignmentsByMentor(mentorUserId: string): Promise<MentorAssignment[]> {
+    return db.select().from(mentorAssignments).where(eq(mentorAssignments.mentorUserId, mentorUserId));
+  }
+
+  async getMentorAssignmentsByMentee(menteeUserId: string): Promise<MentorAssignment[]> {
+    return db.select().from(mentorAssignments).where(eq(mentorAssignments.menteeUserId, menteeUserId));
+  }
+
+  async getActiveMentorAssignment(menteeUserId: string): Promise<MentorAssignment | undefined> {
+    const [assignment] = await db.select().from(mentorAssignments).where(
+      and(
+        eq(mentorAssignments.menteeUserId, menteeUserId),
+        eq(mentorAssignments.status, "ACTIVE")
+      )
+    );
+    return assignment || undefined;
+  }
+
+  async getAllMentorAssignments(): Promise<MentorAssignment[]> {
+    return db.select().from(mentorAssignments).orderBy(desc(mentorAssignments.createdAt));
+  }
+
+  async createMentorAssignment(assignment: InsertMentorAssignment): Promise<MentorAssignment> {
+    const [created] = await db.insert(mentorAssignments).values(assignment).returning();
+    return created;
+  }
+
+  async endMentorAssignment(id: number): Promise<MentorAssignment | undefined> {
+    const [updated] = await db.update(mentorAssignments)
+      .set({ status: "ENDED", endedAt: new Date() })
+      .where(eq(mentorAssignments.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Mentorship - Message Threads
+  async getMessageThread(id: number): Promise<MessageThread | undefined> {
+    const [thread] = await db.select().from(messageThreads).where(eq(messageThreads.id, id));
+    return thread || undefined;
+  }
+
+  async getMessageThreadByAssignment(assignmentId: number): Promise<MessageThread | undefined> {
+    const [thread] = await db.select().from(messageThreads).where(eq(messageThreads.assignmentId, assignmentId));
+    return thread || undefined;
+  }
+
+  async getMessageThreadsByUser(userId: string): Promise<MessageThread[]> {
+    return db.select().from(messageThreads).where(
+      or(
+        eq(messageThreads.mentorUserId, userId),
+        eq(messageThreads.menteeUserId, userId)
+      )
+    ).orderBy(desc(messageThreads.lastMessageAt));
+  }
+
+  async getAllMessageThreads(): Promise<MessageThread[]> {
+    return db.select().from(messageThreads).orderBy(desc(messageThreads.lastMessageAt));
+  }
+
+  async createMessageThread(thread: InsertMessageThread): Promise<MessageThread> {
+    const [created] = await db.insert(messageThreads).values(thread).returning();
+    return created;
+  }
+
+  async lockMessageThread(id: number): Promise<MessageThread | undefined> {
+    const [updated] = await db.update(messageThreads)
+      .set({ isLocked: true })
+      .where(eq(messageThreads.id, id))
+      .returning();
+    return updated;
+  }
+
+  async unlockMessageThread(id: number): Promise<MessageThread | undefined> {
+    const [updated] = await db.update(messageThreads)
+      .set({ isLocked: false })
+      .where(eq(messageThreads.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Mentorship - Messages
+  async getMessagesByThread(threadId: number): Promise<Message[]> {
+    return db.select().from(messages).where(eq(messages.threadId, threadId)).orderBy(messages.createdAt);
+  }
+
+  async createMessage(message: InsertMessage): Promise<Message> {
+    const [created] = await db.insert(messages).values(message).returning();
+    // Update thread's lastMessageAt
+    await db.update(messageThreads)
+      .set({ lastMessageAt: new Date() })
+      .where(eq(messageThreads.id, message.threadId));
+    return created;
+  }
+
+  // Mentorship - Moderation Events
+  async createModerationEvent(event: InsertModerationEvent): Promise<ModerationEvent> {
+    const [created] = await db.insert(moderationEvents).values(event).returning();
+    return created;
+  }
+
+  async getModerationEventsByThread(threadId: number): Promise<ModerationEvent[]> {
+    return db.select().from(moderationEvents).where(eq(moderationEvents.threadId, threadId)).orderBy(desc(moderationEvents.createdAt));
+  }
+
+  async getAllModerationEvents(): Promise<ModerationEvent[]> {
+    return db.select().from(moderationEvents).orderBy(desc(moderationEvents.createdAt));
   }
 }
 
