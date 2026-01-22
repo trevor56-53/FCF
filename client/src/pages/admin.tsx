@@ -889,7 +889,7 @@ function TerritoryEditor({ territories, setTerritories }: { territories: Record<
                <div className="border-t border-[#5c4033]/30 pt-4">
                  <h3 className="text-[#d4b483] font-bold mb-4 uppercase tracking-widest text-sm">Leadership Roles</h3>
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                   {territory.leadership.map((role, idx) => (
+                   {(Array.isArray(territory.leadership) ? territory.leadership : []).map((role, idx) => (
                      <div key={idx} className="bg-black/20 p-3 rounded border border-[#5c4033]/30">
                         <Label className="text-[#d4b483] text-xs uppercase mb-2 block">{role.role}</Label>
                         <div className="space-y-2">
