@@ -1,0 +1,272 @@
+REPLIT AGENT PROMPT (RP) — Add “Mentorship” System (Territories + Step-Gated) to Existing FCF Website
+
+PROJECT CONTEXT
+You are working inside the existing Oklahoma FCF website codebase.
+This site already has:
+- User accounts + login
+- FCF advancement steps (Frontiersmen → Buckskin → Wilderness) with step gating (can’t proceed unless requirements are met)
+- Territories already seeded/preset in the system (IMPORTANT: use Territories, not Chapters)
+- Existing dashboards / navigation structure
+
+GOAL
+Add a NEW “Mentorship” section that allows:
+1) A youth/member (mentee) to request a mentor as part of a required step.
+2) Qualified adult mentors to browse mentee requests ONLY in their Territory.
+3) Mentors can “pick up” a mentee (accept), then message them using a SAFE, controlled in-app messaging system:
+   - Text only
+   - No images
+   - No attachments
+   - No links
+   - Profanity/explicit content filtering
+   - Full audit logs
+   - Admin visibility
+4) Mentor eligibility must follow advancement level rules:
+   - Wilderness can mentor anyone (Buckskin + Frontiersmen + Pre-FCF)
+   - Buckskin can mentor Frontiersmen + Pre-FCF only
+   - Frontiersmen can mentor Pre-FCF only
+5) Mentors must be VERIFIED before they can mentor:
+   - Email verified
+   - Background check verified (store status + date; actual background check provider integration can be stubbed as “manual approval” for now)
+
+IMPORTANT CHANGE
+Use TERRITORIES for visibility + matching. Do NOT create or reference Chapters.
+Territory is the boundary:
+- Mentees requesting help are only visible to mentors in the same Territory.
+- Admins can view across all Territories.
+
+ROLE / SAFETY MODEL
+We have at least these role states:
+- MENTEE (youth/member requesting help)
+- MENTOR (adult volunteer; must be verified + level-qualified)
+- ADMIN / STAFF (oversight, can see all, can moderate, can review logs)
+
+Even if the platform supports youth accounts:
+- Messaging must be locked down and monitored
+- No off-platform contact fields shown inside messaging (no phone/email exchange prompts)
+- All conversations are logged for audit review
+- Provide a “Report / Flag” button on every thread (sends to staff queue)
+
+DATABASE CHANGES (Prisma or your ORM)
+Add these tables/models (adapt to your stack):
+
+1) MentorProfile
+- id
+- userId (FK users)
+- territoryId (FK territories)
+- fcfLevel (enum: PRE_FCF, FRONTIERSMEN, BUCKSKIN, WILDERNESS)
+- bioShort (string 250)
+- skillsTags (string array or comma string)
+- emailVerified (bool) [can be pulled from existing user email verification if already built]
+- backgroundCheckStatus (enum: PENDING, APPROVED, REJECTED)
+- backgroundCheckApprovedAt (datetime nullable)
+- isActiveMentor (bool)
+
+2) MenteeRequest
+- id
+- menteeUserId (FK users)
+- territoryId (FK territories)
+- menteeFcfLevel (enum: PRE_FCF, FRONTIERSMEN, BUCKSKIN, WILDERNESS)  // current level
+- targetStepId (string or FK to your step/requirement entity)
+- helpTopic (enum or string: “Frontiersmen workbook”, “Buckskin skills”, “Test signup”, “Service hours”, etc.)
+- note (string 500)  // “I need help with…”
+- status (enum: OPEN, MATCHED, CLOSED)
+- createdAt, updatedAt
+
+3) MentorAssignment
+- id
+- menteeRequestId (FK)
+- mentorUserId (FK users)
+- status (enum: ACTIVE, ENDED)
+- startedAt
+- endedAt nullable
+
+4) MessageThread
+- id
+- assignmentId (FK MentorAssignment)
+- territoryId (FK territories)
+- createdAt
+- lastMessageAt
+
+5) Message
+- id
+- threadId (FK)
+- senderUserId (FK users)
+- body (text)
+- createdAt
+- moderationFlags (json nullable) // store why it was blocked/flagged if needed
+
+6) ModerationEvent (Audit)
+- id
+- threadId nullable
+- messageId nullable
+- actorUserId nullable (system/admin)
+- type (enum: LINK_BLOCKED, PROFANITY_BLOCKED, REPORT_SUBMITTED, ADMIN_REVIEWED, THREAD_LOCKED, USER_WARNED)
+- details (json)
+- createdAt
+
+Also add:
+- threadLocked (bool) on MessageThread (optional) so staff can freeze a thread.
+
+MENTOR QUALIFICATION LOGIC (CRITICAL)
+Create a single function used everywhere:
+
+canMentor(mentorLevel, menteeLevel):
+- Wilderness mentors anyone (PRE_FCF, FRONTIERSMEN, BUCKSKIN, WILDERNESS)
+- Buckskin mentors PRE_FCF and FRONTIERSMEN only
+- Frontiersmen mentors PRE_FCF only
+- PRE_FCF cannot mentor anyone
+
+Additionally, mentor must be:
+- emailVerified = true
+- backgroundCheckStatus = APPROVED
+- isActiveMentor = true
+- same territory as menteeRequest.territoryId
+
+STEP-GATED INTEGRATION (CONNECT TO WHAT WE ALREADY HAVE)
+Inside your existing advancement step flow:
+- Identify steps that “require mentor”
+- Add a button: “Request a Mentor”
+- When clicked:
+  - Create (or update existing) an OPEN MenteeRequest tied to:
+    - the user
+    - the user’s territoryId
+    - the current step (targetStepId)
+    - helpTopic + note
+  - After request is created, mark that requirement as “in progress” but DO NOT allow step completion until:
+    - MentorAssignment exists AND status = ACTIVE
+    - OR staff manually overrides (admin only)
+
+Also add a small “Mentor Status” panel on the user’s step page:
+- “Request submitted” / “Matched with mentor” / “Messaging available” / “Closed”
+
+UI / PAGES TO ADD
+A) Mentee (Youth/Member) UI
+1) New section in dashboard: “Mentorship”
+- Button: “Request Help”
+- Shows current request status
+- If matched: “Open Messages”
+- If not matched: show “Waiting for a mentor in your territory”
+
+2) Step page integration:
+- “Request a Mentor” button appears when that step requires mentor
+- Form fields:
+  - helpTopic (dropdown)
+  - note (short text)
+- Submit creates/updates OPEN request
+
+B) Mentor UI (Adult)
+1) “Mentor Dashboard”
+- Visible only if user is marked as mentor (MentorProfile exists)
+- If NOT verified:
+  - show “Complete Verification” status checklist:
+    - Email Verified ✅/❌
+    - Background Check ✅/⏳/❌
+  - Disable “Browse Requests” until both are approved
+
+2) “Browse Mentee Requests” (Territory-only)
+- Card list of OPEN requests in mentor’s territory:
+  - mentee first name + last initial (privacy)
+  - mentee level
+  - helpTopic
+  - short note preview
+  - requested step name
+  - created date
+- Actions:
+  - “View” opens details
+  - “Pick Up” (accept) creates MentorAssignment + MessageThread, sets request status MATCHED
+  - “Skip” just returns to list (no negative tracking needed unless you want it)
+
+3) “My Mentees”
+- List active assignments + “Open Messages”
+- “End Mentorship” (ends assignment, closes request)
+
+C) Messaging UI (SAFE)
+1) Thread view:
+- Text-only input
+- Display messages
+- “Report” button on thread
+- Show warning: “No links, no photos, keep it about FCF advancement.”
+
+2) HARD BLOCKS in the backend:
+- Reject any message containing URLs or link-like patterns:
+  - http://, https://, www., .com, .net, .org, etc.
+- Reject image/file attachments entirely (do not implement)
+- Profanity / explicit content filter:
+  - Start with a basic blocked word list + regex
+  - If blocked: do not save message; return error “Message blocked for safety”
+  - Create ModerationEvent of type PROFANITY_BLOCKED or LINK_BLOCKED
+
+3) Logging / audit:
+- Every saved message is stored
+- Every block creates ModerationEvent
+- Reports create ModerationEvent REPORT_SUBMITTED
+
+D) Admin / Staff Oversight UI
+1) “Mentorship Admin”
+- Filter by Territory
+- View all OPEN requests
+- View all ACTIVE assignments
+- View thread logs
+- Ability to:
+  - lock a thread
+  - end an assignment
+  - mark backgroundCheckStatus approved/rejected (manual admin action)
+  - export audit events (simple CSV optional)
+
+API / ROUTES (adapt to your stack)
+- POST /api/mentorship/request  (mentee creates/updates MenteeRequest)
+- GET  /api/mentorship/my-request
+- GET  /api/mentor/requests   (mentor territory-only OPEN requests)
+- POST /api/mentor/pickup     (creates assignment + thread)
+- GET  /api/mentor/my-mentees
+- POST /api/mentorship/end    (end assignment)
+- GET  /api/messages/thread/:id
+- POST /api/messages/send     (runs safety checks; saves message or blocks + logs)
+- POST /api/messages/report   (creates moderation event)
+
+PERMISSIONS (CRITICAL)
+- Mentee can only view their own request + their own threads
+- Mentor can only view:
+  - OPEN requests in their territory
+  - threads for assignments they are part of
+- Admin can view everything
+
+DATA CONNECTION TO TERRITORIES
+- Use existing territories table/seed.
+- Ensure users have territoryId. If missing, add a required “Select Territory” step on onboarding.
+
+BACKGROUND CHECK FLOW (PHASE 1: MANUAL)
+Do not integrate a 3rd-party provider yet.
+Instead:
+- Mentors can submit “Request Background Approval” (status -> PENDING)
+- Admin can approve in Mentorship Admin screen (status -> APPROVED + timestamp)
+This keeps the system moving now.
+
+DELIVERABLES
+Implement:
+- DB migrations/models
+- Mentor dashboard + mentee mentorship section
+- Territory-based request browsing
+- Pickup/assignment creation
+- Safe messaging with link blocking + profanity blocking + audit logs
+- Admin oversight screen
+
+NON-GOALS (Do NOT build now)
+- No image uploads in messaging
+- No external links
+- No sending emails/SMS from messaging
+- No public mentor directory (mentor discovery happens through requests)
+
+TESTING CHECKLIST
+Create quick seed/test accounts:
+- A Frontiersmen mentee in Territory A requesting help
+- A Buckskin mentor in Territory A verified → can pick up that mentee
+- A Frontiersmen mentor verified → cannot pick up Buckskin mentee request
+- A mentor in Territory B cannot see Territory A requests
+- Sending “https://…” gets blocked and logged
+- Sending profanity gets blocked and logged
+- Admin can view all threads and lock one
+
+IMPLEMENTATION NOTE
+Keep UI simple and consistent with the existing site theme.
+Add a “Mentorship” tab/link in the main dashboard nav.

@@ -29,10 +29,12 @@ export const FEATURE_PERMISSIONS = {
   VIEW_EVENTS: 2,
   VIEW_TERRITORY_MAP: 2,
   VIEW_LEADERSHIP: 2,
+  MENTORSHIP_MENTEE: 2,
   
   OUTPOST_TOOLS: 2.5,
   VIEW_ACCOUNTS: 2.5,
   MANAGE_OUTPOST_MEMBERS: 2.5,
+  MENTORSHIP_MENTOR: 2.5,
   
   CHAPTER_DASHBOARD: 3,
   VERIFY_SERVICE: 3,
@@ -50,6 +52,7 @@ export const FEATURE_PERMISSIONS = {
   ASSIGN_ROLES_1_5: 5,
   MANAGE_ALL_EVENTS: 5,
   VIEW_ALL_ACCOUNTS: 5,
+  MENTORSHIP_ADMIN: 5,
   
   MASTER_CONTROLS: 6,
   DELETE_ACCOUNTS: 6,
@@ -74,4 +77,45 @@ export function getAccessibleFeatures(userLevel: number | undefined | null): Fea
   return (Object.keys(FEATURE_PERMISSIONS) as FeatureKey[]).filter(
     key => effectiveLevel >= FEATURE_PERMISSIONS[key]
   );
+}
+
+// FCF Level hierarchy for mentorship qualification
+export const FCF_LEVEL_ORDER = {
+  PRE_FCF: 0,
+  FRONTIERSMEN: 1,
+  BUCKSKIN: 2,
+  WILDERNESS: 3
+} as const;
+
+export type FcfLevelKey = keyof typeof FCF_LEVEL_ORDER;
+
+/**
+ * Determines if a mentor can mentor a mentee based on FCF levels.
+ * - Wilderness can mentor anyone (Buckskin, Frontiersmen, Pre-FCF)
+ * - Buckskin can mentor Frontiersmen + Pre-FCF only
+ * - Frontiersmen can mentor Pre-FCF only
+ * - Pre-FCF cannot mentor anyone
+ */
+export function canMentor(mentorLevel: string, menteeLevel: string): boolean {
+  const mentorRank = FCF_LEVEL_ORDER[mentorLevel as FcfLevelKey];
+  const menteeRank = FCF_LEVEL_ORDER[menteeLevel as FcfLevelKey];
+  
+  if (mentorRank === undefined || menteeRank === undefined) {
+    return false;
+  }
+  
+  // Mentor must be at a higher level than mentee
+  return mentorRank > menteeRank;
+}
+
+/**
+ * Returns the FCF levels a mentor can mentor based on their level.
+ */
+export function getMentorableLevels(mentorLevel: string): string[] {
+  const mentorRank = FCF_LEVEL_ORDER[mentorLevel as FcfLevelKey];
+  if (mentorRank === undefined || mentorRank === 0) return [];
+  
+  return Object.entries(FCF_LEVEL_ORDER)
+    .filter(([_, rank]) => rank < mentorRank)
+    .map(([level]) => level);
 }

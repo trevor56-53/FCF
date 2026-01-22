@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, serial, jsonb, integer, timestamp, real } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, serial, jsonb, integer, timestamp, real, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -271,3 +271,132 @@ export const insertEventIdeaSchema = createInsertSchema(eventIdeas).omit({
 });
 export type InsertEventIdea = z.infer<typeof insertEventIdeaSchema>;
 export type EventIdea = typeof eventIdeas.$inferSelect;
+
+// ============ MENTORSHIP SYSTEM ============
+
+export const FCF_LEVELS = ["PRE_FCF", "FRONTIERSMEN", "BUCKSKIN", "WILDERNESS"] as const;
+export type FcfLevel = typeof FCF_LEVELS[number];
+
+export const mentorProfiles = pgTable("mentor_profiles", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().unique(),
+  territoryId: integer("territory_id").notNull(),
+  fcfLevel: text("fcf_level").notNull(),
+  bioShort: text("bio_short"),
+  skillsTags: text("skills_tags"),
+  emailVerified: boolean("email_verified").default(false).notNull(),
+  backgroundCheckStatus: text("background_check_status").default("PENDING").notNull(),
+  backgroundCheckApprovedAt: timestamp("background_check_approved_at"),
+  backgroundCheckApprovedBy: varchar("background_check_approved_by"),
+  isActiveMentor: boolean("is_active_mentor").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertMentorProfileSchema = createInsertSchema(mentorProfiles).omit({ 
+  id: true, 
+  createdAt: true,
+  updatedAt: true,
+  backgroundCheckApprovedAt: true,
+  backgroundCheckApprovedBy: true
+});
+export type InsertMentorProfile = z.infer<typeof insertMentorProfileSchema>;
+export type MentorProfile = typeof mentorProfiles.$inferSelect;
+
+export const menteeRequests = pgTable("mentee_requests", {
+  id: serial("id").primaryKey(),
+  menteeUserId: varchar("mentee_user_id").notNull(),
+  territoryId: integer("territory_id").notNull(),
+  menteeFcfLevel: text("mentee_fcf_level").notNull(),
+  targetStepId: text("target_step_id"),
+  helpTopic: text("help_topic").notNull(),
+  note: text("note"),
+  status: text("status").default("OPEN").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertMenteeRequestSchema = createInsertSchema(menteeRequests).omit({ 
+  id: true, 
+  createdAt: true,
+  updatedAt: true,
+  status: true
+});
+export type InsertMenteeRequest = z.infer<typeof insertMenteeRequestSchema>;
+export type MenteeRequest = typeof menteeRequests.$inferSelect;
+
+export const mentorAssignments = pgTable("mentor_assignments", {
+  id: serial("id").primaryKey(),
+  menteeRequestId: integer("mentee_request_id").notNull(),
+  mentorUserId: varchar("mentor_user_id").notNull(),
+  menteeUserId: varchar("mentee_user_id").notNull(),
+  territoryId: integer("territory_id").notNull(),
+  status: text("status").default("ACTIVE").notNull(),
+  startedAt: timestamp("started_at").defaultNow().notNull(),
+  endedAt: timestamp("ended_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertMentorAssignmentSchema = createInsertSchema(mentorAssignments).omit({ 
+  id: true, 
+  createdAt: true,
+  startedAt: true,
+  endedAt: true,
+  status: true
+});
+export type InsertMentorAssignment = z.infer<typeof insertMentorAssignmentSchema>;
+export type MentorAssignment = typeof mentorAssignments.$inferSelect;
+
+export const messageThreads = pgTable("message_threads", {
+  id: serial("id").primaryKey(),
+  assignmentId: integer("assignment_id").notNull(),
+  mentorUserId: varchar("mentor_user_id").notNull(),
+  menteeUserId: varchar("mentee_user_id").notNull(),
+  territoryId: integer("territory_id").notNull(),
+  isLocked: boolean("is_locked").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  lastMessageAt: timestamp("last_message_at").defaultNow().notNull(),
+});
+
+export const insertMessageThreadSchema = createInsertSchema(messageThreads).omit({ 
+  id: true, 
+  createdAt: true,
+  lastMessageAt: true,
+  isLocked: true
+});
+export type InsertMessageThread = z.infer<typeof insertMessageThreadSchema>;
+export type MessageThread = typeof messageThreads.$inferSelect;
+
+export const messages = pgTable("messages", {
+  id: serial("id").primaryKey(),
+  threadId: integer("thread_id").notNull(),
+  senderUserId: varchar("sender_user_id").notNull(),
+  body: text("body").notNull(),
+  moderationFlags: jsonb("moderation_flags"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertMessageSchema = createInsertSchema(messages).omit({ 
+  id: true, 
+  createdAt: true,
+  moderationFlags: true
+});
+export type InsertMessage = z.infer<typeof insertMessageSchema>;
+export type Message = typeof messages.$inferSelect;
+
+export const moderationEvents = pgTable("moderation_events", {
+  id: serial("id").primaryKey(),
+  threadId: integer("thread_id"),
+  messageId: integer("message_id"),
+  actorUserId: varchar("actor_user_id"),
+  eventType: text("event_type").notNull(),
+  details: jsonb("details"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertModerationEventSchema = createInsertSchema(moderationEvents).omit({ 
+  id: true, 
+  createdAt: true
+});
+export type InsertModerationEvent = z.infer<typeof insertModerationEventSchema>;
+export type ModerationEvent = typeof moderationEvents.$inferSelect;
