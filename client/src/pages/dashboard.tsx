@@ -248,27 +248,51 @@ export default function Dashboard() {
           )}
 
           {isSuperAdmin && (
-            <Card className="border-purple-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
-              <CardHeader>
-                <div className="w-12 h-12 bg-purple-900/30 rounded-lg flex items-center justify-center mb-2">
-                  <Shield className="w-6 h-6 text-purple-400" />
-                </div>
-                <CardTitle className="text-purple-100">Super Admin</CardTitle>
-                <CardDescription className="text-stone-400">
-                  Full system administration access
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button
-                  variant="outline"
-                  className="w-full border-purple-700 text-purple-200 hover:bg-purple-900/30"
-                  onClick={() => navigate("/admin")}
-                  data-testid="button-super-admin"
-                >
-                  Admin Dashboard
-                </Button>
-              </CardContent>
-            </Card>
+            <>
+              <Card className="border-purple-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-purple-900/30 rounded-lg flex items-center justify-center mb-2">
+                    <Shield className="w-6 h-6 text-purple-400" />
+                  </div>
+                  <CardTitle className="text-purple-100">Super Admin</CardTitle>
+                  <CardDescription className="text-stone-400">
+                    Full system administration access
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button
+                    variant="outline"
+                    className="w-full border-purple-700 text-purple-200 hover:bg-purple-900/30"
+                    onClick={() => navigate("/admin")}
+                    data-testid="button-super-admin"
+                  >
+                    Admin Dashboard
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card className="border-purple-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-purple-900/30 rounded-lg flex items-center justify-center mb-2">
+                    <Heart className="w-6 h-6 text-purple-400" />
+                  </div>
+                  <CardTitle className="text-purple-100">Mentorship Admin</CardTitle>
+                  <CardDescription className="text-stone-400">
+                    Approve mentors and moderate conversations
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button
+                    variant="outline"
+                    className="w-full border-purple-700 text-purple-200 hover:bg-purple-900/30"
+                    onClick={() => navigate("/mentorship-admin")}
+                    data-testid="button-mentorship-admin"
+                  >
+                    Mentorship Admin
+                  </Button>
+                </CardContent>
+              </Card>
+            </>
           )}
         </div>
       </div>

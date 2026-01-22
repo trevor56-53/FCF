@@ -35,6 +35,7 @@ import CompleteWilderness from "@/pages/complete-wilderness";
 import CredentialsWallet from "@/pages/credentials-wallet";
 import EventIdeas from "@/pages/event-ideas";
 import MentorshipPage from "@/pages/mentorship";
+import MentorshipAdminPage from "@/pages/mentorship-admin";
 
 function Router() {
   return (
@@ -66,6 +67,7 @@ function Router() {
       <Route path="/credentials" component={CredentialsWallet} />
       <Route path="/event-ideas" component={EventIdeas} />
       <Route path="/mentorship" component={MentorshipPage} />
+      <Route path="/mentorship-admin" component={MentorshipAdminPage} />
       <Route path="/history" component={HistoryPage} />
       <Route path="/about" component={About} />
       <Route path="/tribesman-trail" component={TribesmanTrail} />
