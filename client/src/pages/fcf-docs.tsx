@@ -5,9 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Search, ExternalLink, Copy, Download, Lock, Globe } from "lucide-react";
+import { Search, ExternalLink, Copy, Download, Lock, Globe, Users } from "lucide-react";
 import { FCF_DOCUMENTS, DocItem, DocSection } from "@/data/fcfDocuments";
 import { useAuth } from "@/hooks/use-auth";
+import { ROLE_LEVELS } from "@shared/permissions";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
 import iconMembership from "@assets/generated_images/fcf_membership_application_icon.png";
@@ -80,8 +81,8 @@ function DocIcon({ iconKey, className = "" }: { iconKey: string; className?: str
 
 function canAccessDocument(accessLevel: string, userRole: number): boolean {
   if (accessLevel === "public") return true;
-  if (accessLevel === "member") return userRole >= 2;
-  if (accessLevel === "restricted_high") return userRole >= 3;
+  if (accessLevel === "member") return userRole >= ROLE_LEVELS.MEMBER;
+  if (accessLevel === "restricted_high") return userRole >= ROLE_LEVELS.DISTRICT_LEADER;
   return false;
 }
 
@@ -145,6 +146,14 @@ export default function FCFDocuments() {
         </span>
       );
     }
+    if (accessLevel === "member") {
+      return (
+        <span className="inline-flex items-center gap-1 text-xs text-blue-400 bg-blue-400/10 px-2 py-0.5 rounded">
+          <Users className="w-3 h-3" />
+          Members
+        </span>
+      );
+    }
     if (accessLevel === "restricted_high") {
       return (
         <span className="inline-flex items-center gap-1 text-xs text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded">
@@ -173,7 +182,7 @@ export default function FCFDocuments() {
             <p className="text-gray-400 font-serif text-lg max-w-2xl mx-auto">
               Access the official applications, workbooks, and resource materials for the Frontiersmen Camping Fellowship.
             </p>
-            {userRole >= 3 && (
+            {userRole >= ROLE_LEVELS.DISTRICT_LEADER && (
               <p className="text-amber-400/80 text-sm mt-2">
                 You have leadership access to restricted documents.
               </p>
