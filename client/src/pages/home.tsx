@@ -68,6 +68,14 @@ export default function Home() {
     }
   });
 
+  const { data: settings } = useQuery({
+    queryKey: ["/api/settings"]
+  });
+
+  const currentHeroImage = settings?.siteHeroImagePath && settings?.siteHeroImageVersion
+    ? `${settings.siteHeroImagePath}?v=${settings.siteHeroImageVersion}`
+    : heroImage;
+
   const events: Event[] = eventsData && eventsData.length > 0
     ? eventsData.map((e: any) => ({
         id: e.id,
@@ -88,7 +96,7 @@ export default function Home() {
         {/* Background Image with Overlay */}
         <div className="absolute inset-0 z-0">
           <img 
-            src={heroImage} 
+            src={currentHeroImage} 
             alt="Campfire in dark forest" 
             className="w-full h-full object-cover"
           />

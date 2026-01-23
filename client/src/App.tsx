@@ -36,6 +36,7 @@ import CredentialsWallet from "@/pages/credentials-wallet";
 import EventIdeas from "@/pages/event-ideas";
 import MentorshipPage from "@/pages/mentorship";
 import MentorshipAdminPage from "@/pages/mentorship-admin";
+import AdminSiteImage from "@/pages/admin-site-image";
 
 function Router() {
   return (
@@ -62,6 +63,7 @@ function Router() {
       <Route path="/leadership" component={Leadership} />
       <Route path="/chapters" component={ChaptersPage} />
       <Route path="/admin" component={AdminDashboard} />
+      <Route path="/admin/site-image" component={AdminSiteImage} />
       <Route path="/accounts" component={AccountsPage} />
       <Route path="/service-tracker" component={ServiceTracker} />
       <Route path="/credentials" component={CredentialsWallet} />
