@@ -14,7 +14,6 @@ import { Save, RefreshCw, ChevronDown, ChevronRight, Plus, Trash2, Loader2, Shie
 
 import { DEFAULT_LEADERSHIP_SLOTS, Slot } from "@/data/chapterLeadershipDefaults";
 import { TERRITORY_META, TerritoryMeta } from "@/data/fcfMapData";
-import { DEFAULT_TRAIL_STEPS, TrailStep } from "@/data/trailData";
 import { DEFAULT_EVENTS, Event, DEFAULT_CONTACT, ContactInfo } from "@/data/siteSettings";
 import { LeadershipSlotCard } from "@/components/LeadershipSlotCard";
 import { useAuth } from "@/hooks/use-auth";
@@ -34,7 +33,6 @@ export default function AdminDashboard() {
   const queryClient = useQueryClient();
   const [leadership, setLeadership] = useState<Slot[]>(DEFAULT_LEADERSHIP_SLOTS);
   const [territories, setTerritories] = useState<Record<string, TerritoryMeta>>(TERRITORY_META);
-  const [trail, setTrail] = useState<TrailStep[]>(DEFAULT_TRAIL_STEPS);
   const [events, setEvents] = useState<Event[]>(DEFAULT_EVENTS);
   const [contact, setContact] = useState<ContactInfo>(DEFAULT_CONTACT);
 
@@ -51,15 +49,6 @@ export default function AdminDashboard() {
     queryKey: ["/api/territories"],
     queryFn: async () => {
       const res = await fetch("/api/territories");
-      if (!res.ok) return [];
-      return res.json();
-    }
-  });
-
-  const { data: trailData, isLoading: trailLoading } = useQuery({
-    queryKey: ["/api/trail"],
-    queryFn: async () => {
-      const res = await fetch("/api/trail");
       if (!res.ok) return [];
       return res.json();
     }
@@ -105,15 +94,6 @@ export default function AdminDashboard() {
       setTerritories({ ...TERRITORY_META, ...terrsMap });
     }
   }, [territoriesData]);
-
-  useEffect(() => {
-    if (trailData && trailData.length > 0) {
-      setTrail(trailData.map((s: any) => ({
-        ...s,
-        position: typeof s.position === 'string' ? JSON.parse(s.position) : s.position
-      })));
-    }
-  }, [trailData]);
 
   useEffect(() => {
     if (eventsData && eventsData.length > 0) {
@@ -164,16 +144,6 @@ export default function AdminDashboard() {
         camps: t.camps
       }));
       
-      const trailPayload = trail.map(s => ({
-        id: s.id,
-        title: s.title,
-        description: s.description,
-        level: s.level,
-        position: s.position,
-        requirements: s.requirements || null,
-        fee: s.fee || null
-      }));
-      
       const eventsPayload = events.map(e => ({
         id: e.id,
         title: e.title,
@@ -196,7 +166,6 @@ export default function AdminDashboard() {
       const results = await Promise.all([
         fetch("/api/leadership", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(leadershipPayload) }),
         fetch("/api/territories", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(territoriesPayload) }),
-        fetch("/api/trail", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(trailPayload) }),
         fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(eventsPayload) }),
         fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(settingsPayload) })
       ]);
@@ -215,7 +184,6 @@ export default function AdminDashboard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/leadership"] });
       queryClient.invalidateQueries({ queryKey: ["/api/territories"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/trail"] });
       queryClient.invalidateQueries({ queryKey: ["/api/events"] });
       queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
       toast.success("Site settings saved successfully!");
@@ -231,7 +199,7 @@ export default function AdminDashboard() {
     saveMutation.mutate();
   };
 
-  const isLoading = leadershipLoading || territoriesLoading || trailLoading || eventsLoading || settingsLoading;
+  const isLoading = leadershipLoading || territoriesLoading || eventsLoading || settingsLoading;
 
   if (authLoading) {
     return (
@@ -371,9 +339,9 @@ export default function AdminDashboard() {
             <TabsList className="bg-[#3a2718]/50 border border-[#5c4033] mb-8 overflow-x-auto h-auto p-1 flex-wrap">
               <TabsTrigger value="national" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">National Leadership</TabsTrigger>
               <TabsTrigger value="territories" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Territory Management</TabsTrigger>
-              <TabsTrigger value="trail" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Trail of the Grizzly</TabsTrigger>
               <TabsTrigger value="events" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Events</TabsTrigger>
               <TabsTrigger value="contact" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Contact Info</TabsTrigger>
+              <TabsTrigger value="tools" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Admin Tools</TabsTrigger>
             </TabsList>
             
             <TabsContent value="national">
@@ -383,10 +351,6 @@ export default function AdminDashboard() {
             <TabsContent value="territories">
               <TerritoryEditor territories={territories} setTerritories={setTerritories} />
             </TabsContent>
-            
-            <TabsContent value="trail">
-              <TrailEditor steps={trail} setSteps={setTrail} />
-            </TabsContent>
 
             <TabsContent value="events">
               <EventsEditor events={events} setEvents={setEvents} />
@@ -394,6 +358,10 @@ export default function AdminDashboard() {
 
             <TabsContent value="contact">
               <ContactEditor contact={contact} setContact={setContact} />
+            </TabsContent>
+
+            <TabsContent value="tools">
+              <AdminToolsPanel />
             </TabsContent>
           </Tabs>
         </div>
@@ -938,56 +906,44 @@ function TerritoryEditor({ territories, setTerritories }: { territories: Record<
   );
 }
 
-function TrailEditor({ steps, setSteps }: { steps: TrailStep[], setSteps: React.Dispatch<React.SetStateAction<TrailStep[]>> }) {
-  const updateStep = (idx: number, field: keyof TrailStep, value: any) => {
-    const newSteps = [...steps];
-    newSteps[idx] = { ...newSteps[idx], [field]: value };
-    setSteps(newSteps);
-  };
-
-  const handleReset = () => {
-    if (confirm("Reset Trail data to defaults?")) {
-      setSteps(DEFAULT_TRAIL_STEPS);
-      toast.info("Reset to defaults (click save to finalize)");
+function AdminToolsPanel() {
+  const [, setLocation] = useLocation();
+  
+  const tools = [
+    {
+      title: "Library Health",
+      description: "Manage FCF document library, upload PDFs, and track sync status",
+      path: "/admin/library",
+      icon: FileText
+    },
+    {
+      title: "Site Hero Image",
+      description: "Upload and manage the main hero image for the website",
+      path: "/admin/site-image",
+      icon: Upload
     }
-  };
+  ];
 
   return (
-    <div className="space-y-6 pb-20">
-      <div className="flex justify-end">
-        <Button variant="outline" onClick={handleReset} className="border-red-900/50 text-red-400">
-          <RefreshCw className="w-4 h-4 mr-2" /> Reset Defaults
-        </Button>
-      </div>
-
-      <div className="grid gap-6">
-        {steps.map((step, idx) => (
-          <Card key={step.id} className="bg-[#2a1e16] border border-[#5c4033]">
-            <CardHeader>
-              <Input 
-                className="bg-transparent border-none text-xl font-display font-bold text-[#d4b483] focus-visible:ring-0 p-0 h-auto"
-                value={step.title}
-                onChange={e => updateStep(idx, 'title', e.target.value)}
-              />
+    <div className="space-y-6">
+      <h2 className="text-xl font-display font-bold text-[#d4b483] uppercase">Admin Tools</h2>
+      <div className="grid md:grid-cols-2 gap-6">
+        {tools.map((tool) => (
+          <Card 
+            key={tool.path} 
+            className="bg-[#2a1e16] border border-[#5c4033] hover:border-primary/50 cursor-pointer transition-colors"
+            onClick={() => setLocation(tool.path)}
+            data-testid={`card-admin-tool-${tool.path.replace(/\//g, '-')}`}
+          >
+            <CardHeader className="flex flex-row items-center gap-4">
+              <div className="p-3 bg-primary/20 rounded-lg">
+                <tool.icon className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <CardTitle className="text-white font-display text-lg">{tool.title}</CardTitle>
+                <p className="text-gray-400 text-sm mt-1">{tool.description}</p>
+              </div>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label className="text-gray-400">Requirements Summary</Label>
-                <Textarea 
-                  className="bg-black/20 border-[#5c4033]/50 text-white min-h-[100px]"
-                  value={step.requirements}
-                  onChange={e => updateStep(idx, 'requirements', e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label className="text-gray-400">Membership Fee</Label>
-                <Input 
-                  className="bg-black/20 border-[#5c4033]/50 text-white"
-                  value={step.fee || ""}
-                  onChange={e => updateStep(idx, 'fee', e.target.value)}
-                />
-              </div>
-            </CardContent>
           </Card>
         ))}
       </div>
