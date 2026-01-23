@@ -113,7 +113,16 @@ export default function FCFDocuments() {
     if (doc.available) {
       return `/docs/fcf/${doc.filename}`;
     }
-    return doc.externalUrl || '#';
+    return doc.externalUrl || null;
+  };
+
+  const openDocument = (doc: DocItem) => {
+    const url = getDocUrl(doc);
+    if (!url) {
+      toast.error("This document is not available yet");
+      return;
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const handleCopy = (doc: DocItem) => {
@@ -242,11 +251,12 @@ export default function FCFDocuments() {
                           )}
                           <Button 
                             className="font-bold uppercase tracking-widest text-[10px] h-9 px-4 flex items-center gap-2 flex-grow sm:flex-grow-0 bg-primary hover:bg-primary/90 text-white"
-                            onClick={() => window.open(getDocUrl(doc), '_blank')}
+                            onClick={() => openDocument(doc)}
+                            disabled={!doc.available && !doc.externalUrl}
                             data-testid={`button-open-${doc.id}`}
                           >
                             <ExternalLink className="w-3 h-3" />
-                            Open
+                            {doc.available ? 'Open' : (doc.externalUrl ? 'Open External' : 'Not Available')}
                           </Button>
                           <Button 
                             variant="outline"
