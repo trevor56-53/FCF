@@ -72,8 +72,8 @@ export default function Home() {
     queryKey: ["/api/settings"]
   });
 
-  const currentHeroImage = settings?.siteHeroImagePath && settings?.siteHeroImageVersion
-    ? `${settings.siteHeroImagePath}?v=${settings.siteHeroImageVersion}`
+  const currentHeroImage = settings?.siteHeroImagePath
+    ? `${settings.siteHeroImagePath}?v=${settings.siteHeroImageVersion ?? 0}`
     : heroImage;
 
   const events: Event[] = eventsData && eventsData.length > 0
