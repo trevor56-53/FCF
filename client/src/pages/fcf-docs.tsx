@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Layout from "@/components/layout";
 import ProtectedPage from "@/components/ProtectedPage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Search, ExternalLink, Copy, Download, AlertCircle } from "lucide-react";
-import { FCF_DOCUMENTS, DocItem } from "@/data/fcfDocuments";
+import { Search, ExternalLink, Copy, Download, Lock, Globe } from "lucide-react";
+import { FCF_DOCUMENTS, DocItem, DocSection } from "@/data/fcfDocuments";
+import { useAuth } from "@/hooks/use-auth";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
 import iconMembership from "@assets/generated_images/fcf_membership_application_icon.png";
@@ -77,16 +78,35 @@ function DocIcon({ iconKey, className = "" }: { iconKey: string; className?: str
   );
 }
 
+function canAccessDocument(accessLevel: string, userRole: number): boolean {
+  if (accessLevel === "public") return true;
+  if (accessLevel === "member") return userRole >= 2;
+  if (accessLevel === "restricted_high") return userRole >= 3;
+  return false;
+}
+
 export default function FCFDocuments() {
   const [search, setSearch] = useState("");
+  const { user } = useAuth();
+  const userRole = user?.role ?? 1;
 
-  const filteredDocs = FCF_DOCUMENTS.map(section => ({
-    ...section,
-    items: section.items.filter(item => 
-      item.title.toLowerCase().includes(search.toLowerCase()) || 
-      item.description.toLowerCase().includes(search.toLowerCase())
-    )
-  })).filter(section => section.items.length > 0);
+  const filteredDocs = useMemo(() => {
+    return FCF_DOCUMENTS.map(section => {
+      const accessibleItems = section.items.filter(item => 
+        canAccessDocument(item.accessLevel, userRole)
+      );
+      
+      const searchedItems = accessibleItems.filter(item => 
+        item.title.toLowerCase().includes(search.toLowerCase()) || 
+        item.description.toLowerCase().includes(search.toLowerCase())
+      );
+      
+      return {
+        ...section,
+        items: searchedItems
+      };
+    }).filter(section => section.items.length > 0);
+  }, [search, userRole]);
 
   const getDocUrl = (doc: DocItem) => {
     if (doc.available) {
@@ -116,6 +136,26 @@ export default function FCFDocuments() {
     }
   };
 
+  const getAccessBadge = (accessLevel: string) => {
+    if (accessLevel === "public") {
+      return (
+        <span className="inline-flex items-center gap-1 text-xs text-green-400 bg-green-400/10 px-2 py-0.5 rounded">
+          <Globe className="w-3 h-3" />
+          Public
+        </span>
+      );
+    }
+    if (accessLevel === "restricted_high") {
+      return (
+        <span className="inline-flex items-center gap-1 text-xs text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded">
+          <Lock className="w-3 h-3" />
+          Leadership Only
+        </span>
+      );
+    }
+    return null;
+  };
+
   return (
     <ProtectedPage title="Documents Access" description="Login to access official FCF documents, applications, and workbooks.">
     <Layout>
@@ -133,6 +173,11 @@ export default function FCFDocuments() {
             <p className="text-gray-400 font-serif text-lg max-w-2xl mx-auto">
               Access the official applications, workbooks, and resource materials for the Frontiersmen Camping Fellowship.
             </p>
+            {userRole >= 3 && (
+              <p className="text-amber-400/80 text-sm mt-2">
+                You have leadership access to restricted documents.
+              </p>
+            )}
           </div>
 
           <div className="max-w-2xl mx-auto mb-12 relative">
@@ -142,6 +187,7 @@ export default function FCFDocuments() {
               className="bg-black/40 border-[#5c4033]/50 text-white pl-12 h-14 text-lg focus:border-primary"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              data-testid="input-search-docs"
             />
           </div>
 
@@ -150,6 +196,12 @@ export default function FCFDocuments() {
               <div key={section.section}>
                 <div className="flex items-center gap-4 mb-8">
                   <h2 className="text-2xl font-display font-bold text-primary tracking-widest uppercase">{section.section}</h2>
+                  {section.sectionAccessLevel === "restricted_high" && (
+                    <span className="text-xs text-amber-400 bg-amber-400/10 px-2 py-1 rounded flex items-center gap-1">
+                      <Lock className="w-3 h-3" />
+                      Leadership
+                    </span>
+                  )}
                   <div className="h-px bg-[#5c4033]/30 flex-grow"></div>
                 </div>
 
@@ -158,34 +210,34 @@ export default function FCFDocuments() {
                     <Card 
                       key={doc.id} 
                       className="bg-[#2a1e16] border border-[#5c4033]/50 hover:border-primary/50 transition-all duration-300 group overflow-hidden"
+                      data-testid={`card-doc-${doc.id}`}
                     >
                       <CardContent className="p-0">
                         <div className="p-6 flex gap-6 items-start">
                           <DocIcon iconKey={doc.iconKey} className="group-hover:scale-110 transition-transform duration-300" />
                           <div className="flex-grow space-y-2">
-                            <h3 className="text-xl font-display font-bold text-white leading-tight group-hover:text-primary transition-colors">{doc.title}</h3>
+                            <div className="flex items-start justify-between gap-2">
+                              <h3 className="text-xl font-display font-bold text-white leading-tight group-hover:text-primary transition-colors">{doc.title}</h3>
+                              {getAccessBadge(doc.accessLevel)}
+                            </div>
                             <p className="text-gray-400 text-sm font-serif leading-relaxed">{doc.description}</p>
                           </div>
                         </div>
                         
                         <div className="bg-black/20 p-4 border-t border-[#5c4033]/30 flex flex-wrap gap-2 items-center">
-                          {!doc.available && (
-                            <div className="flex items-center gap-2 text-yellow-500 text-xs mr-2" data-testid={`status-unavailable-${doc.id}`}>
-                              <AlertCircle className="w-4 h-4" />
-                              <span>Upload needed</span>
+                          {!doc.available && doc.externalUrl && (
+                            <div className="flex items-center gap-2 text-blue-400 text-xs mr-2" data-testid={`status-external-${doc.id}`}>
+                              <ExternalLink className="w-4 h-4" />
+                              <span>External Link</span>
                             </div>
                           )}
                           <Button 
-                            className={`font-bold uppercase tracking-widest text-[10px] h-9 px-4 flex items-center gap-2 flex-grow sm:flex-grow-0 ${
-                              doc.available 
-                                ? 'bg-primary hover:bg-primary/90 text-white' 
-                                : 'bg-gray-600 hover:bg-gray-500 text-gray-300'
-                            }`}
+                            className="font-bold uppercase tracking-widest text-[10px] h-9 px-4 flex items-center gap-2 flex-grow sm:flex-grow-0 bg-primary hover:bg-primary/90 text-white"
                             onClick={() => window.open(getDocUrl(doc), '_blank')}
                             data-testid={`button-open-${doc.id}`}
                           >
                             <ExternalLink className="w-3 h-3" />
-                            {doc.available ? 'Open PDF' : 'External Link'}
+                            Open
                           </Button>
                           <Button 
                             variant="outline"
@@ -198,11 +250,8 @@ export default function FCFDocuments() {
                           </Button>
                           <Button 
                             variant="ghost"
-                            className={`uppercase tracking-widest text-[10px] h-9 px-4 flex items-center gap-2 ml-auto ${
-                              doc.available ? 'text-gray-500 hover:text-white' : 'text-gray-600 cursor-not-allowed'
-                            }`}
+                            className="uppercase tracking-widest text-[10px] h-9 px-4 flex items-center gap-2 ml-auto text-gray-500 hover:text-white"
                             onClick={() => handleDownload(doc)}
-                            disabled={!doc.available}
                             data-testid={`button-download-${doc.id}`}
                           >
                             <Download className="w-3 h-3" />
@@ -216,6 +265,12 @@ export default function FCFDocuments() {
               </div>
             ))}
           </div>
+
+          {filteredDocs.length === 0 && (
+            <div className="text-center py-20">
+              <p className="text-gray-500 text-lg">No documents found matching your search or access level.</p>
+            </div>
+          )}
         </div>
       </div>
     </Layout>
