@@ -1,0 +1,97 @@
+RP — Fix “UPLOAD NEEDED” by downloading NationalFCF PDFs + seeding DB + enforcing access rules
+
+ROLE:
+Replit Agent inside my existing FCF web app repo.
+
+GOAL:
+For every library item currently marked “Upload needed”, automatically:
+1) fetch the missing PDF from nationalfcf.com (direct link)
+2) save it locally in our repo (so it never breaks)
+3) upsert DB resource records (title, desc, year, local path, source URL)
+4) update the UI so the item is no longer “Upload needed”
+5) enforce access rules by category
+
+ACCESS RULES (MUST FOLLOW):
+- category="applications" => access_level="public"
+- category in ["junior_field_advisor","outfit_judging_forms","miscellaneous"] => access_level="restricted_high"
+  (Only territorial/chapter/national users can see/download)
+
+UPLOAD-NEEDED SOURCE MANIFEST (NATIONAL FCF DIRECT PDF URLS):
+
+A) APPLICATIONS (PUBLIC)
+- Outstanding Service Award Application
+  https://www.nationalfcf.com/files/applications/FCF%20Outstanding%20Service%20Award%20Application.pdf
+- Flame of Honor Application
+  https://www.nationalfcf.com/files/applications/Flame%20of%20Honor%20Application.pdf
+- Flame of Honor Policies & Procedures
+  https://www.nationalfcf.com/files/applications/7.4%20Flame%20of%20Honor%20Policies%20and%20Procedures.pdf
+
+B) JUNIOR FIELD ADVISOR (RESTRICTED_HIGH)
+- Junior Field Advisor Application (2015)
+  https://www.nationalfcf.com/files/applications/8.10%20Junior%20Field%20Advisor%20Application%202015.pdf
+
+C) OUTFIT JUDGING FORMS (RESTRICTED_HIGH)
+- Colonial Outfit Judging Form
+  https://www.nationalfcf.com/files/outfit/Colonial%20OJF.pdf
+- Long Hunter Outfit Judging Form
+  https://www.nationalfcf.com/files/outfit/Long%20Hunter%20OJF.pdf
+- Military Outfit Judging Form
+  https://www.nationalfcf.com/files/outfit/Military%20OJF.pdf
+- Mountain Man Outfit Judging Form
+  https://www.nationalfcf.com/files/outfit/Mountainman%20OJF.pdf
+- Professional Outfit Judging Form
+  https://www.nationalfcf.com/files/outfit/Professional%20OJF.pdf
+- Taos Outfit Judging Form
+  https://www.nationalfcf.com/files/outfit/Taos%20OJF.pdf
+- Voyager Outfit Judging Form
+  https://www.nationalfcf.com/files/outfit/Voyager%20OJF.pdf
+
+D) MISCELLANEOUS (RESTRICTED_HIGH)
+- Black Powder & Archery Target (2021)
+  https://www.nationalfcf.com/files/misc/Black%20Powder%20-%20Archery%20Target%20v2021.pdf
+- Campsite Judging Form
+  https://www.nationalfcf.com/files/misc/Campsite%20Judging%20Form.pdf
+- Cooking Competition Score Sheet
+  https://www.nationalfcf.com/files/misc/Cooking%20Competition%20Score%20Sheet.pdf
+- Knife & Blackpowder Permission Form
+  https://www.nationalfcf.com/files/misc/Knife%20and%20Blackpowder%20Permission%20Form.pdf
+- Frontier Trek Requirements (2024)
+  https://www.nationalfcf.com/files/trek/Frontier%20Trek%20Requirements%20revised%204%20July%202024.pdf
+
+IMPLEMENTATION REQUIREMENTS:
+1) Storage paths (local):
+- public/library/applications/
+- public/library/junior-field-advisor/
+- public/library/outfit-judging/
+- public/library/misc/
+
+2) File naming (slugify titles, keep year if present):
+Example:
+- flame-of-honor-application.pdf
+- junior-field-advisor-application-2015.pdf
+- military-outfit-judging-form.pdf
+- frontier-trek-requirements-2024.pdf
+
+3) DB upsert:
+Use existing resources table or create one:
+id, title, category, year, description, source_url, local_path, file_type, access_level, sort_order, updated_at
+Upsert by source_url (primary key) or stable “category+title”.
+
+4) UI:
+- Replace “Upload needed” state with:
+  Open | Copy Link | Download
+- Open/Download MUST use local_path (not source_url)
+
+5) Restricted UI enforcement:
+- If user role is NOT in {territory, chapter, national}:
+  do not show restricted_high items at all
+- Public items visible to everyone
+
+6) Verification output:
+After script runs, print:
+title | category | access_level | local_path | bytes | db_status
+
+DELIVERABLES:
+- scripts/importUploadNeededNationalFcf.(js/ts)
+- any DB migration
+- UI shows those items as available (no longer “Upload needed”)
