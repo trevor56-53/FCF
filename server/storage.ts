@@ -21,7 +21,8 @@ import {
   messageThreads, type MessageThread, type InsertMessageThread,
   messages, type Message, type InsertMessage,
   moderationEvents, type ModerationEvent, type InsertModerationEvent,
-  trailProgress, type TrailProgress, type InsertTrailProgress
+  trailProgress, type TrailProgress, type InsertTrailProgress,
+  libraryDocuments, type LibraryDocument, type InsertLibraryDocument
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, gte, lte, or, desc, inArray } from "drizzle-orm";
@@ -155,6 +156,17 @@ export interface IStorage {
   createModerationEvent(event: InsertModerationEvent): Promise<ModerationEvent>;
   getModerationEventsByThread(threadId: number): Promise<ModerationEvent[]>;
   getAllModerationEvents(): Promise<ModerationEvent[]>;
+  
+  // Library Documents
+  getLibraryDocuments(): Promise<LibraryDocument[]>;
+  getLibraryDocument(docKey: string): Promise<LibraryDocument | undefined>;
+  upsertLibraryDocument(doc: InsertLibraryDocument): Promise<LibraryDocument>;
+  updateLibraryDocumentLocal(docKey: string, localPath: string, fileSize: number): Promise<LibraryDocument | undefined>;
+  markLibraryDocumentBroken(docKey: string, error: string): Promise<LibraryDocument | undefined>;
+  
+  // Trail Progress
+  getTrailProgress(userId: string, mapKey: string): Promise<TrailProgress | undefined>;
+  upsertTrailProgress(userId: string, mapKey: string, completedSubItems: string[]): Promise<TrailProgress>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -834,6 +846,57 @@ export class DatabaseStorage implements IStorage {
         .returning();
       return created;
     }
+  }
+
+  async getLibraryDocuments(): Promise<LibraryDocument[]> {
+    return db.select().from(libraryDocuments).orderBy(libraryDocuments.category, libraryDocuments.title);
+  }
+
+  async getLibraryDocument(docKey: string): Promise<LibraryDocument | undefined> {
+    const [doc] = await db.select().from(libraryDocuments).where(eq(libraryDocuments.docKey, docKey));
+    return doc || undefined;
+  }
+
+  async upsertLibraryDocument(doc: InsertLibraryDocument): Promise<LibraryDocument> {
+    const existing = await this.getLibraryDocument(doc.docKey);
+    if (existing) {
+      const [updated] = await db.update(libraryDocuments)
+        .set({ ...doc, updatedAt: new Date() })
+        .where(eq(libraryDocuments.docKey, doc.docKey))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db.insert(libraryDocuments).values(doc).returning();
+      return created;
+    }
+  }
+
+  async updateLibraryDocumentLocal(docKey: string, localPath: string, fileSize: number): Promise<LibraryDocument | undefined> {
+    const [updated] = await db.update(libraryDocuments)
+      .set({ 
+        localPath, 
+        fileSize, 
+        isLocal: true, 
+        isBroken: false, 
+        lastError: null,
+        syncedAt: new Date(),
+        updatedAt: new Date() 
+      })
+      .where(eq(libraryDocuments.docKey, docKey))
+      .returning();
+    return updated || undefined;
+  }
+
+  async markLibraryDocumentBroken(docKey: string, error: string): Promise<LibraryDocument | undefined> {
+    const [updated] = await db.update(libraryDocuments)
+      .set({ 
+        isBroken: true, 
+        lastError: error,
+        updatedAt: new Date() 
+      })
+      .where(eq(libraryDocuments.docKey, docKey))
+      .returning();
+    return updated || undefined;
   }
 }
 

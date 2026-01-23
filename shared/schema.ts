@@ -418,3 +418,29 @@ export const insertTrailProgressSchema = createInsertSchema(trailProgress).omit(
 });
 export type InsertTrailProgress = z.infer<typeof insertTrailProgressSchema>;
 export type TrailProgress = typeof trailProgress.$inferSelect;
+
+export const libraryDocuments = pgTable("library_documents", {
+  id: serial("id").primaryKey(),
+  docKey: text("doc_key").notNull().unique(),
+  title: text("title").notNull(),
+  category: text("category").notNull(),
+  filename: text("filename").notNull(),
+  sourceUrl: text("source_url"),
+  localPath: text("local_path"),
+  accessLevel: text("access_level").notNull().default("public"),
+  isLocal: boolean("is_local").notNull().default(false),
+  isBroken: boolean("is_broken").notNull().default(false),
+  lastError: text("last_error"),
+  fileSize: integer("file_size"),
+  syncedAt: timestamp("synced_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertLibraryDocumentSchema = createInsertSchema(libraryDocuments).omit({ 
+  id: true, 
+  createdAt: true,
+  updatedAt: true
+});
+export type InsertLibraryDocument = z.infer<typeof insertLibraryDocumentSchema>;
+export type LibraryDocument = typeof libraryDocuments.$inferSelect;

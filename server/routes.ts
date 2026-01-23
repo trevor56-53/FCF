@@ -1036,6 +1036,128 @@ export async function registerRoutes(
     }
   });
 
+  // Library Documents Management
+  const libraryDir = path.join(process.cwd(), "client", "public", "library");
+  
+  const libraryStorage = multer.diskStorage({
+    destination: (req, _file, cb) => {
+      const category = req.body.category || "misc";
+      const categoryDir = path.join(libraryDir, category);
+      if (!fs.existsSync(categoryDir)) {
+        fs.mkdirSync(categoryDir, { recursive: true });
+      }
+      cb(null, categoryDir);
+    },
+    filename: (req, file, cb) => {
+      const cleanName = file.originalname.replace(/[^a-zA-Z0-9.-]/g, '-');
+      cb(null, cleanName);
+    }
+  });
+
+  const libraryUpload = multer({
+    storage: libraryStorage,
+    limits: { fileSize: 20 * 1024 * 1024 },
+    fileFilter: (_req, file, cb) => {
+      if (file.mimetype === "application/pdf") {
+        cb(null, true);
+      } else {
+        cb(new Error("Only PDF files are allowed"));
+      }
+    }
+  });
+
+  app.get("/api/admin/library", requireRole(ROLE_LEVELS.SUPER_ADMIN), async (_req, res) => {
+    try {
+      const docs = await storage.getLibraryDocuments();
+      res.json(docs);
+    } catch (error) {
+      console.error("Error fetching library documents:", error);
+      res.status(500).json({ error: "Failed to fetch library documents" });
+    }
+  });
+
+  app.post("/api/admin/library/upload", requireRole(ROLE_LEVELS.SUPER_ADMIN), libraryUpload.single("file"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
+      const { docKey, title, category, sourceUrl, accessLevel } = req.body;
+      if (!docKey || !title || !category) {
+        return res.status(400).json({ error: "docKey, title, and category are required" });
+      }
+
+      const localPath = `/library/${category}/${req.file.filename}`;
+      
+      const doc = await storage.upsertLibraryDocument({
+        docKey,
+        title,
+        category,
+        filename: req.file.filename,
+        sourceUrl: sourceUrl || null,
+        localPath,
+        accessLevel: accessLevel || "public",
+        isLocal: true,
+        isBroken: false,
+        lastError: null,
+        fileSize: req.file.size,
+        syncedAt: new Date()
+      });
+
+      res.json(doc);
+    } catch (error) {
+      console.error("Error uploading library document:", error);
+      res.status(500).json({ error: "Failed to upload document" });
+    }
+  });
+
+  app.post("/api/admin/library/seed", requireRole(ROLE_LEVELS.SUPER_ADMIN), async (_req, res) => {
+    try {
+      const docsToSeed = [
+        { docKey: "d5", title: "Outstanding Service Award Application", category: "applications", filename: "FCF-Outstanding-Service-Award-Application.pdf", sourceUrl: "https://www.nationalfcf.com/files/applications/FCF%20Outstanding%20Service%20Award%20Application.pdf", accessLevel: "public" },
+        { docKey: "d6", title: "Flame of Honor Application", category: "applications", filename: "Flame-of-Honor-Application.pdf", sourceUrl: "https://www.nationalfcf.com/files/applications/Flame%20of%20Honor%20Application.pdf", accessLevel: "public" },
+        { docKey: "d7", title: "Flame of Honor Policies & Procedures", category: "applications", filename: "7.4-Flame-of-Honor-Policies-and-Procedures.pdf", sourceUrl: "https://www.nationalfcf.com/files/applications/7.4%20Flame%20of%20Honor%20Policies%20and%20Procedures.pdf", accessLevel: "public" },
+        { docKey: "d15", title: "Junior Field Advisor Application (2015)", category: "junior-field-advisor", filename: "8.10-Junior-Field-Advisor-Application-2015.pdf", sourceUrl: "https://www.nationalfcf.com/files/applications/8.10%20Junior%20Field%20Advisor%20Application%202015.pdf", accessLevel: "restricted_high" },
+        { docKey: "d17", title: "Colonial Outfit Judging Form", category: "outfit-judging", filename: "Colonial-OJF.pdf", sourceUrl: "https://www.nationalfcf.com/files/outfit/Colonial%20OJF.pdf", accessLevel: "restricted_high" },
+        { docKey: "d18", title: "Long Hunter Outfit Judging Form", category: "outfit-judging", filename: "Long-Hunter-OJF.pdf", sourceUrl: "https://www.nationalfcf.com/files/outfit/Long%20Hunter%20OJF.pdf", accessLevel: "restricted_high" },
+        { docKey: "d19", title: "Military Outfit Judging Form", category: "outfit-judging", filename: "Military-OJF.pdf", sourceUrl: "https://www.nationalfcf.com/files/outfit/Military%20OJF.pdf", accessLevel: "restricted_high" },
+        { docKey: "d20", title: "Mountain Man Outfit Judging Form", category: "outfit-judging", filename: "Mountainman-OJF.pdf", sourceUrl: "https://www.nationalfcf.com/files/outfit/Mountainman%20OJF.pdf", accessLevel: "restricted_high" },
+        { docKey: "d21", title: "Professional Outfit Judging Form", category: "outfit-judging", filename: "Professional-OJF.pdf", sourceUrl: "https://www.nationalfcf.com/files/outfit/Professional%20OJF.pdf", accessLevel: "restricted_high" },
+        { docKey: "d22", title: "Taos Outfit Judging Form", category: "outfit-judging", filename: "Taos-OJF.pdf", sourceUrl: "https://www.nationalfcf.com/files/outfit/Taos%20OJF.pdf", accessLevel: "restricted_high" },
+        { docKey: "d23", title: "Voyager Outfit Judging Form", category: "outfit-judging", filename: "Voyager-OJF.pdf", sourceUrl: "https://www.nationalfcf.com/files/outfit/Voyager%20OJF.pdf", accessLevel: "restricted_high" },
+        { docKey: "d24", title: "Black Powder & Archery Target (2021)", category: "misc", filename: "Black-Powder-Archery-Target-v2021.pdf", sourceUrl: "https://www.nationalfcf.com/files/misc/Black%20Powder%20-%20Archery%20Target%20v2021.pdf", accessLevel: "restricted_high" },
+        { docKey: "d25", title: "Campsite Judging Form", category: "misc", filename: "Campsite-Judging-Form.pdf", sourceUrl: "https://www.nationalfcf.com/files/misc/Campsite%20Judging%20Form.pdf", accessLevel: "restricted_high" },
+        { docKey: "d26", title: "Cooking Competition Score Sheet", category: "misc", filename: "Cooking-Competition-Score-Sheet.pdf", sourceUrl: "https://www.nationalfcf.com/files/misc/Cooking%20Competition%20Score%20Sheet.pdf", accessLevel: "restricted_high" },
+        { docKey: "d27", title: "Knife & Blackpowder Permission Form", category: "misc", filename: "Knife-and-Blackpowder-Permission-Form.pdf", sourceUrl: "https://www.nationalfcf.com/files/misc/Knife%20and%20Blackpowder%20Permission%20Form.pdf", accessLevel: "restricted_high" },
+        { docKey: "d28", title: "Frontier Trek Requirements (2024)", category: "misc", filename: "Frontier-Trek-Requirements-2024.pdf", sourceUrl: "https://www.nationalfcf.com/files/trek/Frontier%20Trek%20Requirements%20revised%204%20July%202024.pdf", accessLevel: "restricted_high" }
+      ];
+
+      const results = [];
+      for (const doc of docsToSeed) {
+        const localPath = `/library/${doc.category}/${doc.filename}`;
+        const fullPath = path.join(libraryDir, doc.category, doc.filename);
+        const isLocal = fs.existsSync(fullPath);
+        const fileSize = isLocal ? fs.statSync(fullPath).size : null;
+        
+        const result = await storage.upsertLibraryDocument({
+          ...doc,
+          localPath,
+          isLocal,
+          isBroken: !isLocal,
+          lastError: isLocal ? null : "File not uploaded yet",
+          fileSize,
+          syncedAt: isLocal ? new Date() : null
+        });
+        results.push(result);
+      }
+
+      res.json({ seeded: results.length, documents: results });
+    } catch (error) {
+      console.error("Error seeding library documents:", error);
+      res.status(500).json({ error: "Failed to seed library documents" });
+    }
+  });
+
   function trappersStatus(totalApprovedPoints: number) {
     const COMPANY = 20;
     const BOURGEOIS = 60;

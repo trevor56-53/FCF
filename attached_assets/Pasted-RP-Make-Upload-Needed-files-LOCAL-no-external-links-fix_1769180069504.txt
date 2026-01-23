@@ -1,0 +1,70 @@
+RP — Make “Upload Needed” files LOCAL (no external links) + fix the ones that fail
+
+GOAL:
+Stop using external links. Download the NationalFCF PDFs and host them inside OUR app so it works even if their site is down.
+Also: some downloads fail right now — detect which ones fail and fix with better download logic.
+
+SOURCE URLS (NationalFCF):
+(Outfit forms)
+- Colonial: https://www.nationalfcf.com/files/outfit/Colonial%20OJF.pdf
+- Long Hunter: https://www.nationalfcf.com/files/outfit/Long%20Hunter%20OJF.pdf
+- Military: https://www.nationalfcf.com/files/outfit/Military%20OJF.pdf
+- Mountainman: https://www.nationalfcf.com/files/outfit/Mountainman%20OJF.pdf
+- Professional: https://www.nationalfcf.com/files/outfit/Professional%20OJF.pdf
+- Taos: https://www.nationalfcf.com/files/outfit/Taos%20OJF.pdf
+- Voyager: https://www.nationalfcf.com/files/outfit/Voyager%20OJF.pdf
+
+(Misc)
+- Black Powder & Archery Target v2021: https://www.nationalfcf.com/files/misc/Black%20Powder%20-%20Archery%20Target%20v2021.pdf
+- Campsite Judging Form: https://www.nationalfcf.com/files/misc/Campsite%20Judging%20Form.pdf
+- Cooking Competition Score Sheet: https://www.nationalfcf.com/files/misc/Cooking%20Competition%20Score%20Sheet.pdf
+- Knife & Blackpowder Permission Form: https://www.nationalfcf.com/files/misc/Knife%20and%20Blackpowder%20Permission%20Form.pdf
+
+(Trek)
+- Frontier Trek Requirements (revised 4 July 2024):
+  https://www.nationalfcf.com/files/trek/Frontier%20Trek%20Requirements%20revised%204%20July%202024.pdf
+
+(If you already have the “Applications Upload needed” ones, include them too)
+
+WHAT TO CHANGE (THIS IS THE IMPORTANT PART):
+1) Create/Update a script: scripts/syncNationalFcfToLocal.(js/ts)
+   - For each item:
+     a) download server-side (NOT browser-side)
+     b) follow redirects
+     c) set headers:
+        User-Agent: Mozilla/5.0
+        Accept: application/pdf,*/*
+     d) verify response:
+        - status 200
+        - content-type includes "pdf" OR file signature starts with "%PDF"
+        - file size > 10KB
+     e) write file into /public/library/<category>/
+     f) if download fails, retry 3 times with backoff (1s, 3s, 8s)
+     g) if still fails, mark item in DB as:
+        is_broken=true and store last_error
+
+2) DB rules:
+   - Keep source_url for reference, but the app MUST use local_path for open/download.
+   - Set:
+     local_path = "/library/<category>/<filename>.pdf"
+     link_type = "local"
+     is_external = false
+
+3) UI rules:
+   - “Open / Copy Link / Download” buttons must point to local_path ONLY.
+   - Copy Link copies: https://YOUR_DOMAIN + local_path
+
+4) Access rules (must match my earlier requirements):
+   - Applications = PUBLIC
+   - Junior Field Advisor + Outfit Judging + Misc = restricted_high (territory/chapter/national only)
+
+5) Add a “Library Health” admin page:
+   - shows broken items + last_error + a “Retry Sync” button
+
+OUTPUT AFTER RUN:
+Print a table:
+title | source_status | saved_local | bytes | db_status | error(if any)
+
+ACCEPTANCE TEST:
+- Turn off wifi or simulate their site down: my PDFs still open from my domain
+- The “some don’t work” items show as broken with error details and can be retried

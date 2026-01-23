@@ -1,0 +1,162 @@
+[
+  {
+    "title": "Outstanding Service Award Application",
+    "sourceUrl": "https://www.nationalfcf.com/files/applications/FCF%20Outstanding%20Service%20Award%20Application.pdf",
+    "localPath": "/library/applications/FCF-Outstanding-Service-Award-Application.pdf",
+    "category": "applications",
+    "accessLevel": "public",
+    "success": false,
+    "bytes": 0,
+    "error": "read ECONNRESET"
+  },
+  {
+    "title": "Flame of Honor Application",
+    "sourceUrl": "https://www.nationalfcf.com/files/applications/Flame%20of%20Honor%20Application.pdf",
+    "localPath": "/library/applications/Flame-of-Honor-Application.pdf",
+    "category": "applications",
+    "accessLevel": "public",
+    "success": false,
+    "bytes": 0,
+    "error": "read ECONNRESET"
+  },
+  {
+    "title": "Flame of Honor Policies & Procedures",
+    "sourceUrl": "https://www.nationalfcf.com/files/applications/7.4%20Flame%20of%20Honor%20Policies%20and%20Procedures.pdf",
+    "localPath": "/library/applications/7.4-Flame-of-Honor-Policies-and-Procedures.pdf",
+    "category": "applications",
+    "accessLevel": "public",
+    "success": false,
+    "bytes": 0,
+    "error": "read ECONNRESET"
+  },
+  {
+    "title": "Junior Field Advisor Application (2015)",
+    "sourceUrl": "https://www.nationalfcf.com/files/applications/8.10%20Junior%20Field%20Advisor%20Application%202015.pdf",
+    "localPath": "/library/junior-field-advisor/8.10-Junior-Field-Advisor-Application-2015.pdf",
+    "category": "junior-field-advisor",
+    "accessLevel": "restricted_high",
+    "success": false,
+    "bytes": 0,
+    "error": "read ECONNRESET"
+  },
+  {
+    "title": "Colonial Outfit Judging Form",
+    "sourceUrl": "https://www.nationalfcf.com/files/outfit/Colonial%20OJF.pdf",
+    "localPath": "/library/outfit-judging/Colonial-OJF.pdf",
+    "category": "outfit-judging",
+    "accessLevel": "restricted_high",
+    "success": false,
+    "bytes": 0,
+    "error": "read ECONNRESET"
+  },
+  {
+    "title": "Long Hunter Outfit Judging Form",
+    "sourceUrl": "https://www.nationalfcf.com/files/outfit/Long%20Hunter%20OJF.pdf",
+    "localPath": "/library/outfit-judging/Long-Hunter-OJF.pdf",
+    "category": "outfit-judging",
+    "accessLevel": "restricted_high",
+    "success": false,
+    "bytes": 0,
+    "error": "read ECONNRESET"
+  },
+  {
+    "title": "Military Outfit Judging Form",
+    "sourceUrl": "https://www.nationalfcf.com/files/outfit/Military%20OJF.pdf",
+    "localPath": "/library/outfit-judging/Military-OJF.pdf",
+    "category": "outfit-judging",
+    "accessLevel": "restricted_high",
+    "success": false,
+    "bytes": 0,
+    "error": "read ECONNRESET"
+  },
+  {
+    "title": "Mountain Man Outfit Judging Form",
+    "sourceUrl": "https://www.nationalfcf.com/files/outfit/Mountainman%20OJF.pdf",
+    "localPath": "/library/outfit-judging/Mountainman-OJF.pdf",
+    "category": "outfit-judging",
+    "accessLevel": "restricted_high",
+    "success": false,
+    "bytes": 0,
+    "error": "read ECONNRESET"
+  },
+  {
+    "title": "Professional Outfit Judging Form",
+    "sourceUrl": "https://www.nationalfcf.com/files/outfit/Professional%20OJF.pdf",
+    "localPath": "/library/outfit-judging/Professional-OJF.pdf",
+    "category": "outfit-judging",
+    "accessLevel": "restricted_high",
+    "success": false,
+    "bytes": 0,
+    "error": "read ECONNRESET"
+  },
+  {
+    "title": "Taos Outfit Judging Form",
+    "sourceUrl": "https://www.nationalfcf.com/files/outfit/Taos%20OJF.pdf",
+    "localPath": "/library/outfit-judging/Taos-OJF.pdf",
+    "category": "outfit-judging",
+    "accessLevel": "restricted_high",
+    "success": false,
+    "bytes": 0,
+    "error": "read ECONNRESET"
+  },
+  {
+    "title": "Voyager Outfit Judging Form",
+    "sourceUrl": "https://www.nationalfcf.com/files/outfit/Voyager%20OJF.pdf",
+    "localPath": "/library/outfit-judging/Voyager-OJF.pdf",
+    "category": "outfit-judging",
+    "accessLevel": "restricted_high",
+    "success": false,
+    "bytes": 0,
+    "error": "read ECONNRESET"
+  },
+  {
+    "title": "Black Powder & Archery Target (2021)",
+    "sourceUrl": "https://www.nationalfcf.com/files/misc/Black%20Powder%20-%20Archery%20Target%20v2021.pdf",
+    "localPath": "/library/misc/Black-Powder-Archery-Target-v2021.pdf",
+    "category": "misc",
+    "accessLevel": "restricted_high",
+    "success": false,
+    "bytes": 0,
+    "error": "read ECONNRESET"
+  },
+  {
+    "title": "Campsite Judging Form",
+    "sourceUrl": "https://www.nationalfcf.com/files/misc/Campsite%20Judging%20Form.pdf",
+    "localPath": "/library/misc/Campsite-Judging-Form.pdf",
+    "category": "misc",
+    "accessLevel": "restricted_high",
+    "success": false,
+    "bytes": 0,
+    "error": "read ECONNRESET"
+  },
+  {
+    "title": "Cooking Competition Score Sheet",
+    "sourceUrl": "https://www.nationalfcf.com/files/misc/Cooking%20Competition%20Score%20Sheet.pdf",
+    "localPath": "/library/misc/Cooking-Competition-Score-Sheet.pdf",
+    "category": "misc",
+    "accessLevel": "restricted_high",
+    "success": false,
+    "bytes": 0,
+    "error": "read ECONNRESET"
+  },
+  {
+    "title": "Knife & Blackpowder Permission Form",
+    "sourceUrl": "https://www.nationalfcf.com/files/misc/Knife%20and%20Blackpowder%20Permission%20Form.pdf",
+    "localPath": "/library/misc/Knife-and-Blackpowder-Permission-Form.pdf",
+    "category": "misc",
+    "accessLevel": "restricted_high",
+    "success": false,
+    "bytes": 0,
+    "error": "read ECONNRESET"
+  },
+  {
+    "title": "Frontier Trek Requirements (2024)",
+    "sourceUrl": "https://www.nationalfcf.com/files/trek/Frontier%20Trek%20Requirements%20revised%204%20July%202024.pdf",
+    "localPath": "/library/misc/Frontier-Trek-Requirements-2024.pdf",
+    "category": "misc",
+    "accessLevel": "restricted_high",
+    "success": false,
+    "bytes": 0,
+    "error": "read ECONNRESET"
+  }
+]
