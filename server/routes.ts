@@ -1939,5 +1939,71 @@ export async function registerRoutes(
     }
   });
 
+  // Trail Progress API - per-user advancement tracking
+  app.get("/api/trail-progress/:mapKey", requireRole(2), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const mapKey = req.params.mapKey;
+      
+      if (!["frontiersman", "buckskin", "wilderness"].includes(mapKey)) {
+        return res.status(400).json({ error: "Invalid map key" });
+      }
+      
+      const progress = await storage.getTrailProgress(currentUser.id, mapKey);
+      res.json({ 
+        mapKey, 
+        completedSubItems: progress ? (progress.completedSubItems as string[]) : [] 
+      });
+    } catch (error) {
+      console.error("Error fetching trail progress:", error);
+      res.status(500).json({ error: "Failed to fetch trail progress" });
+    }
+  });
+
+  app.get("/api/trail-progress", requireRole(2), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const allProgress = await storage.getAllTrailProgressForUser(currentUser.id);
+      
+      const result: Record<string, string[]> = {};
+      for (const p of allProgress) {
+        result[p.mapKey] = p.completedSubItems as string[];
+      }
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching all trail progress:", error);
+      res.status(500).json({ error: "Failed to fetch trail progress" });
+    }
+  });
+
+  app.post("/api/trail-progress/:mapKey", requireRole(2), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const mapKey = req.params.mapKey;
+      
+      if (!["frontiersman", "buckskin", "wilderness"].includes(mapKey)) {
+        return res.status(400).json({ error: "Invalid map key" });
+      }
+      
+      const { completedSubItems } = req.body;
+      if (!Array.isArray(completedSubItems)) {
+        return res.status(400).json({ error: "completedSubItems must be an array" });
+      }
+      
+      // Validate all items are strings
+      const validItems = completedSubItems.filter(item => typeof item === "string");
+      
+      const progress = await storage.upsertTrailProgress(currentUser.id, mapKey, validItems);
+      res.json({ 
+        mapKey, 
+        completedSubItems: progress.completedSubItems as string[] 
+      });
+    } catch (error) {
+      console.error("Error saving trail progress:", error);
+      res.status(500).json({ error: "Failed to save trail progress" });
+    }
+  });
+
   return httpServer;
 }

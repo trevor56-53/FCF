@@ -400,3 +400,19 @@ export const insertModerationEventSchema = createInsertSchema(moderationEvents).
 });
 export type InsertModerationEvent = z.infer<typeof insertModerationEventSchema>;
 export type ModerationEvent = typeof moderationEvents.$inferSelect;
+
+// Trail Progress - per user advancement tracking
+export const trailProgress = pgTable("trail_progress", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  mapKey: text("map_key").notNull(), // frontiersman, buckskin, wilderness
+  completedSubItems: jsonb("completed_sub_items").notNull().default([]),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertTrailProgressSchema = createInsertSchema(trailProgress).omit({ 
+  id: true, 
+  updatedAt: true
+});
+export type InsertTrailProgress = z.infer<typeof insertTrailProgressSchema>;
+export type TrailProgress = typeof trailProgress.$inferSelect;

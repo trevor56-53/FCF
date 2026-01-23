@@ -49,10 +49,11 @@ export default function ServiceTracker() {
   const [form, setForm] = useState({
     date: new Date().toISOString().slice(0, 10),
     hours: "",
-    points: "",
     description: "",
     category: "Service",
   });
+
+  const categoryOptions = ["Service", "Community", "Outpost", "Church"];
 
   const { data: entriesData, isLoading: entriesLoading } = useQuery<{ entries: ServiceEntry[] }>({
     queryKey: ["/api/service/entries"],
@@ -72,7 +73,7 @@ export default function ServiceTracker() {
         body: JSON.stringify({
           ...data,
           hours: Number(data.hours || 0),
-          points: Number(data.points || 0),
+          points: 0,
         }),
       });
       if (!res.ok) throw new Error("Failed to create entry");
@@ -81,7 +82,7 @@ export default function ServiceTracker() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/service/entries"] });
       queryClient.invalidateQueries({ queryKey: ["/api/service/summary"] });
-      setForm((f) => ({ ...f, hours: "", points: "", description: "" }));
+      setForm((f) => ({ ...f, hours: "", description: "" }));
       toast({ title: "Entry saved", description: "Your service entry has been logged." });
     },
     onError: () => {
@@ -140,11 +141,11 @@ export default function ServiceTracker() {
 
   const progress = useMemo(() => {
     if (!trappers || !totals) return null;
-    const approved = Number(totals.approvedPoints || 0);
+    const approved = Number(totals.approvedHours || 0);
     const nextAt = Number(trappers.nextAt || 0);
     if (!nextAt) return { pct: 0, label: "" };
     const pct = Math.max(0, Math.min(100, Math.round((approved / nextAt) * 100)));
-    return { pct, label: `${approved} / ${nextAt} points` };
+    return { pct, label: `${approved} / ${nextAt} hours` };
   }, [totals, trappers]);
 
   const canVerify = user && user.role >= 3;
@@ -187,16 +188,8 @@ export default function ServiceTracker() {
                         <span className="font-semibold text-green-400" data-testid="text-approved-hours">{totals?.approvedHours || 0}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span>Approved Points:</span>
-                        <span className="font-semibold text-green-400" data-testid="text-approved-points">{totals?.approvedPoints || 0}</span>
-                      </div>
-                      <div className="flex justify-between">
                         <span>Pending Hours:</span>
                         <span className="font-semibold text-yellow-400" data-testid="text-pending-hours">{totals?.pendingHours || 0}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Pending Points:</span>
-                        <span className="font-semibold text-yellow-400" data-testid="text-pending-points">{totals?.pendingPoints || 0}</span>
                       </div>
                     </CardContent>
                   </Card>
@@ -240,7 +233,7 @@ export default function ServiceTracker() {
                 </CardHeader>
                 <CardContent>
                   <TrappersBrigadeMap 
-                    approvedPoints={totals?.approvedPoints || 0}
+                    approvedPoints={totals?.approvedHours || 0}
                     currentLevel={trappers?.level || "Starting Out"}
                     nextAt={trappers?.nextAt || 20}
                   />
@@ -256,7 +249,7 @@ export default function ServiceTracker() {
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleSubmit} className="grid gap-4">
-                    <div className="grid md:grid-cols-4 gap-4">
+                    <div className="grid md:grid-cols-3 gap-4">
                       <div>
                         <Label className="text-stone-300">Date</Label>
                         <Input
@@ -280,25 +273,24 @@ export default function ServiceTracker() {
                         />
                       </div>
                       <div>
-                        <Label className="text-stone-300">Points</Label>
-                        <Input
-                          type="number"
-                          step="1"
-                          min="0"
-                          value={form.points}
-                          onChange={(e) => setForm({ ...form, points: e.target.value })}
-                          className="bg-stone-800 border-stone-700 text-stone-100"
-                          data-testid="input-service-points"
-                        />
-                      </div>
-                      <div>
                         <Label className="text-stone-300">Category</Label>
-                        <Input
-                          value={form.category}
-                          onChange={(e) => setForm({ ...form, category: e.target.value })}
-                          className="bg-stone-800 border-stone-700 text-stone-100"
-                          data-testid="input-service-category"
-                        />
+                        <div className="flex gap-2 flex-wrap">
+                          {categoryOptions.map((cat) => (
+                            <button
+                              key={cat}
+                              type="button"
+                              onClick={() => setForm({ ...form, category: cat })}
+                              className={`px-3 py-2 rounded-md text-sm font-medium transition-all ${
+                                form.category === cat
+                                  ? "bg-amber-600 text-white"
+                                  : "bg-stone-800 text-stone-400 hover:bg-stone-700 border border-stone-600"
+                              }`}
+                              data-testid={`button-category-${cat.toLowerCase()}`}
+                            >
+                              {cat}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
                     <div>

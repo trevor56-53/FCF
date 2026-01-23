@@ -8,40 +8,48 @@ import heroImage from "@assets/generated_images/dark_forest_campfire_scene_with_
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { canAccess } from "@shared/permissions";
+import { useQuery } from "@tanstack/react-query";
 
 type MapKey = "frontiersman" | "buckskin" | "wilderness";
 
-function isMapComplete(mapKey: MapKey): boolean {
-  const storageKey = `fcf_${mapKey}_progress`;
-  const saved = localStorage.getItem(storageKey);
-  if (!saved) return false;
-  const progress = JSON.parse(saved);
-  const map = advancementMaps[mapKey];
-  return map.steps.every(s => progress.includes(s.id));
-}
-
-function isMapUnlocked(mapKey: MapKey): boolean {
-  const map = advancementMaps[mapKey];
-  if (!map.gate) return true;
-  return isMapComplete(map.gate.requiresAchievement as MapKey);
-}
-
-function getCompletedCount(mapKey: MapKey): number {
-  const storageKey = `fcf_${mapKey}_progress`;
-  const saved = localStorage.getItem(storageKey);
-  if (!saved) return 0;
-  return JSON.parse(saved).length;
-}
-
 export default function Trail() {
-  const [, setRefresh] = useState(0);
   const { user } = useAuth();
   const userLevel = user?.role ?? 1;
   const isLeader = canAccess(userLevel, "CHAPTER_DASHBOARD");
 
-  useEffect(() => {
-    setRefresh(n => n + 1);
-  }, []);
+  // Fetch all trail progress from database
+  const { data: allProgress } = useQuery<Record<string, string[]>>({
+    queryKey: ["/api/trail-progress"],
+    queryFn: async () => {
+      const res = await fetch("/api/trail-progress", { credentials: "include" });
+      if (!res.ok) return {};
+      return res.json();
+    },
+    enabled: !!user
+  });
+
+  function isMapComplete(mapKey: MapKey): boolean {
+    const progress = allProgress?.[mapKey] || [];
+    const map = advancementMaps[mapKey];
+    const allSubItems = map.steps.flatMap(s => s.subItems.map(sub => sub.id));
+    return allSubItems.every(id => progress.includes(id));
+  }
+
+  function isMapUnlocked(mapKey: MapKey): boolean {
+    const map = advancementMaps[mapKey];
+    if (!map.gate) return true;
+    return isMapComplete(map.gate.requiresAchievement as MapKey);
+  }
+
+  function getCompletedCount(mapKey: MapKey): number {
+    const progress = allProgress?.[mapKey] || [];
+    return progress.length;
+  }
+
+  function getTotalSubItems(mapKey: MapKey): number {
+    const map = advancementMaps[mapKey];
+    return map.steps.flatMap(s => s.subItems).length;
+  }
 
   const maps: MapKey[] = ["frontiersman", "buckskin", "wilderness"];
 
@@ -72,7 +80,7 @@ export default function Trail() {
               const unlocked = isMapUnlocked(mapKey);
               const complete = isMapComplete(mapKey);
               const completedCount = getCompletedCount(mapKey);
-              const totalSteps = map.steps.length;
+              const totalItems = getTotalSubItems(mapKey);
 
               return (
                 <Link key={mapKey} href={user ? `/trail/${mapKey}` : `/trail/${mapKey}?preview=true`}>
@@ -118,12 +126,12 @@ export default function Trail() {
 
                       <div className="flex items-center justify-between">
                         <div className="text-sm text-gray-400">
-                          {completedCount} / {totalSteps} steps
+                          {completedCount} / {totalItems} items
                         </div>
                         <div className="h-2 flex-1 mx-3 bg-gray-800 rounded-full overflow-hidden">
                           <div
                             className={`h-full transition-all duration-500 ${complete ? "bg-green-500" : "bg-amber-500"}`}
-                            style={{ width: `${(completedCount / totalSteps) * 100}%` }}
+                            style={{ width: `${totalItems > 0 ? (completedCount / totalItems) * 100 : 0}%` }}
                           />
                         </div>
                         <ChevronRight className={`w-5 h-5 ${unlocked ? "text-amber-500" : "text-gray-600"}`} />

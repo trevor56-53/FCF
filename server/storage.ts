@@ -20,7 +20,8 @@ import {
   mentorAssignments, type MentorAssignment, type InsertMentorAssignment,
   messageThreads, type MessageThread, type InsertMessageThread,
   messages, type Message, type InsertMessage,
-  moderationEvents, type ModerationEvent, type InsertModerationEvent
+  moderationEvents, type ModerationEvent, type InsertModerationEvent,
+  trailProgress, type TrailProgress, type InsertTrailProgress
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, gte, lte, or, desc, inArray } from "drizzle-orm";
@@ -791,6 +792,34 @@ export class DatabaseStorage implements IStorage {
 
   async getAllModerationEvents(): Promise<ModerationEvent[]> {
     return db.select().from(moderationEvents).orderBy(desc(moderationEvents.createdAt));
+  }
+
+  // Trail Progress - per user advancement tracking
+  async getTrailProgress(userId: string, mapKey: string): Promise<TrailProgress | undefined> {
+    const [progress] = await db.select().from(trailProgress).where(
+      and(eq(trailProgress.userId, userId), eq(trailProgress.mapKey, mapKey))
+    );
+    return progress || undefined;
+  }
+
+  async getAllTrailProgressForUser(userId: string): Promise<TrailProgress[]> {
+    return db.select().from(trailProgress).where(eq(trailProgress.userId, userId));
+  }
+
+  async upsertTrailProgress(userId: string, mapKey: string, completedSubItems: string[]): Promise<TrailProgress> {
+    const existing = await this.getTrailProgress(userId, mapKey);
+    if (existing) {
+      const [updated] = await db.update(trailProgress)
+        .set({ completedSubItems, updatedAt: new Date() })
+        .where(and(eq(trailProgress.userId, userId), eq(trailProgress.mapKey, mapKey)))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db.insert(trailProgress)
+        .values({ userId, mapKey, completedSubItems })
+        .returning();
+      return created;
+    }
   }
 }
 

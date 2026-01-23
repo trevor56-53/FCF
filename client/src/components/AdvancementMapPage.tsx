@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Lock, Circle, X, Upload, ChevronDown, ChevronUp, ArrowLeft, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { advancementMaps, markerPositions, MapStep, SubItem } from "@/config/advancementMaps";
@@ -15,10 +15,10 @@ interface Props {
 export function AdvancementMapPage({ mapKey }: Props) {
   const { user } = useAuth();
   const [, navigate] = useLocation();
+  const queryClient = useQueryClient();
   const mapConfig = advancementMaps[mapKey];
   const positions = markerPositions[mapKey];
 
-  const [completedSubItems, setCompletedSubItems] = useState<string[]>([]);
   const [selectedStep, setSelectedStep] = useState<MapStep | null>(null);
   const [expandedSteps, setExpandedSteps] = useState<string[]>([]);
 
@@ -34,31 +34,50 @@ export function AdvancementMapPage({ mapKey }: Props) {
     enabled: !!user
   });
 
-  const storageKey = `fcf_${mapKey}_progress_v2`;
+  // Fetch all trail progress from database
+  const { data: allProgress } = useQuery<Record<string, string[]>>({
+    queryKey: ["/api/trail-progress"],
+    queryFn: async () => {
+      const res = await fetch("/api/trail-progress", { credentials: "include" });
+      if (!res.ok) return {};
+      return res.json();
+    },
+    enabled: !!user
+  });
 
-  useEffect(() => {
-    const saved = localStorage.getItem(storageKey);
-    if (saved) {
-      setCompletedSubItems(JSON.parse(saved));
+  const completedSubItems = allProgress?.[mapKey] || [];
+
+  // Save progress mutation
+  const saveProgressMutation = useMutation({
+    mutationFn: async (newItems: string[]) => {
+      const res = await fetch(`/api/trail-progress/${mapKey}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ completedSubItems: newItems })
+      });
+      if (!res.ok) throw new Error("Failed to save progress");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/trail-progress"] });
     }
-  }, [storageKey]);
+  });
 
   const isGateLocked = (): boolean => {
     if (!mapConfig.gate) return false;
-    const requiredKey = `fcf_${mapConfig.gate.requiresAchievement}_progress_v2`;
-    const saved = localStorage.getItem(requiredKey);
-    if (!saved) return true;
-    const progress = JSON.parse(saved);
-    const requiredMap = advancementMaps[mapConfig.gate.requiresAchievement];
+    const requiredMapKey = mapConfig.gate.requiresAchievement;
+    const requiredProgress = allProgress?.[requiredMapKey] || [];
+    const requiredMap = advancementMaps[requiredMapKey];
     const allSubItems = requiredMap.steps.flatMap(s => s.subItems.map(sub => sub.id));
-    return !allSubItems.every(id => progress.includes(id));
+    return !allSubItems.every(id => requiredProgress.includes(id));
   };
 
   const meetsServiceRequirement = (subItem: SubItem): boolean => {
     if (subItem.type !== "serviceGate") return true;
     if (!serviceSummary) return false;
-    const approvedPoints = serviceSummary.totals?.approvedPoints || 0;
-    return approvedPoints >= (subItem.requiredPointsMin || 0);
+    const approvedHours = serviceSummary.totals?.approvedHours || 0;
+    return approvedHours >= ((subItem as any).requiredHoursMin || subItem.requiredPointsMin || 0);
   };
 
   const isStepComplete = (step: MapStep): boolean => {
@@ -96,8 +115,9 @@ export function AdvancementMapPage({ mapKey }: Props) {
     } else {
       newItems = [...completedSubItems, id];
     }
-    setCompletedSubItems(newItems);
-    localStorage.setItem(storageKey, JSON.stringify(newItems));
+    
+    // Save to database
+    saveProgressMutation.mutate(newItems);
     
     const allSubItems = mapConfig.steps.flatMap(s => s.subItems.map(sub => sub.id));
     const allComplete = allSubItems.every(id => newItems.includes(id));
