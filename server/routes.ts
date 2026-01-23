@@ -989,6 +989,53 @@ export async function registerRoutes(
     }
   });
 
+  // ============ SITE IMAGE UPLOAD ============
+  const uploadsDir = path.resolve(process.cwd(), "client", "public", "uploads");
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+  }
+
+  const siteImageStorage = multer.diskStorage({
+    destination: (_req, _file, cb) => {
+      cb(null, uploadsDir);
+    },
+    filename: (_req, _file, cb) => {
+      cb(null, "site-hero.jpg");
+    }
+  });
+
+  const siteImageUpload = multer({
+    storage: siteImageStorage,
+    limits: { fileSize: 5 * 1024 * 1024 },
+    fileFilter: (_req, file, cb) => {
+      const allowed = ["image/jpeg", "image/png", "image/webp"];
+      if (allowed.includes(file.mimetype)) {
+        cb(null, true);
+      } else {
+        cb(new Error("Only JPEG, PNG, and WebP images are allowed"));
+      }
+    }
+  });
+
+  app.post("/api/admin/site-image", requireRole(ROLE_LEVELS.SUPER_ADMIN), siteImageUpload.single("image"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No image file provided" });
+      }
+
+      const settings = await storage.getSiteSettings();
+      if (settings) {
+        const updated = await storage.updateSiteImageVersion(Date.now());
+        res.json(updated);
+      } else {
+        res.status(500).json({ error: "Site settings not configured" });
+      }
+    } catch (error) {
+      console.error("Error uploading site image:", error);
+      res.status(500).json({ error: "Failed to upload site image" });
+    }
+  });
+
   function trappersStatus(totalApprovedPoints: number) {
     const COMPANY = 20;
     const BOURGEOIS = 60;

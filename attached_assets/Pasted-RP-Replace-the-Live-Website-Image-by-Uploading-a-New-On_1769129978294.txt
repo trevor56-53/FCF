@@ -1,0 +1,108 @@
+RP — Replace the Live Website Image by Uploading a New One (Admin Only)
+
+YOU ARE REPLIT AGENT. Implement this exactly.
+
+GOAL
+When I upload an image in the admin page, it should REPLACE the image shown on the public website.
+It must persist (not just preview). It must work on the live domain.
+It must avoid browser cache issues.
+
+ASSUMPTIONS
+- This project has a Node/Express backend (or add one if missing).
+- The site can serve static files from a /public folder.
+- If RBAC exists, use it. If not, gate uploads behind a simple ADMIN_EMAILS env var.
+
+WHAT TO BUILD (HIGH LEVEL)
+1) A single “public image slot” stored at a fixed path:
+   /public/uploads/site-hero.jpg
+   (always overwrite this same filename on every upload)
+
+2) A settings source that returns:
+   - siteHeroImagePath: "/uploads/site-hero.jpg"
+   - siteHeroImageVersion: a timestamp number used to bust cache
+
+3) A public image component that loads:
+   "/uploads/site-hero.jpg?v=<siteHeroImageVersion>"
+
+4) An admin UI page with an upload control that POSTs the image and refreshes settings.
+
+DEPENDENCIES
+- Install multer
+
+DATA STORAGE (versioning)
+- Create a tiny JSON file for settings: /data/site-settings.json
+  Example:
+  {
+    "siteHeroImagePath": "/uploads/site-hero.jpg",
+    "siteHeroImageVersion": 1700000000000
+  }
+- Ensure /data exists (create if missing).
+- When uploading, update siteHeroImageVersion = Date.now()
+
+BACKEND IMPLEMENTATION DETAILS
+A) Static hosting
+- Ensure Express serves:
+  app.use(express.static(path.join(__dirname, "public")));
+
+B) Settings endpoints
+- GET /api/site-settings
+  Returns the JSON settings file (create defaults if missing).
+
+C) Upload endpoint
+- POST /api/admin/site-image
+  - multipart/form-data field name: "image"
+  - Only accept: image/jpeg, image/png, image/webp
+  - Max 5MB
+  - Save/overwrite to: /public/uploads/site-hero.jpg
+  - Update /data/site-settings.json version timestamp
+  - Respond with updated settings JSON
+  - If not authorized: return 403 JSON
+
+D) Authorization
+- If project already has auth + roles, require role === "admin".
+- If not, implement a simple middleware that checks:
+  process.env.ADMIN_EMAILS (comma-separated)
+  and compare against req.user.email if available.
+- If req.user doesn’t exist in this project, implement a temporary shared secret:
+  process.env.ADMIN_UPLOAD_TOKEN
+  Require header: "x-admin-token" equals that token.
+  (Prefer existing auth if present.)
+
+FRONTEND IMPLEMENTATION DETAILS
+1) Replace the existing displayed image (wherever it appears) to use settings:
+- On page load, fetch GET /api/site-settings
+- Render:
+  <img src={`${siteHeroImagePath}?v=${siteHeroImageVersion}`} ... />
+
+2) Create Admin page (route: /admin/site-image)
+- File input + submit button
+- On submit:
+  - POST /api/admin/site-image with FormData { image }
+  - Include auth (existing session) OR include x-admin-token header if using token fallback
+- After success:
+  - Re-fetch /api/site-settings
+  - Update preview + show “Updated live image” message
+
+FILE/FOLDER REQUIREMENTS
+- Ensure these exist:
+  /public/uploads/
+  /data/
+- Add a placeholder image at /public/uploads/site-hero.jpg if missing (use any existing logo/hero image as initial).
+
+DO NOT BREAK EXISTING ROUTES
+Integrate without removing current pages. Only swap the displayed image source to the settings-driven one.
+
+DELIVERABLES
+- Working admin upload page
+- Working public image replacement with cache-busting
+- Endpoints documented in a short README section:
+  - GET /api/site-settings
+  - POST /api/admin/site-image (field: image)
+
+TESTS (MANUAL)
+- Upload image A -> public page shows A (even after refresh)
+- Upload image B -> public page shows B
+- Open in Incognito -> shows latest
+- Unauthorized upload -> 403
+
+NOW IMPLEMENT.

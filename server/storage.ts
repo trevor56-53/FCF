@@ -95,6 +95,7 @@ export interface IStorage {
   
   getSiteSettings(): Promise<SiteSettings | undefined>;
   upsertSiteSettings(settings: InsertSiteSettings): Promise<SiteSettings>;
+  updateSiteImageVersion(version: number): Promise<SiteSettings | undefined>;
   
   getServiceEntriesByUser(userId: string): Promise<ServiceEntry[]>;
   createServiceEntry(entry: InsertServiceEntry): Promise<ServiceEntry>;
@@ -459,6 +460,19 @@ export class DatabaseStorage implements IStorage {
       const [inserted] = await db.insert(siteSettings).values(settings).returning();
       return inserted;
     }
+  }
+
+  async updateSiteImageVersion(version: number): Promise<SiteSettings | undefined> {
+    const existing = await this.getSiteSettings();
+    if (!existing) return undefined;
+    const [updated] = await db.update(siteSettings)
+      .set({ 
+        siteHeroImagePath: "/uploads/site-hero.jpg",
+        siteHeroImageVersion: version 
+      })
+      .where(eq(siteSettings.id, existing.id))
+      .returning();
+    return updated;
   }
 
   async getServiceEntriesByUser(userId: string): Promise<ServiceEntry[]> {

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, serial, jsonb, integer, timestamp, real, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, serial, jsonb, integer, timestamp, real, boolean, bigint } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -177,6 +177,8 @@ export const siteSettings = pgTable("site_settings", {
   address: text("address").notNull(),
   motto: text("motto").notNull(),
   mottoTranslation: text("motto_translation").notNull(),
+  siteHeroImagePath: text("site_hero_image_path").default("/uploads/site-hero.jpg"),
+  siteHeroImageVersion: bigint("site_hero_image_version", { mode: "number" }).default(0),
 });
 
 export const insertSiteSettingsSchema = createInsertSchema(siteSettings).omit({ id: true });
