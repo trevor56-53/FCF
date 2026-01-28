@@ -957,6 +957,22 @@ export async function registerRoutes(
     }
   });
 
+  // Create a single event (for chapter leaders)
+  app.post("/api/events/create", requireFeature("CREATE_EVENT"), async (req, res) => {
+    try {
+      const eventData = insertEventSchema.parse(req.body);
+      const event = await storage.createEvent(eventData);
+      console.log("Event created:", event.id);
+      res.json(event);
+    } catch (error: any) {
+      console.error("Error creating event:", error);
+      if (error?.name === 'ZodError') {
+        return res.status(400).json({ error: "Invalid event data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create event" });
+    }
+  });
+
   app.delete("/api/events/:id", requireFeature("MANAGE_TERRITORY_EVENTS"), async (req, res) => {
     try {
       await storage.deleteEvent(req.params.id);

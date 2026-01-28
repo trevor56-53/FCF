@@ -1,0 +1,94 @@
+REPLIT AGENT PROMPT (FCF Website — Manage Accounts Role Requirements)
+
+Goal
+Update the “Manage Accounts” admin screen so admins can edit user accounts, reset passwords, and assign roles with required selections based on the role:
+- Outpost Coordinator requires an Outpost Number
+- “District Leader” role should be renamed to “Chapter Leader” and requires selecting a Chapter
+- Territory Leader requires selecting a Territory
+
+Context / Where
+In the Admin Dashboard, there is a Manage Accounts page that lists users and allows:
+1) Edit user details
+2) Reset passwords
+3) Change role
+
+Tasks
+1) Rename Role Label
+- Replace any UI text and internal label “District Leader” with “Chapter Leader”
+- Ensure this shows everywhere: dropdowns, chips/badges, filters, user edit modal/page, and saved user role.
+
+2) Role-Based Required Fields (Dynamic Form)
+When editing a user (modal or page), the form must dynamically show/hide required fields depending on the selected role:
+
+A) If role == “Outpost Coordinator”
+- Show: Outpost Number field (dropdown or input)
+- Make required
+- Prevent saving if empty
+- Show error: “Outpost Number is required for Outpost Coordinators.”
+
+B) If role == “Chapter Leader”
+- Show: Chapter dropdown
+- Populate dropdown from existing Chapters stored in the system (chapters table/collection)
+- Make required
+- Prevent saving if empty
+- Show error: “Chapter is required for Chapter Leaders.”
+
+C) If role == “Territory Leader”
+- Show: Territory dropdown
+- Populate dropdown from existing Territories stored in the system (territories table/collection)
+- Make required
+- Prevent saving if empty
+- Show error: “Territory is required for Territory Leaders.”
+
+D) Any other role
+- Hide Outpost/Chapter/Territory selectors (unless that role also needs them)
+- Clear role-specific validation errors
+
+3) Data Model Updates (Store these fields)
+Ensure the user record supports:
+- role (string / enum)
+- outpostNumber (nullable)
+- chapterId (nullable)
+- territoryId (nullable)
+
+Saving rules:
+- If role is Outpost Coordinator → outpostNumber must be set; chapterId/territoryId can be cleared or left unchanged (choose consistent behavior).
+- If role is Chapter Leader → chapterId must be set; outpostNumber/territoryId should be cleared or left unchanged (choose consistent behavior).
+- If role is Territory Leader → territoryId must be set; outpostNumber/chapterId should be cleared or left unchanged (choose consistent behavior).
+Implement a consistent approach:
+Preferred: when role changes, clear fields that no longer apply to reduce bad data.
+
+4) Backend Validation (Do NOT rely on frontend only)
+- Add server-side validation so API updates to user role cannot bypass requirements.
+- Return clear validation messages matching the UI errors above.
+
+5) UX Details
+- Use a single “Save” button.
+- Disable Save while saving.
+- On success: show “User updated successfully.”
+- On failure: show inline field errors + toast/banner “Fix the highlighted fields.”
+
+6) Chapters/Territories Source
+- If a Chapters table exists, use it.
+- If not, create it (id, name, territoryId optional).
+- If a Territories table exists, use it.
+- If not, create it (id, name).
+- The dropdown should display human-readable names.
+
+7) Reset Password (keep existing behavior)
+- Do not break the existing reset password flow.
+- If reset password is on the same page/modal, keep it functional.
+
+Acceptance Tests
+- Can set Outpost Coordinator only when Outpost Number is selected.
+- “District Leader” no longer appears anywhere; “Chapter Leader” does.
+- Can set Chapter Leader only when a Chapter is selected.
+- Can set Territory Leader only when a Territory is selected.
+- API rejects invalid updates even if frontend is bypassed.
+- Switching roles clears unrelated fields (or consistent documented behavior).
+
+Deliverables
+- Updated Manage Accounts UI
+- Updated database schema/migrations (if needed)
+- Updated API validation logic
+- Quick note in code comments describing role requirements

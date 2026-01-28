@@ -93,6 +93,7 @@ export interface IStorage {
   
   getEvents(): Promise<Event[]>;
   upsertEvents(evts: InsertEvent[]): Promise<Event[]>;
+  createEvent(evt: InsertEvent): Promise<Event>;
   deleteEvent(id: string): Promise<void>;
   
   createEventRegistration(registration: InsertEventRegistration): Promise<EventRegistration>;
@@ -454,6 +455,11 @@ export class DatabaseStorage implements IStorage {
       }
     }
     return results;
+  }
+
+  async createEvent(evt: InsertEvent): Promise<Event> {
+    const [inserted] = await db.insert(events).values(evt).returning();
+    return inserted;
   }
 
   async deleteEvent(id: string): Promise<void> {

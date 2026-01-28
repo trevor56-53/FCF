@@ -1,21 +1,59 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import AppLayout from "@/components/AppLayout";
 import ProtectedPage from "@/components/ProtectedPage";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
 import { useAuth } from "@/hooks/use-auth";
-import { LogIn, Heart, ChevronRight, Lightbulb, ExternalLink, Users, Loader2 } from "lucide-react";
+import { LogIn, Heart, ChevronRight, Lightbulb, ExternalLink, Users, Loader2, Plus } from "lucide-react";
+import { toast } from "sonner";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { EventStandards } from "@/components/EventStandards";
 import { ROLE_LEVELS } from "@shared/permissions";
 import type { EventRegistration } from "@shared/schema";
 
+// Parse event date string like "Oct 12-14, 2026" or "Jan 15-17, 2027" to get the end date
+function parseEventEndDate(dateStr: string): Date | null {
+  try {
+    // Match patterns like "Oct 12-14, 2026" or "Nov 05-07, 2026"
+    const match = dateStr.match(/([A-Za-z]+)\s+\d+[-–](\d+),?\s+(\d{4})/);
+    if (match) {
+      const [, month, endDay, year] = match;
+      const dateString = `${month} ${endDay}, ${year}`;
+      return new Date(dateString);
+    }
+    // Fallback: try parsing the whole string
+    return new Date(dateStr);
+  } catch {
+    return null;
+  }
+}
+
+function isEventPast(dateStr: string): boolean {
+  const endDate = parseEventEndDate(dateStr);
+  if (!endDate || isNaN(endDate.getTime())) return false;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return endDate < today;
+}
+
 export default function EventsPage() {
   const { user, isLoading: authLoading } = useAuth();
+  const queryClient = useQueryClient();
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  const [showAddEventModal, setShowAddEventModal] = useState(false);
+  const [newEvent, setNewEvent] = useState({
+    title: "",
+    date: "",
+    type: "Trace",
+    location: "",
+    price: "",
+    registrationLink: ""
+  });
   
   const { data: eventsData } = useQuery({
     queryKey: ["/api/events"],
@@ -27,6 +65,42 @@ export default function EventsPage() {
   });
 
   const isEditor = user && user.role >= ROLE_LEVELS.TERRITORY_LEADER;
+  const canAddEvent = user && user.role >= ROLE_LEVELS.DISTRICT_LEADER;
+
+  const addEventMutation = useMutation({
+    mutationFn: async (eventData: typeof newEvent) => {
+      const res = await fetch("/api/events/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: `e${Date.now()}`,
+          title: eventData.title,
+          date: eventData.date,
+          type: eventData.type,
+          location: eventData.location,
+          price: eventData.price,
+          imageUrl: null,
+          joiningTerritories: null,
+          registrationLink: eventData.registrationLink || null
+        })
+      });
+      
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || "Failed to create event");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/events"] });
+      toast.success("Event created successfully!");
+      setShowAddEventModal(false);
+      setNewEvent({ title: "", date: "", type: "Trace", location: "", price: "", registrationLink: "" });
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Failed to create event");
+    }
+  });
 
   const { data: registrations, isLoading: registrationsLoading, error: registrationsError } = useQuery<EventRegistration[]>({
     queryKey: [`/api/events/${selectedEventId}/registrations`],
@@ -46,7 +120,7 @@ export default function EventsPage() {
   
   const selectedEvent = eventsData?.find((e: any) => e.id === selectedEventId);
 
-  const events: Event[] = eventsData && eventsData.length > 0 
+  const allEvents: Event[] = eventsData && eventsData.length > 0 
     ? eventsData.map((e: any) => ({
         id: e.id,
         title: e.title,
@@ -59,6 +133,9 @@ export default function EventsPage() {
         registrationLink: e.registrationLink
       }))
     : DEFAULT_EVENTS;
+  
+  // Filter out past events
+  const events = allEvents.filter(event => !isEventPast(event.date));
 
   return (
     <ProtectedPage title="Events Access" description="Login to view upcoming events and register.">
@@ -75,6 +152,17 @@ export default function EventsPage() {
           <div className="text-center mb-12">
             <h1 className="text-5xl md:text-6xl font-display font-bold text-white mb-4">Upcoming Events</h1>
             <p className="text-gray-400 font-serif text-lg">Join the brotherhood in the next frontier gathering.</p>
+            
+            {canAddEvent && (
+              <Button 
+                className="mt-6 bg-primary hover:bg-primary/90 text-white font-bold tracking-widest uppercase"
+                onClick={() => setShowAddEventModal(true)}
+                data-testid="button-add-event"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Event
+              </Button>
+            )}
           </div>
 
           {/* FCF Family Weekend and Event Ideas - at the top */}
@@ -263,6 +351,115 @@ export default function EventsPage() {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Event Modal */}
+      <Dialog open={showAddEventModal} onOpenChange={setShowAddEventModal}>
+        <DialogContent className="bg-stone-900 border-stone-700 text-white max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-display">Add New Event</DialogTitle>
+          </DialogHeader>
+          
+          <form onSubmit={(e) => { e.preventDefault(); addEventMutation.mutate(newEvent); }} className="space-y-4">
+            <div className="space-y-2">
+              <Label className="text-stone-300">Event Title</Label>
+              <Input 
+                required
+                className="bg-stone-800 border-stone-600 text-white"
+                value={newEvent.title}
+                onChange={e => setNewEvent({...newEvent, title: e.target.value})}
+                placeholder="e.g., National Trace"
+                data-testid="input-event-title"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label className="text-stone-300">Date</Label>
+              <Input 
+                required
+                className="bg-stone-800 border-stone-600 text-white"
+                value={newEvent.date}
+                onChange={e => setNewEvent({...newEvent, date: e.target.value})}
+                placeholder="e.g., Oct 12-14, 2026"
+                data-testid="input-event-date"
+              />
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-stone-300">Event Type</Label>
+                <select 
+                  className="w-full bg-stone-800 border border-stone-600 text-white rounded-md px-3 py-2"
+                  value={newEvent.type}
+                  onChange={e => setNewEvent({...newEvent, type: e.target.value})}
+                  data-testid="select-event-type"
+                >
+                  <option value="Trace">Trace</option>
+                  <option value="Rendezvous">Rendezvous</option>
+                  <option value="Joint Territorial">Joint Territorial</option>
+                  <option value="Training">Training</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              
+              <div className="space-y-2">
+                <Label className="text-stone-300">Price</Label>
+                <Input 
+                  required
+                  className="bg-stone-800 border-stone-600 text-white"
+                  value={newEvent.price}
+                  onChange={e => setNewEvent({...newEvent, price: e.target.value})}
+                  placeholder="e.g., $45.00"
+                  data-testid="input-event-price"
+                />
+              </div>
+            </div>
+            
+            <div className="space-y-2">
+              <Label className="text-stone-300">Location</Label>
+              <Input 
+                required
+                className="bg-stone-800 border-stone-600 text-white"
+                value={newEvent.location}
+                onChange={e => setNewEvent({...newEvent, location: e.target.value})}
+                placeholder="e.g., Eagle Rock Outpost"
+                data-testid="input-event-location"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label className="text-stone-300">Registration Link (optional)</Label>
+              <Input 
+                className="bg-stone-800 border-stone-600 text-white"
+                value={newEvent.registrationLink}
+                onChange={e => setNewEvent({...newEvent, registrationLink: e.target.value})}
+                placeholder="e.g., https://brushfire.com/event/..."
+                data-testid="input-event-registration-link"
+              />
+              <p className="text-xs text-stone-500">Leave empty to use internal registration</p>
+            </div>
+            
+            <div className="flex gap-3 pt-4">
+              <Button 
+                type="button" 
+                variant="outline" 
+                className="flex-1 border-stone-600 text-stone-300"
+                onClick={() => setShowAddEventModal(false)}
+              >
+                Cancel
+              </Button>
+              <Button 
+                type="submit" 
+                className="flex-1 bg-primary hover:bg-primary/90"
+                disabled={addEventMutation.isPending}
+                data-testid="button-submit-event"
+              >
+                {addEventMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                Create Event
+              </Button>
+            </div>
+          </form>
         </DialogContent>
       </Dialog>
     </AppLayout>
