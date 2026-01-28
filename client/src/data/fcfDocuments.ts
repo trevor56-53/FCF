@@ -81,8 +81,7 @@ export const FCF_DOCUMENTS: DocSection[] = [
         description: "Explains eligibility requirements, nomination steps, and approval guidelines for the Flame of Honor award.",
         filename: "7.4-Flame-of-Honor-Policies-and-Procedures.pdf",
         iconKey: "flamePolicies",
-        available: false,
-        externalUrl: "https://www.nationalfcf.com/files/applications/7.4%20Flame%20of%20Honor%20Policies%20and%20Procedures.pdf",
+        available: true,
         accessLevel: "public"
       }
     ]
