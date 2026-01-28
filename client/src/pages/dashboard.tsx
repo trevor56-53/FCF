@@ -1,7 +1,6 @@
 import { useLocation } from "wouter";
 import { useAuth, getRoleLabel } from "@/hooks/use-auth";
 import DashboardLayout from "@/components/DashboardLayout";
-import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -14,11 +13,9 @@ export default function Dashboard() {
 
   if (isLoading) {
     return (
-      <Layout>
-        <div className="min-h-[80vh] flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-amber-500" />
-        </div>
-      </Layout>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-amber-500" />
+      </div>
     );
   }
 
