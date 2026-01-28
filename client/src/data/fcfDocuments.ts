@@ -196,8 +196,7 @@ export const FCF_DOCUMENTS: DocSection[] = [
         description: "Evaluation form used to assess the authenticity and presentation of colonial-era clothing worn in FCF events.",
         filename: "Colonial-OJF.pdf",
         iconKey: "campsiteJudging",
-        available: false,
-        externalUrl: "https://www.nationalfcf.com/files/outfit/Colonial%20OJF.pdf",
+        available: true,
         accessLevel: "restricted_high"
       },
       {
@@ -206,8 +205,7 @@ export const FCF_DOCUMENTS: DocSection[] = [
         description: "Judging criteria for long hunter frontier attire, focusing on historical accuracy and completeness.",
         filename: "Long-Hunter-OJF.pdf",
         iconKey: "campsiteJudging",
-        available: false,
-        externalUrl: "https://www.nationalfcf.com/files/outfit/Long%20Hunter%20OJF.pdf",
+        available: true,
         accessLevel: "restricted_high"
       },
       {
@@ -216,8 +214,7 @@ export const FCF_DOCUMENTS: DocSection[] = [
         description: "Scores military-style frontier clothing and equipment based on authenticity and adherence to period standards.",
         filename: "Military-OJF.pdf",
         iconKey: "campsiteJudging",
-        available: false,
-        externalUrl: "https://www.nationalfcf.com/files/outfit/Military%20OJF.pdf",
+        available: true,
         accessLevel: "restricted_high"
       },
       {
@@ -226,8 +223,7 @@ export const FCF_DOCUMENTS: DocSection[] = [
         description: "Assessment form for mountain man era outfits, evaluating the accuracy and detail of garments and gear.",
         filename: "Mountainman-OJF.pdf",
         iconKey: "campsiteJudging",
-        available: false,
-        externalUrl: "https://www.nationalfcf.com/files/outfit/Mountainman%20OJF.pdf",
+        available: true,
         accessLevel: "restricted_high"
       },
       {
@@ -236,8 +232,7 @@ export const FCF_DOCUMENTS: DocSection[] = [
         description: "Used to evaluate specialized or trade-based frontier clothing categories for authenticity and craftsmanship.",
         filename: "Professional-OJF.pdf",
         iconKey: "campsiteJudging",
-        available: false,
-        externalUrl: "https://www.nationalfcf.com/files/outfit/Professional%20OJF.pdf",
+        available: true,
         accessLevel: "restricted_high"
       },
       {
@@ -246,8 +241,7 @@ export const FCF_DOCUMENTS: DocSection[] = [
         description: "Judges Taos-style frontier and Southwestern historical outfits for accuracy and presentation.",
         filename: "Taos-OJF.pdf",
         iconKey: "campsiteJudging",
-        available: false,
-        externalUrl: "https://www.nationalfcf.com/files/outfit/Taos%20OJF.pdf",
+        available: true,
         accessLevel: "restricted_high"
       },
       {
@@ -256,8 +250,7 @@ export const FCF_DOCUMENTS: DocSection[] = [
         description: "Evaluation form for voyager-era attire, emphasizing French-influenced or Great Lakes voyager clothing.",
         filename: "Voyager-OJF.pdf",
         iconKey: "campsiteJudging",
-        available: false,
-        externalUrl: "https://www.nationalfcf.com/files/outfit/Voyager%20OJF.pdf",
+        available: true,
         accessLevel: "restricted_high"
       }
     ]
