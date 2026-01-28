@@ -34,6 +34,7 @@ import CompleteBuckskin from "@/pages/complete-buckskin";
 import CompleteWilderness from "@/pages/complete-wilderness";
 import CredentialsWallet from "@/pages/credentials-wallet";
 import EventIdeas from "@/pages/event-ideas";
+import EventStandardsPage from "@/pages/event-standards";
 import MentorshipPage from "@/pages/mentorship";
 import MentorshipAdminPage from "@/pages/mentorship-admin";
 import AdminSiteImage from "@/pages/admin-site-image";
@@ -72,6 +73,7 @@ function Router() {
       <Route path="/service-tracker" component={ServiceTracker} />
       <Route path="/credentials" component={CredentialsWallet} />
       <Route path="/event-ideas" component={EventIdeas} />
+      <Route path="/event-standards" component={EventStandardsPage} />
       <Route path="/mentorship" component={MentorshipPage} />
       <Route path="/mentorship-admin" component={MentorshipAdminPage} />
       <Route path="/history" component={HistoryPage} />
