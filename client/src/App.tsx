@@ -38,6 +38,7 @@ import MentorshipPage from "@/pages/mentorship";
 import MentorshipAdminPage from "@/pages/mentorship-admin";
 import AdminSiteImage from "@/pages/admin-site-image";
 import AdminLibrary from "@/pages/admin-library";
+import RequestsPage from "@/pages/requests";
 
 function Router() {
   return (
@@ -67,6 +68,7 @@ function Router() {
       <Route path="/admin/site-image" component={AdminSiteImage} />
       <Route path="/admin/library" component={AdminLibrary} />
       <Route path="/accounts" component={AccountsPage} />
+      <Route path="/requests" component={RequestsPage} />
       <Route path="/service-tracker" component={ServiceTracker} />
       <Route path="/credentials" component={CredentialsWallet} />
       <Route path="/event-ideas" component={EventIdeas} />

@@ -217,6 +217,7 @@ export default function Dashboard() {
                   <Button
                     variant="outline"
                     className="w-full border-blue-700 text-blue-200 hover:bg-blue-900/30"
+                    onClick={() => navigate("/requests")}
                     data-testid="button-change-requests"
                   >
                     View Requests
