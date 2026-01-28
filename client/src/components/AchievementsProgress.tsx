@@ -126,7 +126,7 @@ export function AchievementsProgress() {
               <Trophy className="w-6 h-6 text-amber-500" />
             </div>
             <div>
-              <CardTitle className="text-amber-100">Achievements & Progress</CardTitle>
+              <CardTitle className="text-amber-100">Skills & Progress</CardTitle>
               <p className="text-sm text-stone-400 mt-1">Your FCF advancement journey</p>
             </div>
           </div>

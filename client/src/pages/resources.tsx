@@ -14,7 +14,7 @@ export default function Resources() {
 
   const resources = [
     {
-      category: "Merit Requirements",
+      category: "Skill Requirements",
       items: [
         { title: "Frontier Archer", description: "Requirements for the Frontier Archer merit.", file: "/attached_assets/1_1768496336737.pdf", link: "/archer-trail", isSpecial: true },
         { title: "Frontier Blacksmith", description: "Requirements for the Frontier Blacksmith merit.", file: "/attached_assets/2_1768496336736.pdf", link: "/blacksmith-trail", isSpecial: true },
