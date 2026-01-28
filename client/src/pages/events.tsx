@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
 import { useAuth } from "@/hooks/use-auth";
-import { LogIn, Heart, ChevronRight, ChevronDown, Lightbulb, ExternalLink, Users, Loader2, Plus, ClipboardList, BookOpen } from "lucide-react";
+import { LogIn, Heart, ChevronRight, ChevronDown, Lightbulb, ExternalLink, Users, Loader2, Plus, ClipboardList, BookOpen, ImageIcon, X } from "lucide-react";
 import { toast } from "sonner";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { EventStandards } from "@/components/EventStandards";
@@ -55,6 +55,9 @@ export default function EventsPage() {
     price: "",
     registrationLink: ""
   });
+  const [eventImageFile, setEventImageFile] = useState<File | null>(null);
+  const [eventImagePreview, setEventImagePreview] = useState<string | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
   
   const { data: eventsData } = useQuery({
     queryKey: ["/api/events"],
@@ -68,8 +71,51 @@ export default function EventsPage() {
   const isEditor = user && user.role >= ROLE_LEVELS.TERRITORY_LEADER;
   const canAddEvent = user && user.role >= ROLE_LEVELS.CHAPTER_LEADER;
 
+  const uploadEventImage = async (file: File): Promise<string | null> => {
+    try {
+      setUploadingImage(true);
+      const urlRes = await fetch("/api/uploads/request-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: file.name,
+          size: file.size,
+          contentType: file.type
+        })
+      });
+      
+      if (!urlRes.ok) throw new Error("Failed to get upload URL");
+      
+      const { uploadURL, objectPath } = await urlRes.json();
+      
+      const uploadRes = await fetch(uploadURL, {
+        method: "PUT",
+        body: file,
+        headers: { "Content-Type": file.type }
+      });
+      
+      if (!uploadRes.ok) throw new Error("Failed to upload image");
+      
+      return objectPath;
+    } catch (error) {
+      console.error("Image upload failed:", error);
+      return null;
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
   const addEventMutation = useMutation({
-    mutationFn: async (eventData: typeof newEvent) => {
+    mutationFn: async (eventData: typeof newEvent & { imageUrl?: string | null }) => {
+      let imageUrl = eventData.imageUrl || null;
+      
+      if (eventImageFile) {
+        const uploadedPath = await uploadEventImage(eventImageFile);
+        if (uploadedPath) {
+          imageUrl = `/objects${uploadedPath}`;
+        }
+      }
+
       const res = await fetch("/api/events/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -80,7 +126,7 @@ export default function EventsPage() {
           type: eventData.type,
           location: eventData.location,
           price: eventData.price,
-          imageUrl: null,
+          imageUrl,
           joiningTerritories: null,
           registrationLink: eventData.registrationLink || null
         })
@@ -97,11 +143,38 @@ export default function EventsPage() {
       toast.success("Event created successfully!");
       setShowAddEventModal(false);
       setNewEvent({ title: "", date: "", type: "Trace", location: "", price: "", registrationLink: "" });
+      setEventImageFile(null);
+      setEventImagePreview(null);
     },
     onError: (error: Error) => {
       toast.error(error.message || "Failed to create event");
     }
   });
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (!file.type.startsWith("image/")) {
+        toast.error("Please select an image file");
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("Image must be less than 5MB");
+        return;
+      }
+      setEventImageFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setEventImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const clearEventImage = () => {
+    setEventImageFile(null);
+    setEventImagePreview(null);
+  };
 
   const { data: registrations, isLoading: registrationsLoading, error: registrationsError } = useQuery<EventRegistration[]>({
     queryKey: [`/api/events/${selectedEventId}/registrations`],
@@ -470,6 +543,42 @@ export default function EventsPage() {
               />
               <p className="text-xs text-stone-500">Leave empty to use internal registration</p>
             </div>
+
+            <div className="space-y-2">
+              <Label className="text-stone-300">Event Image (optional)</Label>
+              {eventImagePreview ? (
+                <div className="relative">
+                  <img 
+                    src={eventImagePreview} 
+                    alt="Event preview" 
+                    className="w-full h-40 object-cover rounded-lg border border-stone-600"
+                  />
+                  <button
+                    type="button"
+                    onClick={clearEventImage}
+                    className="absolute top-2 right-2 bg-red-600 hover:bg-red-500 text-white p-1 rounded-full"
+                    data-testid="button-remove-image"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <label className="flex flex-col items-center justify-center w-full h-32 bg-stone-800 border-2 border-dashed border-stone-600 rounded-lg cursor-pointer hover:border-amber-500 transition-colors">
+                  <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                    <ImageIcon className="w-8 h-8 text-stone-500 mb-2" />
+                    <p className="text-sm text-stone-400">Click to upload an image</p>
+                    <p className="text-xs text-stone-500">PNG, JPG up to 5MB</p>
+                  </div>
+                  <input 
+                    type="file" 
+                    className="hidden" 
+                    accept="image/*"
+                    onChange={handleImageSelect}
+                    data-testid="input-event-image"
+                  />
+                </label>
+              )}
+            </div>
             
             <div className="flex gap-3 pt-4">
               <Button 
@@ -483,11 +592,11 @@ export default function EventsPage() {
               <Button 
                 type="submit" 
                 className="flex-1 bg-primary hover:bg-primary/90"
-                disabled={addEventMutation.isPending}
+                disabled={addEventMutation.isPending || uploadingImage}
                 data-testid="button-submit-event"
               >
-                {addEventMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-                Create Event
+                {(addEventMutation.isPending || uploadingImage) ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                {uploadingImage ? "Uploading Image..." : "Create Event"}
               </Button>
             </div>
           </form>
