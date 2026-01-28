@@ -514,6 +514,17 @@ function EventsEditor({ events, setEvents }: { events: Event[], setEvents: React
                   />
                 </div>
               )}
+
+              <div className="space-y-2">
+                <Label className="text-gray-400">Brushfire Registration Link (optional)</Label>
+                <Input 
+                  className="bg-black/20 border-[#5c4033]/50 text-white"
+                  placeholder="https://brushfire.com/your-event-link"
+                  value={event.registrationLink || ""}
+                  onChange={e => updateEvent(event.id, 'registrationLink', e.target.value)}
+                />
+                <p className="text-[10px] text-gray-500">If provided, users will be directed to this link to register externally.</p>
+              </div>
             </CardContent>
           </Card>
         ))}

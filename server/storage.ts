@@ -4,6 +4,7 @@ import {
   territories, type Territory, type InsertTerritory,
   trailSteps, type TrailStep, type InsertTrailStep,
   events, type Event, type InsertEvent,
+  eventRegistrations, type EventRegistration, type InsertEventRegistration,
   siteSettings, type SiteSettings, type InsertSiteSettings,
   sessions, type Session, type InsertSession,
   authTerritories, type AuthTerritory, type InsertAuthTerritory,
@@ -93,6 +94,10 @@ export interface IStorage {
   getEvents(): Promise<Event[]>;
   upsertEvents(evts: InsertEvent[]): Promise<Event[]>;
   deleteEvent(id: string): Promise<void>;
+  
+  createEventRegistration(registration: InsertEventRegistration): Promise<EventRegistration>;
+  getEventRegistrations(eventId: string): Promise<EventRegistration[]>;
+  getUserEventRegistration(eventId: string, userId: string): Promise<EventRegistration | undefined>;
   
   getSiteSettings(): Promise<SiteSettings | undefined>;
   upsertSiteSettings(settings: InsertSiteSettings): Promise<SiteSettings>;
@@ -453,6 +458,21 @@ export class DatabaseStorage implements IStorage {
 
   async deleteEvent(id: string): Promise<void> {
     await db.delete(events).where(eq(events.id, id));
+  }
+
+  async createEventRegistration(registration: InsertEventRegistration): Promise<EventRegistration> {
+    const [inserted] = await db.insert(eventRegistrations).values(registration).returning();
+    return inserted;
+  }
+
+  async getEventRegistrations(eventId: string): Promise<EventRegistration[]> {
+    return db.select().from(eventRegistrations).where(eq(eventRegistrations.eventId, eventId)).orderBy(desc(eventRegistrations.createdAt));
+  }
+
+  async getUserEventRegistration(eventId: string, userId: string): Promise<EventRegistration | undefined> {
+    const [registration] = await db.select().from(eventRegistrations)
+      .where(and(eq(eventRegistrations.eventId, eventId), eq(eventRegistrations.userId, userId)));
+    return registration || undefined;
   }
 
   async getSiteSettings(): Promise<SiteSettings | undefined> {

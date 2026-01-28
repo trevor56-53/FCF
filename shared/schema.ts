@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, serial, jsonb, integer, timestamp, real, boolean, bigint } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, serial, jsonb, integer, timestamp, real, boolean, bigint, unique } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -164,11 +164,29 @@ export const events = pgTable("events", {
   price: text("price").notNull(),
   imageUrl: text("image_url"),
   joiningTerritories: jsonb("joining_territories"),
+  registrationLink: text("registration_link"),
 });
 
 export const insertEventSchema = createInsertSchema(events);
 export type InsertEvent = z.infer<typeof insertEventSchema>;
 export type Event = typeof events.$inferSelect;
+
+export const eventRegistrations = pgTable("event_registrations", {
+  id: serial("id").primaryKey(),
+  eventId: text("event_id").notNull(),
+  userId: text("user_id").notNull(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  chapter: text("chapter"),
+  outpost: text("outpost"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  unique().on(table.eventId, table.userId),
+]);
+
+export const insertEventRegistrationSchema = createInsertSchema(eventRegistrations).omit({ id: true, createdAt: true });
+export type InsertEventRegistration = z.infer<typeof insertEventRegistrationSchema>;
+export type EventRegistration = typeof eventRegistrations.$inferSelect;
 
 export const siteSettings = pgTable("site_settings", {
   id: serial("id").primaryKey(),

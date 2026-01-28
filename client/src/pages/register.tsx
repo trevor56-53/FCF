@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { useRoute, useLocation, Link } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
-import { X, LogIn, Loader2 } from "lucide-react";
+import { X, LogIn, Loader2, CheckCircle } from "lucide-react";
 import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
 import { useAuth } from "@/hooks/use-auth";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
@@ -15,6 +15,7 @@ import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 export default function Register() {
   const [match, params] = useRoute("/register/:id");
   const [, setLocation] = useLocation();
+  const queryClient = useQueryClient();
   const { user, isLoading: authLoading } = useAuth();
   const [formData, setFormData] = useState({
     name: "",
@@ -41,20 +42,63 @@ export default function Register() {
         location: e.location,
         price: e.price,
         imageUrl: e.imageUrl,
-        joiningTerritories: e.joiningTerritories
+        joiningTerritories: e.joiningTerritories,
+        registrationLink: e.registrationLink
       }))
     : DEFAULT_EVENTS;
 
   const event = events.find((e: Event) => e.id === params?.id) || null;
 
+  const { data: existingRegistration, isLoading: registrationLoading } = useQuery({
+    queryKey: [`/api/events/${params?.id}/my-registration`],
+    queryFn: async () => {
+      const res = await fetch(`/api/events/${params?.id}/my-registration`);
+      if (!res.ok) return null;
+      return res.json();
+    },
+    enabled: !!user && !!params?.id
+  });
+
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        name: user.name || "",
+        email: user.email || "",
+        chapter: "",
+        outpost: user.outpostNumber || ""
+      });
+    }
+  }, [user]);
+
+  const registerMutation = useMutation({
+    mutationFn: async (data: { name: string; email: string; chapter: string; outpost: string }) => {
+      const res = await fetch(`/api/events/${params?.id}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || "Failed to register");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/events/${params?.id}/my-registration`] });
+      toast.success(`Registration confirmed for ${event?.title}!`);
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    }
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success(`Registration submitted for ${event?.title}! We will contact you soon.`);
-    setLocation("/");
+    registerMutation.mutate(formData);
   };
 
   const handleClose = () => {
-    setLocation("/");
+    setLocation("/events");
   };
 
   if (authLoading) {
@@ -117,6 +161,8 @@ export default function Register() {
 
   if (!event) return null;
 
+  const isAlreadyRegistered = existingRegistration || registerMutation.isSuccess;
+
   return (
     <AppLayout>
       <div 
@@ -151,50 +197,78 @@ export default function Register() {
             <p className="text-gray-300 italic mt-2">Location: {event.location}</p>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label>Full Name</Label>
-                <Input 
-                  required
-                  className="bg-black/20 border-[#5c4033]/50 text-white"
-                  value={formData.name}
-                  onChange={e => setFormData({...formData, name: e.target.value})}
-                />
+            {isAlreadyRegistered ? (
+              <div className="text-center py-8">
+                <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
+                <h3 className="text-2xl font-display font-bold text-white mb-2">You're Registered!</h3>
+                <p className="text-gray-400 mb-6">
+                  You've successfully registered for {event.title}. We'll send you more details as the event approaches.
+                </p>
+                <Button onClick={handleClose} variant="outline" className="border-primary/50 text-primary">
+                  Back to Events
+                </Button>
               </div>
-              <div className="space-y-2">
-                <Label>Email Address</Label>
-                <Input 
-                  required
-                  type="email"
-                  className="bg-black/20 border-[#5c4033]/50 text-white"
-                  value={formData.email}
-                  onChange={e => setFormData({...formData, email: e.target.value})}
-                />
+            ) : registrationLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="w-8 h-8 animate-spin text-primary" />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Chapter</Label>
+                  <Label>Full Name</Label>
                   <Input 
                     required
                     className="bg-black/20 border-[#5c4033]/50 text-white"
-                    value={formData.chapter}
-                    onChange={e => setFormData({...formData, chapter: e.target.value})}
+                    value={formData.name}
+                    onChange={e => setFormData({...formData, name: e.target.value})}
+                    data-testid="input-name"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Outpost #</Label>
+                  <Label>Email Address</Label>
                   <Input 
                     required
+                    type="email"
                     className="bg-black/20 border-[#5c4033]/50 text-white"
-                    value={formData.outpost}
-                    onChange={e => setFormData({...formData, outpost: e.target.value})}
+                    value={formData.email}
+                    onChange={e => setFormData({...formData, email: e.target.value})}
+                    data-testid="input-email"
                   />
                 </div>
-              </div>
-              <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-white font-bold tracking-widest uppercase py-6 mt-4">
-                Confirm Registration
-              </Button>
-            </form>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Chapter</Label>
+                    <Input 
+                      className="bg-black/20 border-[#5c4033]/50 text-white"
+                      value={formData.chapter}
+                      onChange={e => setFormData({...formData, chapter: e.target.value})}
+                      data-testid="input-chapter"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Outpost #</Label>
+                    <Input 
+                      className="bg-black/20 border-[#5c4033]/50 text-white"
+                      value={formData.outpost}
+                      onChange={e => setFormData({...formData, outpost: e.target.value})}
+                      data-testid="input-outpost"
+                    />
+                  </div>
+                </div>
+                <Button 
+                  type="submit" 
+                  className="w-full bg-primary hover:bg-primary/90 text-white font-bold tracking-widest uppercase py-6 mt-4"
+                  disabled={registerMutation.isPending}
+                  data-testid="button-confirm-registration"
+                >
+                  {registerMutation.isPending ? (
+                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Registering...</>
+                  ) : (
+                    "Confirm Registration"
+                  )}
+                </Button>
+              </form>
+            )}
           </CardContent>
         </Card>
       </div>

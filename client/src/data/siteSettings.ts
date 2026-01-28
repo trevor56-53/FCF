@@ -7,6 +7,7 @@ export interface Event {
   price: string;
   imageUrl?: string;
   joiningTerritories?: string[];
+  registrationLink?: string;
 }
 
 export const DEFAULT_EVENTS: Event[] = [

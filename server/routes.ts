@@ -12,6 +12,7 @@ import {
   insertTerritorySchema, 
   insertTrailStepSchema, 
   insertEventSchema, 
+  insertEventRegistrationSchema,
   insertSiteSettingsSchema,
   insertUserSchema,
   insertServiceEntrySchema,
@@ -964,6 +965,71 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error deleting event:", error);
       res.status(500).json({ error: "Failed to delete event" });
+    }
+  });
+
+  // Event Registrations
+  app.post("/api/events/:eventId/register", async (req, res) => {
+    try {
+      const user = req.user as User | undefined;
+      if (!user) {
+        return res.status(401).json({ error: "Must be logged in to register" });
+      }
+
+      const { eventId } = req.params;
+
+      // Validate request body with schema
+      const registrationData = insertEventRegistrationSchema.parse({
+        eventId,
+        userId: user.id,
+        name: req.body.name || user.name,
+        email: req.body.email || user.email,
+        chapter: req.body.chapter || null,
+        outpost: req.body.outpost || null,
+      });
+
+      const registration = await storage.createEventRegistration(registrationData);
+
+      console.log("Event registration created:", registration.id);
+      res.json(registration);
+    } catch (error: any) {
+      console.error("Error creating registration:", error);
+      
+      // Handle unique constraint violation (duplicate registration)
+      if (error?.code === '23505' || error?.message?.includes('unique') || error?.message?.includes('duplicate')) {
+        return res.status(409).json({ error: "Already registered for this event" });
+      }
+      
+      // Handle Zod validation errors
+      if (error?.name === 'ZodError') {
+        return res.status(400).json({ error: "Invalid registration data", details: error.errors });
+      }
+      
+      res.status(500).json({ error: "Failed to register for event" });
+    }
+  });
+
+  app.get("/api/events/:eventId/registrations", requireFeature("MANAGE_TERRITORY_EVENTS"), async (req, res) => {
+    try {
+      const registrations = await storage.getEventRegistrations(req.params.eventId);
+      res.json(registrations);
+    } catch (error) {
+      console.error("Error fetching registrations:", error);
+      res.status(500).json({ error: "Failed to fetch registrations" });
+    }
+  });
+
+  app.get("/api/events/:eventId/my-registration", async (req, res) => {
+    try {
+      const user = req.user as User | undefined;
+      if (!user) {
+        return res.json(null);
+      }
+      const registration = await storage.getUserEventRegistration(req.params.eventId, user.id);
+      res.json(registration || null);
+    } catch (error) {
+      console.error("Error fetching user registration:", error);
+      res.status(500).json({ error: "Failed to fetch registration" });
     }
   });
 
