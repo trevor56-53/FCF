@@ -19,11 +19,8 @@ import {
   Home,
   Wallet,
   Heart,
-  Settings,
   Lock,
-  UserCog,
-  ChevronLeft,
-  ChevronRight
+  UserCog
 } from "lucide-react";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
@@ -34,7 +31,7 @@ interface DashboardLayoutProps {
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [location, navigate] = useLocation();
   const { user, logout, isLoggingOut } = useAuth();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const sidebarCollapsed = false;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const userLevel = user?.role ?? ROLE_LEVELS.PUBLIC;
@@ -78,25 +75,17 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         }}
       >
         {/* Logo */}
-        <div className="p-4 border-b border-amber-900/30 flex items-center justify-between">
+        <div className="p-4 border-b border-amber-900/30">
           <Link href="/">
             <div className="flex items-center gap-2 cursor-pointer group">
               <div className="p-2 bg-primary/20 rounded-full border border-primary/50 group-hover:bg-primary/40 transition-colors flex-shrink-0">
                 <Flame className="w-5 h-5 text-primary" />
               </div>
-              {!sidebarCollapsed && (
-                <span className="text-lg font-display font-bold tracking-widest text-white uppercase group-hover:text-primary transition-colors">
-                  FCF
-                </span>
-              )}
+              <span className="text-lg font-display font-bold tracking-widest text-white uppercase group-hover:text-primary transition-colors">
+                FCF
+              </span>
             </div>
           </Link>
-          <button
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="p-1 text-gray-500 hover:text-white transition-colors"
-          >
-            {sidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-          </button>
         </div>
 
         {/* User Info */}
