@@ -1,5 +1,6 @@
 import { useLocation } from "wouter";
 import { useAuth, getRoleLabel } from "@/hooks/use-auth";
+import DashboardLayout from "@/components/DashboardLayout";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,47 +27,26 @@ export default function Dashboard() {
     return null;
   }
 
-  const handleLogout = async () => {
-    await logout();
-    navigate("/");
-  };
-
   const isAdmin = user.role >= 3;
   const isSuperAdmin = user.role >= 5;
 
   return (
-    <Layout>
-      <div className="max-w-6xl mx-auto px-4 py-12">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="font-cinzel text-3xl text-amber-100 mb-2">
-              Welcome, {user.name}
-            </h1>
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="bg-amber-900/50 text-amber-200">
-                {getRoleLabel(user.role)}
+    <DashboardLayout>
+      <div className="max-w-6xl mx-auto px-4 py-8">
+        <div className="mb-8">
+          <h1 className="font-cinzel text-3xl text-amber-100 mb-2">
+            Welcome, {user.name}
+          </h1>
+          <div className="flex items-center gap-2">
+            <Badge variant="secondary" className="bg-amber-900/50 text-amber-200">
+              {getRoleLabel(user.role)}
+            </Badge>
+            {user.outpostNumber && (
+              <Badge variant="outline" className="border-stone-600 text-stone-300">
+                Outpost {user.outpostNumber}
               </Badge>
-              {user.outpostNumber && (
-                <Badge variant="outline" className="border-stone-600 text-stone-300">
-                  Outpost {user.outpostNumber}
-                </Badge>
-              )}
-            </div>
-          </div>
-          <Button
-            variant="outline"
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            className="border-stone-700 text-stone-300 hover:bg-stone-800"
-            data-testid="button-logout"
-          >
-            {isLoggingOut ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <LogOut className="mr-2 h-4 w-4" />
             )}
-            Sign Out
-          </Button>
+          </div>
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -296,6 +276,6 @@ export default function Dashboard() {
           )}
         </div>
       </div>
-    </Layout>
+    </DashboardLayout>
   );
 }
