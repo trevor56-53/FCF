@@ -1,16 +1,52 @@
 import { useState } from "react";
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import AppLayout from "@/components/AppLayout";
 import ProtectedPage from "@/components/ProtectedPage";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Search, Download, FileText, ArrowRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Search, Download, FileText, ArrowRight, Clock, CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
+interface TrailSubmission {
+  id: number;
+  trailId: string;
+  trailTitle: string;
+  pointsEarned: number;
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
+  reviewedAt: string | null;
+}
+
+const STATUS_COLORS: Record<string, string> = {
+  pending: "bg-yellow-600",
+  approved: "bg-green-600",
+  rejected: "bg-red-600"
+};
+
+const STATUS_ICONS: Record<string, React.ReactNode> = {
+  pending: <Clock className="w-3 h-3" />,
+  approved: <CheckCircle className="w-3 h-3" />,
+  rejected: <XCircle className="w-3 h-3" />
+};
+
 export default function Resources() {
   const [searchTerm, setSearchTerm] = useState("");
+  const { user } = useAuth();
+  
+  const { data: submissions = [], isLoading: submissionsLoading } = useQuery<TrailSubmission[]>({
+    queryKey: ["/api/my-trail-submissions"],
+    queryFn: async () => {
+      const res = await fetch("/api/my-trail-submissions", { credentials: "include" });
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: !!user
+  });
 
   const resources = [
     {
@@ -73,6 +109,31 @@ export default function Resources() {
           />
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 w-6 h-6" />
         </div>
+
+        {submissions.length > 0 && (
+          <div className="mb-12">
+            <h3 className="text-primary font-bold tracking-widest uppercase text-sm mb-6 border-b border-white/10 pb-2">
+              My Trail Submissions
+            </h3>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {submissions.map((submission) => (
+                <Card key={submission.id} className="bg-card border-white/10 p-4">
+                  <div className="flex justify-between items-start mb-2">
+                    <h4 className="font-display font-bold text-white">{submission.trailTitle}</h4>
+                    <Badge className={`${STATUS_COLORS[submission.status]} flex items-center gap-1 text-xs`}>
+                      {STATUS_ICONS[submission.status]}
+                      {submission.status}
+                    </Badge>
+                  </div>
+                  <p className="text-sm text-gray-400 mb-2">{submission.pointsEarned} points earned</p>
+                  <p className="text-xs text-gray-500">
+                    Submitted {new Date(submission.createdAt).toLocaleDateString()}
+                  </p>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="space-y-12">
           {filteredResources.length > 0 ? (

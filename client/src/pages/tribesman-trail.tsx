@@ -1,7 +1,10 @@
-import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+import { useState, useEffect, useRef } from "react";
+import { useLocation, Link } from "wouter";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import AppLayout from "@/components/AppLayout";
 import ProtectedPage from "@/components/ProtectedPage";
+import { useAuth } from "@/hooks/use-auth";
+import { toast } from "sonner";
 import { Requirement, RequirementStatus, tribesmanRequirements } from "@/data/frontierTribesman";
 import { scrivenerRequirements } from "@/data/frontierScrivener";
 import { riflemanRequirements } from "@/data/frontierRifleman";
@@ -22,7 +25,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, Circle, Clock, Flame, Info, Lock, Map as MapIcon, RefreshCw, Trophy, Download, Link2 } from "lucide-react";
+import { CheckCircle2, Circle, Clock, Flame, Info, Lock, Map as MapIcon, RefreshCw, Trophy, Download, Link2, ArrowLeft, Save, Loader2 } from "lucide-react";
 import { 
   getSharedRequirements, 
   markSharedRequirement, 
@@ -299,7 +302,10 @@ const RequirementModal = ({
 // --- Main Page ---
 
 export default function TribesmanTrail() {
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  
   // Extract trail type from URL or default to tribesman
   const trailKey = location.startsWith('/') ? location.substring(1) : location;
   const currentTrail = TRAIL_DATA[trailKey] || TRAIL_DATA["tribesman-trail"];
@@ -307,6 +313,43 @@ export default function TribesmanTrail() {
   const [progress, setProgress] = useState<Record<string, RequirementStatus>>({});
   const [selectedReq, setSelectedReq] = useState<Requirement | null>(null);
   const [showSummary, setShowSummary] = useState(false);
+  const [hasSubmitted, setHasSubmitted] = useState(false);
+  const submissionInProgressRef = useRef(false);
+  
+  // Check if this trail was already submitted for approval
+  useEffect(() => {
+    const submitted = localStorage.getItem(`trailSubmitted_${trailKey}`);
+    if (submitted) setHasSubmitted(true);
+  }, [trailKey]);
+  
+  // Mutation to submit trail completion for approval
+  const submitTrailMutation = useMutation({
+    mutationFn: async (payload: { trailId: string; trailTitle: string; pointsEarned: number; completedRequirements: string[] }) => {
+      const res = await fetch("/api/trail-completion", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || "Failed to submit trail for approval");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      localStorage.setItem(`trailSubmitted_${trailKey}`, "true");
+      setHasSubmitted(true);
+      submissionInProgressRef.current = false;
+      queryClient.invalidateQueries({ queryKey: ["change-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/my-trail-submissions"] });
+      toast.success("Trail submitted for approval!");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Failed to submit trail for approval");
+      submissionInProgressRef.current = false;
+    }
+  });
 
   // Load progress from localStorage on mount (unique per trail), with shared requirement sync
   useEffect(() => {
@@ -359,8 +402,38 @@ export default function TribesmanTrail() {
     if (confirm("Are you sure you want to reset all progress? This cannot be undone.")) {
       setProgress({});
       localStorage.removeItem(`frontierProgress_${trailKey}`);
+      localStorage.removeItem(`trailSubmitted_${trailKey}`);
+      setHasSubmitted(false);
+      submissionInProgressRef.current = false;
       if (trailKey === "tribesman-trail") localStorage.removeItem("frontierTribesmanProgress");
     }
+  };
+  
+  // Submit trail completion for approval
+  const submitTrailForApproval = () => {
+    if (hasSubmitted || submitTrailMutation.isPending || submissionInProgressRef.current) return;
+    
+    submissionInProgressRef.current = true;
+    
+    const completedRequirements = currentTrail.requirements
+      .filter(req => progress[req.id] === "completed")
+      .map(req => req.title);
+    
+    submitTrailMutation.mutate({
+      trailId: trailKey,
+      trailTitle: currentTrail.title,
+      pointsEarned,
+      completedRequirements
+    });
+  };
+  
+  // Handle Save & Return
+  const handleSaveAndReturn = () => {
+    if (isComplete && !hasSubmitted) {
+      submitTrailForApproval();
+    }
+    toast.success("Progress saved!");
+    navigate("/resources");
   };
 
   // Calculate points
@@ -650,7 +723,15 @@ export default function TribesmanTrail() {
               
               <ProgressBar current={pointsEarned} total={TARGET_POINTS} />
 
-              <div className="flex justify-center gap-4">
+              <div className="flex justify-center gap-4 flex-wrap">
+                <Button 
+                  size="sm" 
+                  onClick={handleSaveAndReturn}
+                  className="bg-primary hover:bg-primary/90 text-white text-xs uppercase tracking-widest"
+                  data-testid="button-save-return"
+                >
+                  <Save className="w-3 h-3 mr-2" /> Save & Return
+                </Button>
                 <Button 
                   variant="outline" 
                   size="sm" 
@@ -660,6 +741,16 @@ export default function TribesmanTrail() {
                   <RefreshCw className="w-3 h-3 mr-2" /> Reset Trail
                 </Button>
               </div>
+              {isComplete && !hasSubmitted && (
+                <p className="text-green-400 text-sm mt-4">
+                  Trail complete! Click "Save & Return" to submit for approval.
+                </p>
+              )}
+              {hasSubmitted && (
+                <p className="text-amber-400 text-sm mt-4">
+                  Trail submitted for approval - pending review.
+                </p>
+              )}
             </motion.div>
           </div>
 

@@ -837,8 +837,82 @@ export async function registerRoutes(
       return user.role >= ROLE_LEVELS.OUTPOST_COORDINATOR && user.outpostId === scopeId;
     }
     
+    
     return false;
   }
+
+  app.get("/api/my-trail-submissions", requireAuth, async (req, res) => {
+    try {
+      const currentUser = req.user!;
+      const allRequests = await storage.getChangeRequests();
+      
+      const mySubmissions = allRequests
+        .filter(r => r.submittedByUserId === currentUser.id && r.target === "trail_completion")
+        .map(r => {
+          const payload = r.payload as Record<string, any>;
+          return {
+            id: r.id,
+            trailId: payload.trailId,
+            trailTitle: payload.trailTitle,
+            pointsEarned: payload.pointsEarned,
+            status: r.status,
+            createdAt: r.createdAt,
+            reviewedAt: r.reviewedAt
+          };
+        });
+      
+      res.json(mySubmissions);
+    } catch (error) {
+      console.error("Error fetching trail submissions:", error);
+      res.status(500).json({ error: "Failed to fetch trail submissions" });
+    }
+  });
+
+  app.post("/api/trail-completion", requireAuth, async (req, res) => {
+    try {
+      const currentUser = req.user!;
+      const { trailId, trailTitle, pointsEarned, completedRequirements } = req.body;
+      
+      if (!trailId || !trailTitle || pointsEarned === undefined) {
+        return res.status(400).json({ error: "Missing required trail completion data" });
+      }
+      
+      let scopeType = "outpost";
+      let scopeId = currentUser.outpostId;
+      
+      if (!scopeId) {
+        scopeType = "district";
+        scopeId = currentUser.districtId;
+      }
+      if (!scopeId) {
+        scopeType = "territory";
+        scopeId = currentUser.territoryId;
+      }
+      if (!scopeId) {
+        return res.status(400).json({ error: "User must be associated with a territory, chapter, or outpost to submit trail completion" });
+      }
+      
+      const request = await storage.createChangeRequest({
+        submittedByUserId: currentUser.id,
+        scopeType,
+        scopeId,
+        target: "trail_completion",
+        payload: { trailId, trailTitle, pointsEarned, completedRequirements }
+      });
+      
+      await storage.createAuditLog({
+        actorUserId: currentUser.id,
+        actionType: "trail_completion_submitted",
+        targetId: request.id.toString(),
+        metadata: { trailId, trailTitle, pointsEarned }
+      });
+      
+      res.json(request);
+    } catch (error) {
+      console.error("Error submitting trail completion:", error);
+      res.status(500).json({ error: "Failed to submit trail completion" });
+    }
+  });
 
   app.post("/api/change-requests", requireAuth, async (req, res) => {
     try {
@@ -899,13 +973,46 @@ export async function registerRoutes(
             return currentUser.role >= ROLE_LEVELS.CHAPTER_LEADER && r.scopeId === currentUser.districtId;
           }
           if (r.scopeType === "outpost") {
-            return currentUser.role >= ROLE_LEVELS.OUTPOST_COORDINATOR && r.scopeId === currentUser.outpostId;
+            if (currentUser.role >= ROLE_LEVELS.CHAPTER_LEADER) {
+              return true;
+            }
+            return r.scopeId === currentUser.outpostId;
           }
           return false;
         });
       }
 
-      res.json(requests);
+      const enrichedRequests = await Promise.all(requests.map(async (r) => {
+        const submitter = await storage.getUser(r.submittedByUserId);
+        const payload = r.payload as Record<string, any>;
+        
+        let changeType = r.target;
+        let description = "";
+        
+        if (r.target === "trail_completion") {
+          changeType = "Trail Completion";
+          description = `Completed ${payload.trailTitle || "Unknown Trail"} with ${payload.pointsEarned || 0} points`;
+        } else {
+          description = JSON.stringify(payload);
+        }
+        
+        return {
+          id: r.id,
+          userId: r.submittedByUserId,
+          userName: submitter?.name || "Unknown",
+          scopeType: r.scopeType,
+          scopeId: r.scopeId,
+          changeType,
+          description,
+          payload: r.payload,
+          status: r.status,
+          reviewedBy: r.reviewedByUserId,
+          reviewedAt: r.reviewedAt,
+          createdAt: r.createdAt
+        };
+      }));
+
+      res.json(enrichedRequests);
     } catch (error) {
       console.error("Error fetching change requests:", error);
       res.status(500).json({ error: "Failed to fetch change requests" });
