@@ -56,7 +56,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { href: "/leadership", label: "Leadership", icon: <Users className="w-5 h-5" /> },
     { href: "/trail", label: "Trail of the Grizzly", icon: <MapIcon className="w-5 h-5" /> },
     { href: "/chapters", label: "Find a Chapter", icon: <MapIcon className="w-5 h-5" /> },
-    { href: "/about", label: "About FCF", icon: <Flame className="w-5 h-5" /> },
     { href: "/credentials", label: "Credentials", icon: <Wallet className="w-5 h-5" /> },
     { href: "/mentorship", label: "Mentorship", icon: <Heart className="w-5 h-5" /> },
   ];
