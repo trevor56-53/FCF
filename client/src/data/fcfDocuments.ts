@@ -62,8 +62,7 @@ export const FCF_DOCUMENTS: DocSection[] = [
         description: "Used to nominate a member who has provided notable service within FCF at the chapter, district, or national level.",
         filename: "FCF-Outstanding-Service-Award-Application.pdf",
         iconKey: "serviceAward",
-        available: false,
-        externalUrl: "https://www.nationalfcf.com/files/applications/FCF%20Outstanding%20Service%20Award%20Application.pdf",
+        available: true,
         accessLevel: "public"
       },
       {
