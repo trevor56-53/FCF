@@ -39,7 +39,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
   const userLevel = user?.role ?? ROLE_LEVELS.PUBLIC;
   const isAdmin = canAccess(userLevel, "NATIONAL_ADMIN_PANEL");
-  const canManageAccounts = canAccess(userLevel, "VIEW_ACCOUNTS");
+  const canManageUsers = canAccess(userLevel, "VIEW_ALL_ACCOUNTS");
 
   const handleLogout = async () => {
     await logout();
@@ -62,7 +62,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   ];
 
   const adminLinks = [
-    ...(canManageAccounts ? [{ href: "/accounts", label: "Accounts", icon: <UserCog className="w-5 h-5" /> }] : []),
+    ...(canManageUsers ? [{ href: "/accounts", label: "Manage Users", icon: <UserCog className="w-5 h-5" /> }] : []),
     ...(isAdmin ? [{ href: "/admin", label: "Admin Panel", icon: <Lock className="w-5 h-5" /> }] : []),
   ];
 
