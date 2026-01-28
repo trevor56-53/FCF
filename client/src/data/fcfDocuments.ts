@@ -66,16 +66,6 @@ export const FCF_DOCUMENTS: DocSection[] = [
         accessLevel: "public"
       },
       {
-        id: "d6",
-        title: "Flame of Honor Application",
-        description: "The official nomination form for FCF's highest recognition, acknowledging extraordinary leadership, mentorship, and selfless service.",
-        filename: "Flame-of-Honor-Application.pdf",
-        iconKey: "flameHonor",
-        available: false,
-        externalUrl: "https://www.nationalfcf.com/files/applications/Flame%20of%20Honor%20Application.pdf",
-        accessLevel: "public"
-      },
-      {
         id: "d7",
         title: "Flame of Honor Policies & Procedures",
         description: "Explains eligibility requirements, nomination steps, and approval guidelines for the Flame of Honor award.",
