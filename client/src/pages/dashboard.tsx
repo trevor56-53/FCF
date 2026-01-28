@@ -177,30 +177,32 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
+          {isSuperAdmin && (
+            <Card className="border-blue-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
+              <CardHeader>
+                <div className="w-12 h-12 bg-blue-900/30 rounded-lg flex items-center justify-center mb-2">
+                  <Users className="w-6 h-6 text-blue-400" />
+                </div>
+                <CardTitle className="text-blue-100">Manage Users</CardTitle>
+                <CardDescription className="text-stone-400">
+                  View and manage user accounts in your scope
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button
+                  variant="outline"
+                  className="w-full border-blue-700 text-blue-200 hover:bg-blue-900/30"
+                  onClick={() => navigate("/accounts")}
+                  data-testid="button-manage-users"
+                >
+                  User Management
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+
           {isAdmin && (
             <>
-              <Card className="border-blue-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
-                <CardHeader>
-                  <div className="w-12 h-12 bg-blue-900/30 rounded-lg flex items-center justify-center mb-2">
-                    <Users className="w-6 h-6 text-blue-400" />
-                  </div>
-                  <CardTitle className="text-blue-100">Manage Users</CardTitle>
-                  <CardDescription className="text-stone-400">
-                    View and manage user accounts in your scope
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Button
-                    variant="outline"
-                    className="w-full border-blue-700 text-blue-200 hover:bg-blue-900/30"
-                    onClick={() => navigate("/admin")}
-                    data-testid="button-manage-users"
-                  >
-                    User Management
-                  </Button>
-                </CardContent>
-              </Card>
-
               <Card className="border-blue-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
                 <CardHeader>
                   <div className="w-12 h-12 bg-blue-900/30 rounded-lg flex items-center justify-center mb-2">
