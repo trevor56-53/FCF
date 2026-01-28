@@ -264,8 +264,7 @@ export const FCF_DOCUMENTS: DocSection[] = [
         description: "Provides printable targets approved for black-powder and archery events, ensuring consistent scoring at FCF competitions.",
         filename: "Black-Powder-Archery-Target-v2021.pdf",
         iconKey: "blackPowderTarget",
-        available: false,
-        externalUrl: "https://www.nationalfcf.com/files/misc/Black%20Powder%20-%20Archery%20Target%20v2021.pdf",
+        available: true,
         accessLevel: "restricted_high"
       },
       {
@@ -274,8 +273,7 @@ export const FCF_DOCUMENTS: DocSection[] = [
         description: "Used to evaluate campsite setup, safety and authenticity during events, scoring participants on presentation and adherence to guidelines.",
         filename: "Campsite-Judging-Form.pdf",
         iconKey: "campsiteJudging",
-        available: false,
-        externalUrl: "https://www.nationalfcf.com/files/misc/Campsite%20Judging%20Form.pdf",
+        available: true,
         accessLevel: "restricted_high"
       },
       {
@@ -284,8 +282,7 @@ export const FCF_DOCUMENTS: DocSection[] = [
         description: "Official scoring sheet for frontier cooking competitions, documenting criteria such as taste, presentation and technique.",
         filename: "Cooking-Competition-Score-Sheet.pdf",
         iconKey: "cookingScore",
-        available: false,
-        externalUrl: "https://www.nationalfcf.com/files/misc/Cooking%20Competition%20Score%20Sheet.pdf",
+        available: true,
         accessLevel: "restricted_high"
       },
       {
@@ -294,8 +291,7 @@ export const FCF_DOCUMENTS: DocSection[] = [
         description: "Required permission form for youth participation in activities involving knives or black powder, ensuring parental consent and safety.",
         filename: "Knife-and-Blackpowder-Permission-Form.pdf",
         iconKey: "knifePermission",
-        available: false,
-        externalUrl: "https://www.nationalfcf.com/files/misc/Knife%20and%20Blackpowder%20Permission%20Form.pdf",
+        available: true,
         accessLevel: "restricted_high"
       },
       {
@@ -304,8 +300,7 @@ export const FCF_DOCUMENTS: DocSection[] = [
         description: "Materials used for planning, guiding and completing an official Frontier Trek experience, including gear lists and safety guidelines.",
         filename: "Frontier-Trek-Requirements-2024.pdf",
         iconKey: "frontierTrek",
-        available: false,
-        externalUrl: "https://www.nationalfcf.com/files/trek/Frontier%20Trek%20Requirements%20revised%204%20July%202024.pdf",
+        available: true,
         accessLevel: "restricted_high"
       }
     ]
