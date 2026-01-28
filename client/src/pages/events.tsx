@@ -8,7 +8,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { LogIn, Heart, ChevronRight, Lightbulb } from "lucide-react";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { EventStandards } from "@/components/EventStandards";
-import { Theme2026 } from "@/components/Theme2026";
 
 export default function EventsPage() {
   const { user, isLoading: authLoading } = useAuth();
@@ -122,8 +121,6 @@ export default function EventsPage() {
           </div>
 
           <div className="mt-16 max-w-4xl mx-auto space-y-8">
-            <Theme2026 />
-            
             <div className="bg-stone-900/50 rounded-xl border border-stone-700 p-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
