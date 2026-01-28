@@ -33,7 +33,7 @@ const ROLE_NAMES: Record<number, string> = {
   1: "Guest",
   2: "Member",
   2.5: "Outpost Coordinator",
-  3: "District Leader",
+  3: "Chapter Leader",
   4: "Territory Leader",
   5: "Super Admin"
 };
@@ -50,7 +50,7 @@ const ROLE_COLORS: Record<number, string> = {
 const ROLE_OPTIONS = [
   { value: 2, label: "Member" },
   { value: 2.5, label: "Outpost Coordinator" },
-  { value: 3, label: "District Leader" },
+  { value: 3, label: "Chapter Leader" },
   { value: 4, label: "Territory Leader" },
   { value: 5, label: "Super Admin" }
 ];

@@ -82,7 +82,7 @@ function DocIcon({ iconKey, className = "" }: { iconKey: string; className?: str
 function canAccessDocument(accessLevel: string, userRole: number): boolean {
   if (accessLevel === "public") return true;
   if (accessLevel === "member") return userRole >= ROLE_LEVELS.MEMBER;
-  if (accessLevel === "restricted_high") return userRole >= ROLE_LEVELS.DISTRICT_LEADER;
+  if (accessLevel === "restricted_high") return userRole >= ROLE_LEVELS.CHAPTER_LEADER;
   return false;
 }
 
@@ -191,7 +191,7 @@ export default function FCFDocuments() {
             <p className="text-gray-400 font-serif text-lg max-w-2xl mx-auto">
               Access the official applications, workbooks, and resource materials for the Frontiersmen Camping Fellowship.
             </p>
-            {userRole >= ROLE_LEVELS.DISTRICT_LEADER && (
+            {userRole >= ROLE_LEVELS.CHAPTER_LEADER && (
               <p className="text-amber-400/80 text-sm mt-2">
                 You have leadership access to restricted documents.
               </p>

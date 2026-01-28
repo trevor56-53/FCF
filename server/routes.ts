@@ -584,7 +584,7 @@ export async function registerRoutes(
         users = await storage.getUsersByRole(ROLE_LEVELS.MEMBER, ROLE_LEVELS.SUPER_ADMIN);
       } else if (currentUser.role >= ROLE_LEVELS.TERRITORY_LEADER && currentUser.territoryId) {
         users = await storage.getUsersByTerritory(currentUser.territoryId);
-      } else if (currentUser.role >= ROLE_LEVELS.DISTRICT_LEADER && currentUser.districtId) {
+      } else if (currentUser.role >= ROLE_LEVELS.CHAPTER_LEADER && currentUser.districtId) {
         users = await storage.getUsersByDistrict(currentUser.districtId);
       } else if (currentUser.role >= ROLE_LEVELS.OUTPOST_COORDINATOR && currentUser.districtId) {
         users = await storage.getUsersByDistrict(currentUser.districtId);
@@ -683,7 +683,7 @@ export async function registerRoutes(
     switch (scopeType) {
       case "national": return ROLE_LEVELS.SUPER_ADMIN;
       case "territory": return ROLE_LEVELS.TERRITORY_LEADER;
-      case "district": return ROLE_LEVELS.DISTRICT_LEADER;
+      case "district": return ROLE_LEVELS.CHAPTER_LEADER;
       case "outpost": return ROLE_LEVELS.OUTPOST_COORDINATOR;
       default: return ROLE_LEVELS.SUPER_ADMIN;
     }
@@ -721,14 +721,14 @@ export async function registerRoutes(
       if (user.role >= ROLE_LEVELS.TERRITORY_LEADER) {
         return scopeEntity?.territoryId === user.territoryId;
       }
-      return user.role >= ROLE_LEVELS.DISTRICT_LEADER && user.districtId === scopeId;
+      return user.role >= ROLE_LEVELS.CHAPTER_LEADER && user.districtId === scopeId;
     }
     
     if (scopeType === "outpost") {
       if (user.role >= ROLE_LEVELS.TERRITORY_LEADER) {
         return scopeEntity?.territoryId === user.territoryId;
       }
-      if (user.role >= ROLE_LEVELS.DISTRICT_LEADER) {
+      if (user.role >= ROLE_LEVELS.CHAPTER_LEADER) {
         return scopeEntity?.districtId === user.districtId;
       }
       return user.role >= ROLE_LEVELS.OUTPOST_COORDINATOR && user.outpostId === scopeId;
@@ -793,7 +793,7 @@ export async function registerRoutes(
             return currentUser.role >= ROLE_LEVELS.TERRITORY_LEADER && r.scopeId === currentUser.territoryId;
           }
           if (r.scopeType === "district") {
-            return currentUser.role >= ROLE_LEVELS.DISTRICT_LEADER && r.scopeId === currentUser.districtId;
+            return currentUser.role >= ROLE_LEVELS.CHAPTER_LEADER && r.scopeId === currentUser.districtId;
           }
           if (r.scopeType === "outpost") {
             return currentUser.role >= ROLE_LEVELS.OUTPOST_COORDINATOR && r.scopeId === currentUser.outpostId;
@@ -1530,7 +1530,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/event-ideas/all", requireRole(ROLE_LEVELS.DISTRICT_LEADER), async (req, res) => {
+  app.get("/api/event-ideas/all", requireRole(ROLE_LEVELS.CHAPTER_LEADER), async (req, res) => {
     try {
       const ideas = await storage.getEventIdeas();
       res.json(ideas);

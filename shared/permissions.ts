@@ -2,7 +2,7 @@ export const ROLE_LEVELS = {
   PUBLIC: 1,
   MEMBER: 2,
   OUTPOST_COORDINATOR: 2.5,
-  DISTRICT_LEADER: 3,
+  CHAPTER_LEADER: 3,
   TERRITORY_LEADER: 4,
   SUPER_ADMIN: 5,
   MASTER: 6
@@ -12,7 +12,7 @@ export const ROLE_NAMES: Record<number, string> = {
   1: "Public",
   2: "Member",
   2.5: "Outpost Coordinator",
-  3: "District Leader",
+  3: "Chapter Leader",
   4: "Territory Leader",
   5: "Super Admin",
   6: "Master"

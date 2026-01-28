@@ -65,7 +65,7 @@ export default function EventsPage() {
   });
 
   const isEditor = user && user.role >= ROLE_LEVELS.TERRITORY_LEADER;
-  const canAddEvent = user && user.role >= ROLE_LEVELS.DISTRICT_LEADER;
+  const canAddEvent = user && user.role >= ROLE_LEVELS.CHAPTER_LEADER;
 
   const addEventMutation = useMutation({
     mutationFn: async (eventData: typeof newEvent) => {
