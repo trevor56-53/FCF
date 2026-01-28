@@ -29,6 +29,23 @@ interface UserAccount {
   lastLoginAt: string | null;
 }
 
+interface Territory {
+  id: number;
+  name: string;
+}
+
+interface District {
+  id: number;
+  name: string;
+  territoryId: number;
+}
+
+interface Outpost {
+  id: number;
+  outpostNumber: string;
+  districtId: number;
+}
+
 const ROLE_NAMES: Record<number, string> = {
   1: "Guest",
   2: "Member",
@@ -60,7 +77,15 @@ export default function AccountsPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [editingAccount, setEditingAccount] = useState<UserAccount | null>(null);
-  const [editForm, setEditForm] = useState({ name: "", role: 2, status: "active" });
+  const [editForm, setEditForm] = useState({ 
+    name: "", 
+    role: 2, 
+    status: "active",
+    territoryId: null as number | null,
+    districtId: null as number | null,
+    outpostNumber: ""
+  });
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [deletingAccount, setDeletingAccount] = useState<UserAccount | null>(null);
   const [passwordResetAccount, setPasswordResetAccount] = useState<UserAccount | null>(null);
   const [newPassword, setNewPassword] = useState("");
@@ -77,23 +102,69 @@ export default function AccountsPage() {
     },
   });
 
+  const { data: territories = [] } = useQuery<Territory[]>({
+    queryKey: ["auth", "territories"],
+    queryFn: async () => {
+      const res = await fetch("/api/auth/territories");
+      if (!res.ok) throw new Error("Failed to fetch territories");
+      return res.json();
+    },
+  });
+
+  const { data: districts = [] } = useQuery<District[]>({
+    queryKey: ["auth", "districts"],
+    queryFn: async () => {
+      const res = await fetch("/api/auth/districts");
+      if (!res.ok) throw new Error("Failed to fetch districts");
+      return res.json();
+    },
+  });
+
+  const { data: outposts = [] } = useQuery<Outpost[]>({
+    queryKey: ["auth", "outposts"],
+    queryFn: async () => {
+      const res = await fetch("/api/auth/outposts");
+      if (!res.ok) throw new Error("Failed to fetch outposts");
+      return res.json();
+    },
+  });
+
   const updateMutation = useMutation({
-    mutationFn: async (data: { id: string; name: string; role: number; status: string }) => {
+    mutationFn: async (data: { 
+      id: string; 
+      name: string; 
+      role: number; 
+      status: string;
+      territoryId?: number | null;
+      districtId?: number | null;
+      outpostNumber?: string | null;
+    }) => {
       const res = await fetch(`/api/admin/accounts/${data.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: data.name, role: data.role, status: data.status }),
+        body: JSON.stringify({ 
+          name: data.name, 
+          role: data.role, 
+          status: data.status,
+          territoryId: data.territoryId,
+          districtId: data.districtId,
+          outpostNumber: data.outpostNumber || null
+        }),
       });
-      if (!res.ok) throw new Error("Failed to update account");
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || "Failed to update account");
+      }
       return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "accounts"] });
       setEditingAccount(null);
-      toast({ title: "Account Updated", description: "The account has been updated successfully." });
+      setFieldErrors({});
+      toast({ title: "User updated successfully", description: "The account has been updated." });
     },
     onError: (error: Error) => {
-      toast({ title: "Update Failed", description: error.message, variant: "destructive" });
+      toast({ title: "Fix the highlighted fields", description: error.message, variant: "destructive" });
     },
   });
 
@@ -148,17 +219,85 @@ export default function AccountsPage() {
 
   const openEditDialog = (account: UserAccount) => {
     setEditingAccount(account);
-    setEditForm({ name: account.name, role: account.role, status: account.status });
+    setEditForm({ 
+      name: account.name, 
+      role: account.role, 
+      status: account.status,
+      territoryId: account.territoryId,
+      districtId: account.districtId,
+      outpostNumber: account.outpostNumber || ""
+    });
+    setFieldErrors({});
+  };
+
+  const validateForm = (): boolean => {
+    const errors: Record<string, string> = {};
+    
+    // Outpost Coordinator requires outpostNumber
+    if (editForm.role === 2.5 && !editForm.outpostNumber) {
+      errors.outpostNumber = "Outpost Number is required for Outpost Coordinators.";
+    }
+    // Chapter Leader requires districtId (chapter)
+    if (editForm.role === 3 && !editForm.districtId) {
+      errors.districtId = "Chapter is required for Chapter Leaders.";
+    }
+    // Territory Leader requires territoryId
+    if (editForm.role === 4 && !editForm.territoryId) {
+      errors.territoryId = "Territory is required for Territory Leaders.";
+    }
+    
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
   const handleSaveEdit = () => {
     if (!editingAccount) return;
+    if (!validateForm()) {
+      toast({ title: "Fix the highlighted fields", description: "Please fill in all required fields.", variant: "destructive" });
+      return;
+    }
     updateMutation.mutate({
       id: editingAccount.id,
       name: editForm.name,
       role: editForm.role,
       status: editForm.status,
+      territoryId: editForm.territoryId,
+      districtId: editForm.districtId,
+      outpostNumber: editForm.outpostNumber || null
     });
+  };
+
+  const handleRoleChange = (newRole: number) => {
+    setEditForm(prev => {
+      const updated = { ...prev, role: newRole };
+      // Clear ALL location fields when role changes, then user must select appropriate field for new role
+      if (newRole < 2.5) {
+        // Member or Guest - clear all location fields
+        updated.territoryId = null;
+        updated.districtId = null;
+        updated.outpostNumber = "";
+      } else if (newRole === 2.5) {
+        // Outpost Coordinator - needs outpostNumber, clear district/territory
+        updated.territoryId = null;
+        updated.districtId = null;
+      } else if (newRole === 3) {
+        // Chapter Leader - needs districtId, clear outpostNumber and territory
+        updated.territoryId = null;
+        updated.outpostNumber = "";
+      } else if (newRole === 4) {
+        // Territory Leader - needs territoryId, clear district and outpost
+        updated.districtId = null;
+        updated.outpostNumber = "";
+      } else if (newRole >= 5) {
+        // Super Admin - clear all location fields
+        updated.territoryId = null;
+        updated.districtId = null;
+        updated.outpostNumber = "";
+      }
+      return updated;
+    });
+    // Clear errors when role changes
+    setFieldErrors({});
   };
 
   return (
@@ -326,7 +465,7 @@ export default function AccountsPage() {
                   <Label className="text-stone-300">Role</Label>
                   <Select
                     value={editForm.role.toString()}
-                    onValueChange={(v) => setEditForm({ ...editForm, role: parseFloat(v) })}
+                    onValueChange={(v) => handleRoleChange(parseFloat(v))}
                   >
                     <SelectTrigger className="bg-stone-800 border-stone-700 text-stone-100" data-testid="select-edit-role">
                       <SelectValue />
@@ -340,6 +479,91 @@ export default function AccountsPage() {
                     </SelectContent>
                   </Select>
                 </div>
+
+                {/* Territory dropdown - shown for Territory Leader (role 4) */}
+                {editForm.role === 4 && (
+                  <div className="space-y-2">
+                    <Label className="text-stone-300">Territory <span className="text-red-400">*</span></Label>
+                    <Select
+                      value={editForm.territoryId?.toString() || ""}
+                      onValueChange={(v) => setEditForm({ ...editForm, territoryId: parseInt(v) })}
+                    >
+                      <SelectTrigger 
+                        className={`bg-stone-800 border-stone-700 text-stone-100 ${fieldErrors.territoryId ? 'border-red-500' : ''}`} 
+                        data-testid="select-edit-territory"
+                      >
+                        <SelectValue placeholder="Select a territory" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-stone-800 border-stone-700">
+                        {territories.map((territory) => (
+                          <SelectItem key={territory.id} value={territory.id.toString()} className="text-stone-100">
+                            {territory.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {fieldErrors.territoryId && (
+                      <p className="text-red-400 text-sm">{fieldErrors.territoryId}</p>
+                    )}
+                  </div>
+                )}
+
+                {/* Chapter dropdown - shown for Chapter Leader (role 3) */}
+                {editForm.role === 3 && (
+                  <div className="space-y-2">
+                    <Label className="text-stone-300">Chapter <span className="text-red-400">*</span></Label>
+                    <Select
+                      value={editForm.districtId?.toString() || ""}
+                      onValueChange={(v) => setEditForm({ ...editForm, districtId: parseInt(v) })}
+                    >
+                      <SelectTrigger 
+                        className={`bg-stone-800 border-stone-700 text-stone-100 ${fieldErrors.districtId ? 'border-red-500' : ''}`} 
+                        data-testid="select-edit-chapter"
+                      >
+                        <SelectValue placeholder="Select a chapter" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-stone-800 border-stone-700">
+                        {districts.map((district) => (
+                          <SelectItem key={district.id} value={district.id.toString()} className="text-stone-100">
+                            {district.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {fieldErrors.districtId && (
+                      <p className="text-red-400 text-sm">{fieldErrors.districtId}</p>
+                    )}
+                  </div>
+                )}
+
+                {/* Outpost Number dropdown - shown for Outpost Coordinator (role 2.5) */}
+                {editForm.role === 2.5 && (
+                  <div className="space-y-2">
+                    <Label className="text-stone-300">Outpost Number <span className="text-red-400">*</span></Label>
+                    <Select
+                      value={editForm.outpostNumber || ""}
+                      onValueChange={(v) => setEditForm({ ...editForm, outpostNumber: v })}
+                    >
+                      <SelectTrigger 
+                        className={`bg-stone-800 border-stone-700 text-stone-100 ${fieldErrors.outpostNumber ? 'border-red-500' : ''}`} 
+                        data-testid="select-edit-outpost"
+                      >
+                        <SelectValue placeholder="Select an outpost" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-stone-800 border-stone-700">
+                        {outposts.map((outpost) => (
+                          <SelectItem key={outpost.id} value={outpost.outpostNumber} className="text-stone-100">
+                            {outpost.outpostNumber}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {fieldErrors.outpostNumber && (
+                      <p className="text-red-400 text-sm">{fieldErrors.outpostNumber}</p>
+                    )}
+                  </div>
+                )}
+
                 <div className="space-y-2">
                   <Label className="text-stone-300">Status</Label>
                   <Select

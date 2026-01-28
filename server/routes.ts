@@ -478,7 +478,7 @@ export async function registerRoutes(
   app.patch("/api/admin/accounts/:userId", requireFeature("VIEW_ACCOUNTS"), async (req, res) => {
     try {
       const { userId } = req.params;
-      const { name, role, status } = req.body;
+      const { name, role, status, territoryId, districtId, outpostNumber } = req.body;
       const currentUser = req.user!;
 
       const targetUser = await storage.getUser(userId);
@@ -488,6 +488,49 @@ export async function registerRoutes(
 
       if (targetUser.role >= currentUser.role) {
         return res.status(403).json({ error: "Cannot modify user with equal or higher role" });
+      }
+
+      const effectiveRole = typeof role === "number" ? role : targetUser.role;
+
+      // Role-based validation for required fields
+      // Outpost Coordinator (2.5) requires outpostNumber
+      if (effectiveRole === 2.5) {
+        if (!outpostNumber && !targetUser.outpostNumber) {
+          return res.status(400).json({ 
+            error: "Outpost Number is required for Outpost Coordinators.",
+            field: "outpostNumber"
+          });
+        }
+      }
+      // Chapter Leader (3) requires districtId (chapter)
+      if (effectiveRole === 3) {
+        if (districtId === undefined && !targetUser.districtId) {
+          return res.status(400).json({ 
+            error: "Chapter is required for Chapter Leaders.",
+            field: "districtId"
+          });
+        }
+        if (districtId === null) {
+          return res.status(400).json({ 
+            error: "Chapter is required for Chapter Leaders.",
+            field: "districtId"
+          });
+        }
+      }
+      // Territory Leader (4) requires territoryId
+      if (effectiveRole === 4) {
+        if (territoryId === undefined && !targetUser.territoryId) {
+          return res.status(400).json({ 
+            error: "Territory is required for Territory Leaders.",
+            field: "territoryId"
+          });
+        }
+        if (territoryId === null) {
+          return res.status(400).json({ 
+            error: "Territory is required for Territory Leaders.",
+            field: "territoryId"
+          });
+        }
       }
 
       if (typeof role === "number") {
@@ -505,18 +548,78 @@ export async function registerRoutes(
         }
       }
 
-      if (name || status) {
-        await storage.updateUser(userId, { 
-          ...(name && { name }), 
-          ...(status && { status }) 
-        });
+      // Validate that provided IDs actually exist in the database
+      if (territoryId !== undefined && territoryId !== null) {
+        const territory = await storage.getAuthTerritory(territoryId);
+        if (!territory) {
+          return res.status(400).json({ 
+            error: "Invalid territory selected.",
+            field: "territoryId"
+          });
+        }
+      }
+      if (districtId !== undefined && districtId !== null) {
+        const district = await storage.getAuthDistrict(districtId);
+        if (!district) {
+          return res.status(400).json({ 
+            error: "Invalid chapter selected.",
+            field: "districtId"
+          });
+        }
+      }
+      if (outpostNumber !== undefined && outpostNumber !== null && outpostNumber !== "") {
+        const allOutposts = await storage.getAuthOutposts();
+        const outpostExists = allOutposts.some(o => o.outpostNumber === outpostNumber);
+        if (!outpostExists) {
+          return res.status(400).json({ 
+            error: "Invalid outpost number selected.",
+            field: "outpostNumber"
+          });
+        }
+      }
+
+      // Build update data, clearing fields that no longer apply to the role
+      const updateData: { name?: string; status?: string; territoryId?: number | null; districtId?: number | null; outpostNumber?: string | null } = {};
+      if (name) updateData.name = name;
+      if (status) updateData.status = status;
+      
+      // Handle role-specific field updates - clear all non-applicable fields
+      if (effectiveRole === 2.5) {
+        // Outpost Coordinator: set outpostNumber, clear district/territory
+        if (outpostNumber !== undefined) updateData.outpostNumber = outpostNumber;
+        updateData.territoryId = null;
+        updateData.districtId = null;
+      } else if (effectiveRole === 3) {
+        // Chapter Leader: set districtId, clear outpostNumber and territory
+        if (districtId !== undefined) updateData.districtId = districtId;
+        updateData.territoryId = null;
+        updateData.outpostNumber = null;
+      } else if (effectiveRole === 4) {
+        // Territory Leader: set territoryId, clear district and outpost
+        if (territoryId !== undefined) updateData.territoryId = territoryId;
+        updateData.districtId = null;
+        updateData.outpostNumber = null;
+      } else if (effectiveRole >= 5) {
+        // Super Admin and above: clear all location-specific fields
+        updateData.territoryId = null;
+        updateData.districtId = null;
+        updateData.outpostNumber = null;
+      } else {
+        // Member or lower: clear all location-specific fields
+        updateData.territoryId = null;
+        updateData.districtId = null;
+        updateData.outpostNumber = null;
+      }
+
+      if (Object.keys(updateData).length > 0) {
+        await storage.updateUser(userId, updateData);
       }
 
       await storage.createAuditLog({
         actorUserId: currentUser.id,
         actionType: "user_update",
         targetUserId: userId,
-        metadata: { name, role, status }
+        metadata: { name, role, status, territoryId, districtId, outpostNumber }
       });
 
       const updatedUser = await storage.getUser(userId);
