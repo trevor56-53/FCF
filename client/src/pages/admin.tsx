@@ -337,7 +337,7 @@ export default function AdminDashboard() {
           
           <Tabs defaultValue="national" className="w-full">
             <TabsList className="bg-[#3a2718]/50 border border-[#5c4033] mb-8 overflow-x-auto h-auto p-1 flex-wrap">
-              <TabsTrigger value="national" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">National Leadership</TabsTrigger>
+              <TabsTrigger value="national" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Territorial Leadership</TabsTrigger>
               <TabsTrigger value="territories" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Territory Management</TabsTrigger>
               <TabsTrigger value="events" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Events</TabsTrigger>
               <TabsTrigger value="contact" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Contact Info</TabsTrigger>
