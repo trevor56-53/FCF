@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { 
   Shield, 
@@ -14,7 +14,7 @@ import {
 
 export default function SafetyPage() {
   return (
-    <Layout>
+    <AppLayout>
       <div className="min-h-screen bg-gradient-to-b from-stone-950 to-stone-900">
         <section className="py-16 md:py-24">
           <div className="container mx-auto px-6 max-w-4xl">
@@ -157,6 +157,6 @@ export default function SafetyPage() {
           </div>
         </section>
       </div>
-    </Layout>
+    </AppLayout>
   );
 }

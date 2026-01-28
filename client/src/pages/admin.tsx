@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -203,7 +203,7 @@ export default function AdminDashboard() {
 
   if (authLoading) {
     return (
-      <Layout>
+      <AppLayout>
         <div 
           className="min-h-screen bg-background relative flex items-center justify-center"
           style={{
@@ -217,13 +217,13 @@ export default function AdminDashboard() {
             <p className="text-gray-400 font-serif">Checking authorization...</p>
           </div>
         </div>
-      </Layout>
+      </AppLayout>
     );
   }
 
   if (!user) {
     return (
-      <Layout>
+      <AppLayout>
         <div 
           className="min-h-screen bg-background relative flex items-center justify-center"
           style={{
@@ -252,13 +252,13 @@ export default function AdminDashboard() {
             </CardContent>
           </Card>
         </div>
-      </Layout>
+      </AppLayout>
     );
   }
 
   if (user.role < ROLE_LEVELS.SUPER_ADMIN) {
     return (
-      <Layout>
+      <AppLayout>
         <div 
           className="min-h-screen bg-background relative flex items-center justify-center"
           style={{
@@ -296,12 +296,12 @@ export default function AdminDashboard() {
             </CardContent>
           </Card>
         </div>
-      </Layout>
+      </AppLayout>
     );
   }
 
   return (
-    <Layout>
+    <AppLayout>
       <div 
         className="min-h-screen bg-background relative"
         style={{
@@ -366,7 +366,7 @@ export default function AdminDashboard() {
           </Tabs>
         </div>
       </div>
-    </Layout>
+    </AppLayout>
   );
 }
 

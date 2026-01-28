@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import DetailedTerritoryMap from "@/components/DetailedTerritoryMap";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { useAuth } from "@/hooks/use-auth";
@@ -13,7 +13,7 @@ export default function ChaptersPage() {
   const isLeader = canAccess(userLevel, "CHAPTER_DASHBOARD");
   
   return (
-    <Layout>
+    <AppLayout>
       <div 
         className="min-h-screen bg-background relative"
         style={{
@@ -90,6 +90,6 @@ export default function ChaptersPage() {
           )}
         </div>
       </div>
-    </Layout>
+    </AppLayout>
   );
 }

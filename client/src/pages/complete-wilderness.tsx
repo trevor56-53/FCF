@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { LayoutDashboard, MapPin, Trophy, Star } from "lucide-react";
@@ -35,7 +35,7 @@ export default function CompleteWilderness() {
   }, []);
 
   return (
-    <Layout>
+    <AppLayout>
       <div className="min-h-screen bg-black flex flex-col items-center justify-center p-6">
         <div className="max-w-lg w-full text-center">
           <div className="relative mb-8">
@@ -82,6 +82,6 @@ export default function CompleteWilderness() {
           </div>
         </div>
       </div>
-    </Layout>
+    </AppLayout>
   );
 }

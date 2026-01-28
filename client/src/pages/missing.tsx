@@ -1,7 +1,7 @@
 import { useLocation } from "wouter";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { ArrowLeft, AlertCircle, ClipboardList, MapPin, Check, Shield } from "lucide-react";
@@ -61,7 +61,7 @@ export default function MissingPage() {
   };
 
   return (
-    <Layout>
+    <AppLayout>
       <div className="min-h-screen bg-black py-12 px-4">
         <div className="max-w-xl mx-auto">
           <div className="mb-8">
@@ -142,6 +142,6 @@ export default function MissingPage() {
           )}
         </div>
       </div>
-    </Layout>
+    </AppLayout>
   );
 }

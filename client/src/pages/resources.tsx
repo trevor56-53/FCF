@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import ProtectedPage from "@/components/ProtectedPage";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -46,7 +46,7 @@ export default function Resources() {
 
   return (
     <ProtectedPage title="Resources Access" description="Login to access the resource library and merit requirements.">
-    <Layout>
+    <AppLayout>
       {/* Hero */}
       <section className="relative py-20 bg-background overflow-hidden border-b border-white/5">
         <div 
@@ -146,7 +146,7 @@ export default function Resources() {
           )}
         </div>
       </section>
-    </Layout>
+    </AppLayout>
     </ProtectedPage>
   );
 }

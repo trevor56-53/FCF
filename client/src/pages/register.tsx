@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useRoute, useLocation, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -59,7 +59,7 @@ export default function Register() {
 
   if (authLoading) {
     return (
-      <Layout>
+      <AppLayout>
         <div 
           className="min-h-screen bg-background relative flex items-center justify-center"
           style={{
@@ -72,13 +72,13 @@ export default function Register() {
             <p className="text-gray-400 font-serif">Loading...</p>
           </div>
         </div>
-      </Layout>
+      </AppLayout>
     );
   }
 
   if (!user) {
     return (
-      <Layout>
+      <AppLayout>
         <div 
           className="min-h-screen bg-background relative flex items-center justify-center py-20 px-4"
           style={{
@@ -111,14 +111,14 @@ export default function Register() {
             </CardContent>
           </Card>
         </div>
-      </Layout>
+      </AppLayout>
     );
   }
 
   if (!event) return null;
 
   return (
-    <Layout>
+    <AppLayout>
       <div 
         className="min-h-screen bg-background relative flex items-center justify-center py-20 px-4"
         onClick={handleClose}
@@ -198,6 +198,6 @@ export default function Register() {
           </CardContent>
         </Card>
       </div>
-    </Layout>
+    </AppLayout>
   );
 }

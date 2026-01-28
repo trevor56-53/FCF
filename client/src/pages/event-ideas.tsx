@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import ProtectedPage from "@/components/ProtectedPage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -95,7 +95,7 @@ export default function EventIdeas() {
 
   return (
     <ProtectedPage title="Event Ideas" description="Share your ideas for FCF events">
-      <Layout>
+      <AppLayout>
         <div className="container mx-auto px-4 py-12 max-w-4xl">
           <div className="text-center mb-12">
             <div className="w-16 h-16 bg-amber-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -274,7 +274,7 @@ export default function EventIdeas() {
             </p>
           </div>
         </div>
-      </Layout>
+      </AppLayout>
     </ProtectedPage>
   );
 }

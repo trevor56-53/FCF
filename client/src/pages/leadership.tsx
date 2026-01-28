@@ -1,4 +1,4 @@
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import ProtectedPage from "@/components/ProtectedPage";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
@@ -32,7 +32,7 @@ export default function Leadership() {
 
   return (
     <ProtectedPage title="Leadership Access" description="Login to view the national leadership roster.">
-    <Layout>
+    <AppLayout>
       <div 
         className="min-h-screen bg-background relative"
         style={{
@@ -85,7 +85,7 @@ export default function Leadership() {
 
         </div>
       </div>
-    </Layout>
+    </AppLayout>
     </ProtectedPage>
   );
 }

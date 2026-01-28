@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import ProtectedPage from "@/components/ProtectedPage";
 import { Link } from "wouter";
 import { Lock, Check, ChevronRight, BookOpen, MapPin, LogIn, Compass, ClipboardList } from "lucide-react";
@@ -54,7 +54,7 @@ export default function Trail() {
   const maps: MapKey[] = ["frontiersman", "buckskin", "wilderness"];
 
   return (
-    <Layout>
+    <AppLayout>
       <section className="relative h-[30vh] min-h-[250px] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img src={heroImage} alt="Forest Trail" className="w-full h-full object-cover opacity-50" />
@@ -199,6 +199,6 @@ export default function Trail() {
           )}
         </div>
       </section>
-    </Layout>
+    </AppLayout>
   );
 }

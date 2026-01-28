@@ -1,10 +1,10 @@
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import { AdvancementMapPage } from "@/components/AdvancementMapPage";
 
 export default function TrailFrontiersman() {
   return (
-    <Layout>
+    <AppLayout>
       <AdvancementMapPage mapKey="frontiersman" />
-    </Layout>
+    </AppLayout>
   );
 }

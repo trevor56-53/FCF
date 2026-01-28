@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import ProtectedPage from "@/components/ProtectedPage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -153,7 +153,7 @@ export default function ServiceTracker() {
 
   return (
     <ProtectedPage requiredFeature="SERVICE_LOG_SELF">
-      <Layout>
+      <AppLayout>
         <div className="max-w-4xl mx-auto px-4 py-12">
           <h1 className="font-cinzel text-3xl text-amber-100 mb-6">Service Tracker</h1>
 
@@ -403,7 +403,7 @@ export default function ServiceTracker() {
             </>
           )}
         </div>
-      </Layout>
+      </AppLayout>
     </ProtectedPage>
   );
 }

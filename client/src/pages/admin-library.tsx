@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import ProtectedPage from "@/components/ProtectedPage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -112,7 +112,7 @@ export default function AdminLibrary() {
 
   return (
     <ProtectedPage requiredRole={5}>
-      <Layout>
+      <AppLayout>
         <div className="container mx-auto px-6 py-12">
           <div className="flex items-center justify-between mb-8">
             <div>
@@ -338,7 +338,7 @@ export default function AdminLibrary() {
             </Card>
           )}
         </div>
-      </Layout>
+      </AppLayout>
     </ProtectedPage>
   );
 }

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import ProtectedPage from "@/components/ProtectedPage";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -59,7 +59,7 @@ export default function HistoryPage() {
 
   return (
     <ProtectedPage title="Archives Access" description="Login to access the FCF Archives and leadership history.">
-    <Layout>
+    <AppLayout>
       <div 
         className="min-h-screen bg-background relative"
         style={{
@@ -140,7 +140,7 @@ export default function HistoryPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </Layout>
+    </AppLayout>
     </ProtectedPage>
   );
 }

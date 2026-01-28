@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { 
   Flame, 
@@ -17,7 +17,7 @@ import heroImage from "@assets/generated_images/dark_forest_campfire_scene_with_
 
 export default function ForBoys() {
   return (
-    <Layout>
+    <AppLayout>
       <div className="min-h-screen bg-gradient-to-b from-stone-950 to-stone-900">
         <section className="relative py-20 md:py-32 overflow-hidden">
           <div className="absolute inset-0 z-0">
@@ -151,6 +151,6 @@ export default function ForBoys() {
         </section>
 
       </div>
-    </Layout>
+    </AppLayout>
   );
 }

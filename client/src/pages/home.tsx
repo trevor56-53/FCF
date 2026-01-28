@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Flame, LogIn, Loader2, CheckCircle, Shield, Users, Star, Award } from "lucide-react";
@@ -90,7 +90,7 @@ export default function Home() {
     : DEFAULT_EVENTS;
 
   return (
-    <Layout>
+    <AppLayout>
       {/* Hero Section */}
       <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden -mt-28 md:-mt-32">
         {/* Background Image with Overlay */}
@@ -360,6 +360,6 @@ export default function Home() {
            )}
         </div>
       </section>
-    </Layout>
+    </AppLayout>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import ProtectedPage from "@/components/ProtectedPage";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -314,7 +314,7 @@ function CredentialsContent() {
   }, {} as Record<string, Credential[]>);
 
   return (
-    <Layout>
+    <AppLayout>
       <div className="min-h-screen bg-gradient-to-b from-amber-50 to-white">
         <div className="container mx-auto px-4 py-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
@@ -372,7 +372,7 @@ function CredentialsContent() {
           )}
         </div>
       </div>
-    </Layout>
+    </AppLayout>
   );
 }
 

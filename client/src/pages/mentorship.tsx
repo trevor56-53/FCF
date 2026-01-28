@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -206,11 +206,11 @@ export default function MentorshipPage() {
 
   if (authLoading || profileLoading) {
     return (
-      <Layout>
+      <AppLayout>
         <div className="min-h-[80vh] flex items-center justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-amber-500" />
         </div>
-      </Layout>
+      </AppLayout>
     );
   }
 
@@ -227,7 +227,7 @@ export default function MentorshipPage() {
   const formatLevel = (level: string) => level.replace("_", "-").replace(/\b\w/g, l => l.toUpperCase());
 
   return (
-    <Layout>
+    <AppLayout>
       <div className="max-w-6xl mx-auto px-4 py-12">
         <div className="mb-8">
           <h1 className="font-cinzel text-3xl text-amber-100 mb-2 flex items-center gap-3">
@@ -574,7 +574,7 @@ export default function MentorshipPage() {
           </TabsContent>
         </Tabs>
       </div>
-    </Layout>
+    </AppLayout>
   );
 }
 

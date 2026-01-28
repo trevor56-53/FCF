@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation, useSearch } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -51,7 +51,7 @@ export default function LoginPage() {
   };
 
   return (
-    <Layout>
+    <AppLayout>
       <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
         <Card className="w-full max-w-md border-amber-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
           <CardHeader className="text-center">
@@ -122,6 +122,6 @@ export default function LoginPage() {
           </form>
         </Card>
       </div>
-    </Layout>
+    </AppLayout>
   );
 }

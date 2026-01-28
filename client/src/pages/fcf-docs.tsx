@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import ProtectedPage from "@/components/ProtectedPage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -176,7 +176,7 @@ export default function FCFDocuments() {
 
   return (
     <ProtectedPage title="Documents Access" description="Login to access official FCF documents, applications, and workbooks.">
-    <Layout>
+    <AppLayout>
       <div 
         className="min-h-screen bg-background relative"
         style={{
@@ -292,7 +292,7 @@ export default function FCFDocuments() {
           )}
         </div>
       </div>
-    </Layout>
+    </AppLayout>
     </ProtectedPage>
   );
 }

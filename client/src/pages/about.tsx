@@ -1,4 +1,4 @@
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import { HeartOfFCFSection } from "@/components/HeartOfFCFSection";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -68,7 +68,7 @@ export default function About() {
   ];
 
   return (
-    <Layout>
+    <AppLayout>
       <section className="py-20 container mx-auto px-6 text-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -398,6 +398,6 @@ export default function About() {
           </div>
         </div>
       </section>
-    </Layout>
+    </AppLayout>
   );
 }

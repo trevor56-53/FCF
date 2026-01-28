@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import Layout from "@/components/layout";
+import AppLayout from "@/components/AppLayout";
 import ProtectedPage from "@/components/ProtectedPage";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -163,7 +163,7 @@ export default function AccountsPage() {
 
   return (
     <ProtectedPage requiredRole={2.5}>
-      <Layout>
+      <AppLayout>
         <div className="container mx-auto px-6 py-12">
           <div className="mb-8">
             <div className="flex items-center gap-3 mb-2">
@@ -572,7 +572,7 @@ export default function AccountsPage() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </Layout>
+      </AppLayout>
     </ProtectedPage>
   );
 }
