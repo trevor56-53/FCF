@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth, getRoleLabel } from "@/hooks/use-auth";
 import { canAccess, ROLE_LEVELS } from "@shared/permissions";
 import { Button } from "@/components/ui/button";
@@ -28,15 +28,51 @@ interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
+const MERIT_TRAILS = [
+  { key: "tribesman", storageKey: "fcf_tribesman_progress", totalReq: 15 },
+  { key: "rifleman", storageKey: "fcf_rifleman_progress", totalReq: 15 },
+  { key: "scrivener", storageKey: "fcf_scrivener_progress", totalReq: 15 },
+  { key: "cook", storageKey: "fcf_cook_progress", totalReq: 15 },
+  { key: "carpenter", storageKey: "fcf_carpenter_progress", totalReq: 15 },
+  { key: "blacksmith", storageKey: "fcf_blacksmith_progress", totalReq: 15 },
+  { key: "preacher", storageKey: "fcf_preacher_progress", totalReq: 15 },
+  { key: "hunter", storageKey: "fcf_hunter_progress", totalReq: 15 },
+  { key: "skinner", storageKey: "fcf_skinner_progress", totalReq: 15 },
+  { key: "archer", storageKey: "fcf_archer_progress", totalReq: 15 },
+  { key: "hawkman", storageKey: "fcf_hawkman_progress", totalReq: 15 },
+  { key: "trekker", storageKey: "fcf_trekker_progress", totalReq: 15 },
+  { key: "knifeman", storageKey: "fcf_knifeman_progress", totalReq: 15 },
+  { key: "soldier", storageKey: "fcf_soldier_progress", totalReq: 15 },
+  { key: "musician", storageKey: "fcf_musician_progress", totalReq: 15 },
+  { key: "tradesman", storageKey: "fcf_tradesman_progress", totalReq: 15 },
+];
+
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [location, navigate] = useLocation();
   const { user, logout, isLoggingOut } = useAuth();
   const sidebarCollapsed = false;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [completedSkillsCount, setCompletedSkillsCount] = useState(0);
 
   const userLevel = user?.role ?? ROLE_LEVELS.PUBLIC;
   const isAdmin = canAccess(userLevel, "NATIONAL_ADMIN_PANEL");
   const canManageUsers = canAccess(userLevel, "VIEW_ALL_ACCOUNTS");
+
+  useEffect(() => {
+    let count = 0;
+    MERIT_TRAILS.forEach(trail => {
+      const saved = localStorage.getItem(trail.storageKey);
+      try {
+        const completedItems = saved ? JSON.parse(saved) : [];
+        if (Array.isArray(completedItems) && completedItems.length >= trail.totalReq) {
+          count++;
+        }
+      } catch {
+        // ignore parse errors
+      }
+    });
+    setCompletedSkillsCount(count);
+  }, [location]);
 
   const handleLogout = async () => {
     await logout();
@@ -49,7 +85,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { href: "/service-tracker", label: "Service Tracker", icon: <ClipboardList className="w-5 h-5" /> },
     { href: "/events", label: "Events", icon: <Calendar className="w-5 h-5" /> },
     { href: "/fcf-docs", label: "Documents", icon: <BookOpen className="w-5 h-5" /> },
-    { href: "/resources", label: "Skills", icon: <BookOpen className="w-5 h-5" /> },
+    { href: "/resources", label: "Skills", icon: <BookOpen className="w-5 h-5" />, badge: completedSkillsCount > 0 ? completedSkillsCount : undefined },
     { href: "/leadership", label: "Leadership", icon: <Users className="w-5 h-5" /> },
     { href: "/trail", label: "Trail of the Grizzly", icon: <MapIcon className="w-5 h-5" /> },
     { href: "/chapters", label: "Find a Chapter", icon: <MapIcon className="w-5 h-5" /> },
@@ -116,7 +152,12 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                     {link.icon}
                   </span>
                   {!sidebarCollapsed && (
-                    <span className="text-sm font-medium truncate">{link.label}</span>
+                    <span className="text-sm font-medium truncate flex-1">{link.label}</span>
+                  )}
+                  {link.badge !== undefined && (
+                    <Badge className="bg-green-600 text-white text-xs px-1.5 py-0.5 min-w-[20px] text-center">
+                      {link.badge}
+                    </Badge>
                   )}
                 </div>
               </Link>
