@@ -208,9 +208,9 @@ export default function Dashboard() {
                   <div className="w-12 h-12 bg-blue-900/30 rounded-lg flex items-center justify-center mb-2">
                     <FileText className="w-6 h-6 text-blue-400" />
                   </div>
-                  <CardTitle className="text-blue-100">Change Requests</CardTitle>
+                  <CardTitle className="text-blue-100">Requests</CardTitle>
                   <CardDescription className="text-stone-400">
-                    Review pending content change requests
+                    View all submitted requests
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
