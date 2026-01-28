@@ -171,8 +171,7 @@ export const FCF_DOCUMENTS: DocSection[] = [
         description: "Application for youth leaders seeking to serve as Junior Field Advisors, documenting experience and leadership commitment.",
         filename: "8.10-Junior-Field-Advisor-Application-2015.pdf",
         iconKey: "juniorAdvisor",
-        available: false,
-        externalUrl: "https://www.nationalfcf.com/files/applications/8.10%20Junior%20Field%20Advisor%20Application%202015.pdf",
+        available: true,
         accessLevel: "restricted_high"
       },
       {
