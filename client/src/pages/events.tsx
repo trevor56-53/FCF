@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
 import { useAuth } from "@/hooks/use-auth";
-import { LogIn, Heart, ChevronRight, ChevronDown, Lightbulb, ExternalLink, Users, Loader2, Plus, ClipboardList, BookOpen, ImageIcon, X } from "lucide-react";
+import { LogIn, Heart, ChevronRight, ChevronDown, Lightbulb, ExternalLink, Users, Loader2, Plus, ClipboardList, BookOpen, ImageIcon, X, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { EventStandards } from "@/components/EventStandards";
@@ -176,6 +176,30 @@ export default function EventsPage() {
     setEventImagePreview(null);
   };
 
+  const deleteEventMutation = useMutation({
+    mutationFn: async (eventId: string) => {
+      const res = await fetch(`/api/events/${eventId}`, { method: "DELETE" });
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || "Failed to delete event");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/events"] });
+      toast.success("Event deleted successfully");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Failed to delete event");
+    }
+  });
+
+  const handleDeleteEvent = (eventId: string, eventTitle: string) => {
+    if (confirm(`Are you sure you want to delete "${eventTitle}"? This cannot be undone.`)) {
+      deleteEventMutation.mutate(eventId);
+    }
+  };
+
   const { data: registrations, isLoading: registrationsLoading, error: registrationsError } = useQuery<EventRegistration[]>({
     queryKey: [`/api/events/${selectedEventId}/registrations`],
     queryFn: async () => {
@@ -335,6 +359,16 @@ export default function EventsPage() {
                   <div className="absolute bottom-4 left-4">
                     <span className="bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">{event.type}</span>
                   </div>
+                  {canAddEvent && (
+                    <button
+                      onClick={() => handleDeleteEvent(event.id, event.title)}
+                      className="absolute top-3 right-3 bg-red-600/80 hover:bg-red-500 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                      title="Delete event"
+                      data-testid={`button-delete-event-${event.id}`}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
                 
                 <div className="p-6 flex-grow flex flex-col">

@@ -1076,7 +1076,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/events/:id", requireFeature("MANAGE_TERRITORY_EVENTS"), async (req, res) => {
+  app.delete("/api/events/:id", requireFeature("CREATE_EVENT"), async (req, res) => {
     try {
       await storage.deleteEvent(req.params.id);
       console.log("Event deleted successfully:", req.params.id);
