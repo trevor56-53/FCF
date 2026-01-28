@@ -10,6 +10,7 @@ import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
 import { useAuth } from "@/hooks/use-auth";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import type { SiteSettings } from "@shared/schema";
 
 export default function Home() {
   const { user } = useAuth();
@@ -68,7 +69,7 @@ export default function Home() {
     }
   });
 
-  const { data: settings } = useQuery({
+  const { data: settings } = useQuery<SiteSettings>({
     queryKey: ["/api/settings"]
   });
 
