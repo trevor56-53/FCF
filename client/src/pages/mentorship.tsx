@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Heart, Users, MessageCircle, Shield, Clock, CheckCircle, XCircle, Send, Flag, ArrowLeft } from "lucide-react";
+import { Loader2, Heart, Users, Shield, Clock, CheckCircle, XCircle } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 
 type MentorProfile = {
@@ -53,33 +53,11 @@ type MentorAssignment = {
   status: string;
 };
 
-type MessageThread = {
-  id: number;
-  assignmentId: number;
-  mentorUserId: string;
-  menteeUserId: string;
-  territoryId: number;
-  isLocked: boolean;
-  createdAt: string;
-};
-
-type Message = {
-  id: number;
-  threadId: number;
-  senderUserId: string;
-  body: string;
-  createdAt: string;
-};
-
 export default function MentorshipPage() {
   const [, navigate] = useLocation();
   const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [selectedThread, setSelectedThread] = useState<number | null>(null);
-  const [newMessage, setNewMessage] = useState("");
-  const [reportReason, setReportReason] = useState("");
-  const [showReportForm, setShowReportForm] = useState(false);
 
   const { data: mentorProfile, isLoading: profileLoading } = useQuery<MentorProfile | null>({
     queryKey: ["/api/mentorship/mentor-profile"],
@@ -104,17 +82,6 @@ export default function MentorshipPage() {
   const { data: myMentees } = useQuery<MentorAssignment[]>({
     queryKey: ["/api/mentorship/my-mentees"],
     enabled: !!user && !!mentorProfile
-  });
-
-  const { data: threads } = useQuery<MessageThread[]>({
-    queryKey: ["/api/messages/threads"],
-    enabled: !!user
-  });
-
-  const { data: threadData } = useQuery<{ thread: MessageThread; messages: Message[] }>({
-    queryKey: ["/api/messages/threads", selectedThread],
-    enabled: !!selectedThread,
-    refetchInterval: 10000
   });
 
   const createMentorProfileMutation = useMutation({
@@ -160,8 +127,7 @@ export default function MentorshipPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/mentorship/requests"] });
       queryClient.invalidateQueries({ queryKey: ["/api/mentorship/my-mentees"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/messages/threads"] });
-      toast({ title: "Mentee Accepted", description: "You can now message your new mentee." });
+      toast({ title: "Mentee Accepted", description: "You are now mentoring this member." });
     },
     onError: (error: any) => {
       toast({ title: "Error", description: error.message || "Failed to pick up mentee", variant: "destructive" });
@@ -175,32 +141,7 @@ export default function MentorshipPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/mentorship/my-assignment"] });
       queryClient.invalidateQueries({ queryKey: ["/api/mentorship/my-mentees"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/messages/threads"] });
       toast({ title: "Mentorship Ended" });
-    }
-  });
-
-  const sendMessageMutation = useMutation({
-    mutationFn: async (data: { threadId: number; body: string }) => {
-      return apiRequest("POST", "/api/messages/send", data);
-    },
-    onSuccess: () => {
-      setNewMessage("");
-      queryClient.invalidateQueries({ queryKey: ["/api/messages/threads", selectedThread] });
-    },
-    onError: (error: any) => {
-      toast({ title: "Message Blocked", description: error.message || "Failed to send message", variant: "destructive" });
-    }
-  });
-
-  const reportThreadMutation = useMutation({
-    mutationFn: async ({ threadId, reason }: { threadId: number; reason: string }) => {
-      return apiRequest("POST", `/api/messages/report/${threadId}`, { reason });
-    },
-    onSuccess: () => {
-      setShowReportForm(false);
-      setReportReason("");
-      toast({ title: "Report Submitted", description: "Staff will review this conversation." });
     }
   });
 
@@ -249,11 +190,6 @@ export default function MentorshipPage() {
                 Mentor Dashboard
               </TabsTrigger>
             )}
-            {threads && threads.length > 0 && (
-              <TabsTrigger value="messages" className="data-[state=active]:bg-amber-900/50" data-testid="tab-messages">
-                Messages
-              </TabsTrigger>
-            )}
           </TabsList>
 
           <TabsContent value="mentee" className="space-y-6">
@@ -266,7 +202,7 @@ export default function MentorshipPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <p className="text-stone-300">You are currently being mentored. Check your Messages tab to communicate.</p>
+                  <p className="text-stone-300">You are currently being mentored. Your mentor will reach out to guide you on your FCF journey.</p>
                   <Button
                     variant="outline"
                     className="border-red-900/50 text-red-400 hover:bg-red-900/20"
@@ -400,30 +336,19 @@ export default function MentorshipPage() {
                         <div className="space-y-3">
                           {myMentees.filter(m => m.status === "ACTIVE").map(mentee => (
                             <div key={mentee.id} className="flex items-center justify-between p-3 bg-stone-800/50 rounded-lg">
-                              <span className="text-stone-200">Mentee #{mentee.id}</span>
-                              <div className="flex gap-2">
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => {
-                                    const thread = threads?.find(t => t.assignmentId === mentee.id);
-                                    if (thread) setSelectedThread(thread.id);
-                                  }}
-                                  data-testid={`button-message-${mentee.id}`}
-                                >
-                                  <MessageCircle className="w-4 h-4 mr-1" />
-                                  Message
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="border-red-900/50 text-red-400"
-                                  onClick={() => endMentorshipMutation.mutate(mentee.id)}
-                                  data-testid={`button-end-${mentee.id}`}
-                                >
-                                  End
-                                </Button>
+                              <div className="flex items-center gap-3">
+                                <span className="text-stone-200">Mentee #{mentee.id}</span>
+                                <Badge className="bg-green-900/50 text-green-300">Active</Badge>
                               </div>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="border-red-900/50 text-red-400"
+                                onClick={() => endMentorshipMutation.mutate(mentee.id)}
+                                data-testid={`button-end-${mentee.id}`}
+                              >
+                                End Mentorship
+                              </Button>
                             </div>
                           ))}
                         </div>
@@ -434,144 +359,6 @@ export default function MentorshipPage() {
               )}
             </TabsContent>
           )}
-
-          <TabsContent value="messages" className="space-y-6">
-            {selectedThread && threadData ? (
-              <Card className="border-amber-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
-                <CardHeader className="flex flex-row items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <Button variant="ghost" size="sm" onClick={() => setSelectedThread(null)}>
-                      <ArrowLeft className="w-4 h-4" />
-                    </Button>
-                    <CardTitle className="text-amber-100">Conversation</CardTitle>
-                    {threadData.thread.isLocked && (
-                      <Badge variant="destructive">Locked</Badge>
-                    )}
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-red-400"
-                    onClick={() => setShowReportForm(!showReportForm)}
-                    data-testid="button-report"
-                  >
-                    <Flag className="w-4 h-4 mr-1" />
-                    Report
-                  </Button>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {showReportForm && (
-                    <div className="p-4 bg-red-950/20 border border-red-900/30 rounded-lg space-y-3">
-                      <Label className="text-red-300">Report Reason</Label>
-                      <Textarea
-                        value={reportReason}
-                        onChange={(e) => setReportReason(e.target.value)}
-                        placeholder="Please describe why you're reporting this conversation..."
-                        className="bg-stone-900 border-stone-700"
-                      />
-                      <Button
-                        onClick={() => reportThreadMutation.mutate({ threadId: selectedThread, reason: reportReason })}
-                        disabled={!reportReason.trim()}
-                        className="bg-red-700 hover:bg-red-600"
-                      >
-                        Submit Report
-                      </Button>
-                    </div>
-                  )}
-                  
-                  <div className="h-[400px] overflow-y-auto space-y-3 p-4 bg-stone-950 rounded-lg border border-stone-800">
-                    {threadData.messages.length === 0 ? (
-                      <p className="text-center text-stone-500">No messages yet. Start the conversation!</p>
-                    ) : (
-                      threadData.messages.map(msg => (
-                        <div
-                          key={msg.id}
-                          className={`p-3 rounded-lg max-w-[80%] ${
-                            msg.senderUserId === user.id
-                              ? "ml-auto bg-amber-900/30 text-amber-100"
-                              : "mr-auto bg-stone-800 text-stone-200"
-                          }`}
-                        >
-                          <p className="text-sm">{msg.body}</p>
-                          <p className="text-xs text-stone-500 mt-1">
-                            {new Date(msg.createdAt).toLocaleString()}
-                          </p>
-                        </div>
-                      ))
-                    )}
-                  </div>
-
-                  {!threadData.thread.isLocked && (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (newMessage.trim()) {
-                          sendMessageMutation.mutate({ threadId: selectedThread, body: newMessage });
-                        }
-                      }}
-                      className="flex gap-2"
-                    >
-                      <Input
-                        value={newMessage}
-                        onChange={(e) => setNewMessage(e.target.value)}
-                        placeholder="Type your message... (no links allowed)"
-                        className="bg-stone-900 border-stone-700 flex-1"
-                        data-testid="input-message"
-                      />
-                      <Button
-                        type="submit"
-                        disabled={!newMessage.trim() || sendMessageMutation.isPending}
-                        className="bg-amber-700 hover:bg-amber-600"
-                        data-testid="button-send"
-                      >
-                        {sendMessageMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                      </Button>
-                    </form>
-                  )}
-                </CardContent>
-              </Card>
-            ) : (
-              <Card className="border-amber-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
-                <CardHeader>
-                  <CardTitle className="text-amber-100 flex items-center gap-2">
-                    <MessageCircle className="w-5 h-5 text-amber-500" />
-                    Conversations
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {threads && threads.length > 0 ? (
-                    <div className="space-y-3">
-                      {threads.map(thread => (
-                        <div
-                          key={thread.id}
-                          onClick={() => setSelectedThread(thread.id)}
-                          className="p-4 bg-stone-800/50 rounded-lg border border-stone-700 cursor-pointer hover:bg-stone-800 transition-colors"
-                          data-testid={`thread-${thread.id}`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <MessageCircle className="w-4 h-4 text-amber-500" />
-                              <span className="text-stone-200">
-                                Mentorship #{thread.assignmentId}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              {thread.isLocked && <Badge variant="destructive">Locked</Badge>}
-                              <span className="text-xs text-stone-500">
-                                {new Date(thread.createdAt).toLocaleDateString()}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-center text-stone-500">No conversations yet.</p>
-                  )}
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
         </Tabs>
       </div>
     </AppLayout>
@@ -583,62 +370,71 @@ function MenteeRequestForm({ onSubmit, isPending }: { onSubmit: (data: any) => v
   const [helpTopic, setHelpTopic] = useState("");
   const [note, setNote] = useState("");
 
+  const FCF_LEVELS = ["PRE_FCF", "FRONTIERSMEN", "BUCKSKIN", "WILDERNESS"];
+  const formatLevel = (level: string) => level.replace("_", "-").replace(/\b\w/g, l => l.toUpperCase());
+
   return (
     <Card className="border-amber-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
       <CardHeader>
         <CardTitle className="text-amber-100">Request a Mentor</CardTitle>
         <CardDescription className="text-stone-400">
-          Submit a request to be matched with an experienced FCF member in your territory.
+          Fill out this form to be matched with an experienced FCF member in your territory.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="fcfLevel" className="text-stone-200">Your Current FCF Level</Label>
-          <Select value={fcfLevel} onValueChange={setFcfLevel}>
-            <SelectTrigger className="bg-stone-900 border-stone-700" data-testid="select-fcf-level">
-              <SelectValue placeholder="Select your level" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="PRE_FCF">Pre-FCF (Not yet inducted)</SelectItem>
-              <SelectItem value="FRONTIERSMEN">Frontiersman</SelectItem>
-              <SelectItem value="BUCKSKIN">Buckskin</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="helpTopic" className="text-stone-200">What do you need help with?</Label>
-          <Input
-            id="helpTopic"
-            value={helpTopic}
-            onChange={(e) => setHelpTopic(e.target.value)}
-            placeholder="e.g., Fire building, Knife skills, Trail advancement"
-            className="bg-stone-900 border-stone-700"
-            data-testid="input-help-topic"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="note" className="text-stone-200">Additional Notes (optional)</Label>
-          <Textarea
-            id="note"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Any additional details about your mentorship request..."
-            className="bg-stone-900 border-stone-700"
-            data-testid="input-note"
-          />
-        </div>
-
-        <Button
-          onClick={() => onSubmit({ menteeFcfLevel: fcfLevel, helpTopic, note: note || undefined })}
-          disabled={!fcfLevel || !helpTopic || isPending}
-          className="bg-amber-700 hover:bg-amber-600 w-full"
-          data-testid="button-submit-request"
+      <CardContent>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit({ menteeFcfLevel: fcfLevel, helpTopic, note: note || undefined });
+          }}
+          className="space-y-4"
         >
-          {isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-          Submit Request
-        </Button>
+          <div className="space-y-2">
+            <Label className="text-stone-300">Your Current FCF Level</Label>
+            <Select value={fcfLevel} onValueChange={setFcfLevel}>
+              <SelectTrigger className="bg-stone-900 border-stone-700" data-testid="select-level">
+                <SelectValue placeholder="Select your level" />
+              </SelectTrigger>
+              <SelectContent>
+                {FCF_LEVELS.map(level => (
+                  <SelectItem key={level} value={level}>{formatLevel(level)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-stone-300">What do you need help with?</Label>
+            <Input
+              value={helpTopic}
+              onChange={(e) => setHelpTopic(e.target.value)}
+              placeholder="e.g., Preparing for Frontiersman test"
+              className="bg-stone-900 border-stone-700"
+              data-testid="input-topic"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-stone-300">Additional Notes (optional)</Label>
+            <Textarea
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Any additional information..."
+              className="bg-stone-900 border-stone-700"
+              data-testid="input-note"
+            />
+          </div>
+
+          <Button
+            type="submit"
+            disabled={!fcfLevel || !helpTopic || isPending}
+            className="w-full bg-amber-700 hover:bg-amber-600"
+            data-testid="button-submit-request"
+          >
+            {isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+            Submit Request
+          </Button>
+        </form>
       </CardContent>
     </Card>
   );
@@ -649,67 +445,71 @@ function MentorProfileForm({ onSubmit, isPending }: { onSubmit: (data: any) => v
   const [bioShort, setBioShort] = useState("");
   const [skillsTags, setSkillsTags] = useState("");
 
+  const FCF_LEVELS = ["FRONTIERSMEN", "BUCKSKIN", "WILDERNESS"];
+  const formatLevel = (level: string) => level.replace("_", "-").replace(/\b\w/g, l => l.toUpperCase());
+
   return (
     <Card className="border-amber-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
       <CardHeader>
         <CardTitle className="text-amber-100">Become a Mentor</CardTitle>
         <CardDescription className="text-stone-400">
-          Share your experience and help newer members on their FCF journey. A background check is required.
+          Create your mentor profile to help guide younger FCF members. Requires background check approval.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="fcfLevel" className="text-stone-200">Your FCF Level</Label>
-          <Select value={fcfLevel} onValueChange={setFcfLevel}>
-            <SelectTrigger className="bg-stone-900 border-stone-700" data-testid="select-mentor-level">
-              <SelectValue placeholder="Select your level" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="FRONTIERSMEN">Frontiersman</SelectItem>
-              <SelectItem value="BUCKSKIN">Buckskin</SelectItem>
-              <SelectItem value="WILDERNESS">Wilderness</SelectItem>
-            </SelectContent>
-          </Select>
-          <p className="text-xs text-stone-500">
-            Wilderness members can mentor any level. Buckskin can mentor Frontiersman & Pre-FCF.
-          </p>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="bioShort" className="text-stone-200">Short Bio (optional)</Label>
-          <Textarea
-            id="bioShort"
-            value={bioShort}
-            onChange={(e) => setBioShort(e.target.value)}
-            placeholder="Tell potential mentees about your FCF experience..."
-            maxLength={250}
-            className="bg-stone-900 border-stone-700"
-            data-testid="input-bio"
-          />
-          <p className="text-xs text-stone-500">{bioShort.length}/250 characters</p>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="skillsTags" className="text-stone-200">Skills & Specialties (optional)</Label>
-          <Input
-            id="skillsTags"
-            value={skillsTags}
-            onChange={(e) => setSkillsTags(e.target.value)}
-            placeholder="e.g., Fire building, Knife skills, Leatherwork"
-            className="bg-stone-900 border-stone-700"
-            data-testid="input-skills"
-          />
-        </div>
-
-        <Button
-          onClick={() => onSubmit({ fcfLevel, bioShort: bioShort || undefined, skillsTags: skillsTags || undefined })}
-          disabled={!fcfLevel || isPending}
-          className="bg-amber-700 hover:bg-amber-600 w-full"
-          data-testid="button-create-profile"
+      <CardContent>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit({ fcfLevel, bioShort: bioShort || undefined, skillsTags: skillsTags || undefined });
+          }}
+          className="space-y-4"
         >
-          {isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-          Create Mentor Profile
-        </Button>
+          <div className="space-y-2">
+            <Label className="text-stone-300">Your FCF Level</Label>
+            <Select value={fcfLevel} onValueChange={setFcfLevel}>
+              <SelectTrigger className="bg-stone-900 border-stone-700" data-testid="select-mentor-level">
+                <SelectValue placeholder="Select your level" />
+              </SelectTrigger>
+              <SelectContent>
+                {FCF_LEVELS.map(level => (
+                  <SelectItem key={level} value={level}>{formatLevel(level)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-stone-300">Short Bio (optional)</Label>
+            <Textarea
+              value={bioShort}
+              onChange={(e) => setBioShort(e.target.value)}
+              placeholder="Tell potential mentees about yourself..."
+              className="bg-stone-900 border-stone-700"
+              data-testid="input-bio"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-stone-300">Skills / Expertise (optional)</Label>
+            <Input
+              value={skillsTags}
+              onChange={(e) => setSkillsTags(e.target.value)}
+              placeholder="e.g., flint & steel, leather work, archery"
+              className="bg-stone-900 border-stone-700"
+              data-testid="input-skills"
+            />
+          </div>
+
+          <Button
+            type="submit"
+            disabled={!fcfLevel || isPending}
+            className="w-full bg-amber-700 hover:bg-amber-600"
+            data-testid="button-create-profile"
+          >
+            {isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+            Create Mentor Profile
+          </Button>
+        </form>
       </CardContent>
     </Card>
   );
