@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation, Link } from "wouter";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import AppLayout from "@/components/AppLayout";
 import ProtectedPage from "@/components/ProtectedPage";
 import { useAuth } from "@/hooks/use-auth";
@@ -352,19 +352,53 @@ export default function TribesmanTrail() {
     }
   });
 
-  // Load progress from localStorage on mount (unique per trail), with shared requirement sync
+  // Fetch skill progress from database
+  const { data: dbProgress, isLoading: isLoadingProgress } = useQuery<{ trailKey: string; itemStatuses: Record<string, string> }>({
+    queryKey: ["skill-progress", trailKey, user?.id],
+    queryFn: async () => {
+      const res = await fetch(`/api/skill-progress/${trailKey}`, { credentials: "include" });
+      if (!res.ok) return { trailKey, itemStatuses: {} };
+      return res.json();
+    },
+    enabled: !!user
+  });
+
+  // Save skill progress to database
+  const saveProgressMutation = useMutation({
+    mutationFn: async (itemStatuses: Record<string, RequirementStatus>) => {
+      const res = await fetch(`/api/skill-progress/${trailKey}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ itemStatuses })
+      });
+      if (!res.ok) throw new Error("Failed to save progress");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["skill-progress"] });
+    }
+  });
+
+  // Load progress from database on mount (with localStorage fallback), with shared requirement sync
   useEffect(() => {
+    if (isLoadingProgress) return;
+    
     let baseProgress: Record<string, RequirementStatus> = {};
-    const saved = localStorage.getItem(`frontierProgress_${trailKey}`);
-    if (saved) {
-      try {
-        baseProgress = JSON.parse(saved);
-      } catch (e) {
-        console.error("Failed to parse progress", e);
-      }
+    
+    // First try database progress
+    if (dbProgress?.itemStatuses && Object.keys(dbProgress.itemStatuses).length > 0) {
+      baseProgress = dbProgress.itemStatuses as Record<string, RequirementStatus>;
     } else {
-      // Fallback for tribesman legacy key
-      if (trailKey === "tribesman-trail") {
+      // Fallback to localStorage
+      const saved = localStorage.getItem(`frontierProgress_${trailKey}`);
+      if (saved) {
+        try {
+          baseProgress = JSON.parse(saved);
+        } catch (e) {
+          console.error("Failed to parse progress", e);
+        }
+      } else if (trailKey === "tribesman-trail") {
         const legacy = localStorage.getItem("frontierTribesmanProgress");
         if (legacy) baseProgress = JSON.parse(legacy);
       }
@@ -380,13 +414,16 @@ export default function TribesmanTrail() {
     
     setProgress(baseProgress);
     localStorage.setItem(`frontierProgress_${trailKey}`, JSON.stringify(baseProgress));
-  }, [trailKey, currentTrail.requirements]);
+  }, [trailKey, currentTrail.requirements, dbProgress, isLoadingProgress]);
 
   // Save progress and sync shared requirements
   const updateProgress = (id: string, status: RequirementStatus) => {
     const newProgress = { ...progress, [id]: status };
     setProgress(newProgress);
     localStorage.setItem(`frontierProgress_${trailKey}`, JSON.stringify(newProgress));
+    
+    // Save to database
+    saveProgressMutation.mutate(newProgress);
     
     // Sync with shared requirements
     const req = currentTrail.requirements.find(r => r.id === id);
@@ -407,6 +444,9 @@ export default function TribesmanTrail() {
       setHasSubmitted(false);
       submissionInProgressRef.current = false;
       if (trailKey === "tribesman-trail") localStorage.removeItem("frontierTribesmanProgress");
+      
+      // Clear from database
+      saveProgressMutation.mutate({});
     }
   };
   

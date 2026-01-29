@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { advancementMaps } from "@/config/advancementMaps";
-import { Award, TrendingUp, CheckCircle2, Trophy, Target, Star } from "lucide-react";
+import { Award, TrendingUp, CheckCircle2, Trophy, Target, Star, Loader2 } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 
 interface TrailProgress {
   key: string;
@@ -22,105 +23,104 @@ interface MeritProgress {
 }
 
 const SKILL_TRAILS = [
-  { key: "tribesman-trail", title: "Tribesman", storageKey: "frontierProgress_tribesman-trail", target: 15 },
-  { key: "rifleman-trail", title: "Rifleman", storageKey: "frontierProgress_rifleman-trail", target: 15 },
-  { key: "scrivener-trail", title: "Scrivener", storageKey: "frontierProgress_scrivener-trail", target: 15 },
-  { key: "cook-trail", title: "Cook", storageKey: "frontierProgress_cook-trail", target: 15 },
-  { key: "carpenter-trail", title: "Carpenter", storageKey: "frontierProgress_carpenter-trail", target: 15 },
-  { key: "blacksmith-trail", title: "Blacksmith", storageKey: "frontierProgress_blacksmith-trail", target: 15 },
-  { key: "preacher-trail", title: "Preacher", storageKey: "frontierProgress_preacher-trail", target: 15 },
-  { key: "hunter-trail", title: "Hunter", storageKey: "frontierProgress_hunter-trail", target: 15 },
-  { key: "skinner-trail", title: "Skinner", storageKey: "frontierProgress_skinner-trail", target: 15 },
-  { key: "archer-trail", title: "Archer", storageKey: "frontierProgress_archer-trail", target: 15 },
-  { key: "hawkman-trail", title: "Hawkman", storageKey: "frontierProgress_hawkman-trail", target: 15 },
-  { key: "trekker-trail", title: "Trekker", storageKey: "frontierProgress_trekker-trail", target: 15 },
-  { key: "knifeman-trail", title: "Knifeman", storageKey: "frontierProgress_knifeman-trail", target: 15 },
-  { key: "soldier-trail", title: "Soldier", storageKey: "frontierProgress_soldier-trail", target: 15 },
-  { key: "musician-trail", title: "Musician", storageKey: "frontierProgress_musician-trail", target: 15 },
-  { key: "tradesman-trail", title: "Tradesman", storageKey: "frontierProgress_tradesman-trail", target: 15 },
+  { key: "tribesman-trail", title: "Tribesman", target: 15 },
+  { key: "rifleman-trail", title: "Rifleman", target: 15 },
+  { key: "scrivener-trail", title: "Scrivener", target: 15 },
+  { key: "cook-trail", title: "Cook", target: 15 },
+  { key: "carpenter-trail", title: "Carpenter", target: 15 },
+  { key: "blacksmith-trail", title: "Blacksmith", target: 15 },
+  { key: "preacher-trail", title: "Preacher", target: 15 },
+  { key: "hunter-trail", title: "Hunter", target: 15 },
+  { key: "skinner-trail", title: "Skinner", target: 15 },
+  { key: "archer-trail", title: "Archer", target: 15 },
+  { key: "hawkman-trail", title: "Hawkman", target: 15 },
+  { key: "trekker-trail", title: "Trekker", target: 15 },
+  { key: "knifeman-trail", title: "Knifeman", target: 15 },
+  { key: "soldier-trail", title: "Soldier", target: 15 },
+  { key: "musician-trail", title: "Musician", target: 15 },
+  { key: "tradesman-trail", title: "Tradesman", target: 15 },
 ];
 
 export function AchievementsProgress() {
   const [, navigate] = useLocation();
-  const [advancementProgress, setAdvancementProgress] = useState<TrailProgress[]>([]);
-  const [meritProgress, setMeritProgress] = useState<MeritProgress[]>([]);
-  const [totalCompleted, setTotalCompleted] = useState(0);
-  const [totalRequirements, setTotalRequirements] = useState(0);
+  const { user } = useAuth();
 
-  useEffect(() => {
-    const advProgress: TrailProgress[] = [];
-    let allCompleted = 0;
-    let allTotal = 0;
+  // Fetch all trail progress from database
+  const { data: allProgress, isLoading } = useQuery<Record<string, string[]>>({
+    queryKey: ["trail-progress", user?.id],
+    queryFn: async () => {
+      const res = await fetch("/api/trail-progress", { credentials: "include" });
+      if (!res.ok) return {};
+      return res.json();
+    },
+    enabled: !!user
+  });
 
-    Object.entries(advancementMaps).forEach(([key, map]) => {
-      const storageKey = `fcf_${key}_progress_v2`;
-      const saved = localStorage.getItem(storageKey);
-      let completedItems: string[] = [];
-      try {
-        completedItems = saved ? JSON.parse(saved) : [];
-        if (!Array.isArray(completedItems)) completedItems = [];
-      } catch {
-        completedItems = [];
-      }
-      
-      let totalSubItems = 0;
-      map.steps.forEach(step => {
-        totalSubItems += step.subItems.length;
-      });
+  // Fetch skill trail progress from database
+  const { data: skillProgress } = useQuery<Record<string, Record<string, string>>>({
+    queryKey: ["skill-trail-progress", user?.id],
+    queryFn: async () => {
+      const res = await fetch("/api/skill-progress", { credentials: "include" });
+      if (!res.ok) return {};
+      return res.json();
+    },
+    enabled: !!user
+  });
 
-      const completedCount = completedItems.length;
-      const isComplete = completedCount >= totalSubItems;
-
-      advProgress.push({
-        key,
-        title: map.title,
-        theme: map.theme,
-        completedCount,
-        totalCount: totalSubItems,
-        isComplete
-      });
-
-      allCompleted += completedCount;
-      allTotal += totalSubItems;
+  // Calculate main advancement progress
+  const advancementProgress: TrailProgress[] = Object.entries(advancementMaps).map(([key, map]) => {
+    const completedItems = allProgress?.[key] || [];
+    
+    let totalSubItems = 0;
+    map.steps.forEach(step => {
+      totalSubItems += step.subItems.length;
     });
 
-    setAdvancementProgress(advProgress);
+    const completedCount = completedItems.length;
+    const isComplete = completedCount >= totalSubItems;
 
-    const skillProg: MeritProgress[] = [];
-    SKILL_TRAILS.forEach(trail => {
-      const saved = localStorage.getItem(trail.storageKey);
-      let completedCount = 0;
-      try {
-        if (saved) {
-          const progressObj = JSON.parse(saved);
-          if (typeof progressObj === 'object' && progressObj !== null) {
-            completedCount = Object.values(progressObj).filter((status: any) => status === 'completed').length;
-          }
-        }
-      } catch {
-        completedCount = 0;
-      }
-      
-      if (completedCount > 0) {
-        skillProg.push({
-          key: trail.key,
-          title: trail.title,
-          completedCount,
-          totalCount: trail.target
-        });
-        allCompleted += completedCount;
-        allTotal += trail.target;
-      }
-    });
+    return {
+      key,
+      title: map.title,
+      theme: map.theme,
+      completedCount,
+      totalCount: totalSubItems,
+      isComplete
+    };
+  });
 
-    setMeritProgress(skillProg);
-    setTotalCompleted(allCompleted);
-    setTotalRequirements(allTotal);
-  }, []);
+  // Calculate skill trail progress
+  const meritProgress: MeritProgress[] = SKILL_TRAILS.map(trail => {
+    const trailData = skillProgress?.[trail.key] || {};
+    const completedCount = Object.values(trailData).filter((status: string) => status === 'completed').length;
+    
+    return {
+      key: trail.key,
+      title: trail.title,
+      completedCount,
+      totalCount: trail.target
+    };
+  }).filter(m => m.completedCount > 0);
 
+  // Calculate totals
+  const totalCompleted = advancementProgress.reduce((sum, t) => sum + t.completedCount, 0) + 
+                         meritProgress.reduce((sum, m) => sum + m.completedCount, 0);
+  const totalRequirements = advancementProgress.reduce((sum, t) => sum + t.totalCount, 0) + 
+                            meritProgress.reduce((sum, m) => sum + m.totalCount, 0);
+  
   const overallPercent = totalRequirements > 0 ? Math.round((totalCompleted / totalRequirements) * 100) : 0;
   const completedTrails = advancementProgress.filter(t => t.isComplete).length;
   const completedMeritBadges = meritProgress.filter(m => m.completedCount >= m.totalCount).length;
+
+  if (isLoading) {
+    return (
+      <Card className="border-amber-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90 col-span-full">
+        <CardContent className="py-12 flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-amber-500" />
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="border-amber-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90 col-span-full">
@@ -183,6 +183,7 @@ export function AchievementsProgress() {
                   key={trail.key} 
                   className="bg-stone-800/30 rounded-lg p-4 cursor-pointer hover:bg-stone-800/50 transition-colors"
                   onClick={() => navigate(`/trail?map=${trail.key}`)}
+                  data-testid={`trail-progress-${trail.key}`}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
@@ -222,6 +223,7 @@ export function AchievementsProgress() {
                     key={merit.key} 
                     className="bg-stone-800/30 rounded-lg p-3 cursor-pointer hover:bg-stone-800/50 transition-colors"
                     onClick={() => navigate(`/${merit.key}`)}
+                    data-testid={`skill-progress-${merit.key}`}
                   >
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">

@@ -437,6 +437,22 @@ export const insertTrailProgressSchema = createInsertSchema(trailProgress).omit(
 export type InsertTrailProgress = z.infer<typeof insertTrailProgressSchema>;
 export type TrailProgress = typeof trailProgress.$inferSelect;
 
+// Skill Trail Progress - per user skill trail tracking (tribesman, rifleman, etc.)
+export const skillProgress = pgTable("skill_progress", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  trailKey: text("trail_key").notNull(), // tribesman-trail, rifleman-trail, etc.
+  itemStatuses: jsonb("item_statuses").notNull().default({}), // { "item-id": "completed" | "in-progress" }
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertSkillProgressSchema = createInsertSchema(skillProgress).omit({ 
+  id: true, 
+  updatedAt: true
+});
+export type InsertSkillProgress = z.infer<typeof insertSkillProgressSchema>;
+export type SkillProgress = typeof skillProgress.$inferSelect;
+
 export const libraryDocuments = pgTable("library_documents", {
   id: serial("id").primaryKey(),
   docKey: text("doc_key").notNull().unique(),

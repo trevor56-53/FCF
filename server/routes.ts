@@ -2573,5 +2573,60 @@ export async function registerRoutes(
     }
   });
 
+  // Skill Progress APIs
+  app.get("/api/skill-progress/:trailKey", requireRole(2), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const trailKey = req.params.trailKey;
+      
+      const progress = await storage.getSkillProgress(currentUser.id, trailKey);
+      res.json({ 
+        trailKey, 
+        itemStatuses: (progress?.itemStatuses as Record<string, string>) || {} 
+      });
+    } catch (error) {
+      console.error("Error fetching skill progress:", error);
+      res.status(500).json({ error: "Failed to fetch skill progress" });
+    }
+  });
+
+  app.get("/api/skill-progress", requireRole(2), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const allProgress = await storage.getAllSkillProgressForUser(currentUser.id);
+      
+      const result: Record<string, Record<string, string>> = {};
+      for (const p of allProgress) {
+        result[p.trailKey] = p.itemStatuses as Record<string, string>;
+      }
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching all skill progress:", error);
+      res.status(500).json({ error: "Failed to fetch skill progress" });
+    }
+  });
+
+  app.post("/api/skill-progress/:trailKey", requireRole(2), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const trailKey = req.params.trailKey;
+      
+      const { itemStatuses } = req.body;
+      if (typeof itemStatuses !== "object" || itemStatuses === null) {
+        return res.status(400).json({ error: "itemStatuses must be an object" });
+      }
+      
+      const progress = await storage.upsertSkillProgress(currentUser.id, trailKey, itemStatuses);
+      res.json({ 
+        trailKey, 
+        itemStatuses: progress.itemStatuses as Record<string, string> 
+      });
+    } catch (error) {
+      console.error("Error saving skill progress:", error);
+      res.status(500).json({ error: "Failed to save skill progress" });
+    }
+  });
+
   return httpServer;
 }

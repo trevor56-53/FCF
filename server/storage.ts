@@ -23,6 +23,7 @@ import {
   messages, type Message, type InsertMessage,
   moderationEvents, type ModerationEvent, type InsertModerationEvent,
   trailProgress, type TrailProgress, type InsertTrailProgress,
+  skillProgress, type SkillProgress, type InsertSkillProgress,
   libraryDocuments, type LibraryDocument, type InsertLibraryDocument
 } from "@shared/schema";
 import { db } from "./db";
@@ -173,6 +174,11 @@ export interface IStorage {
   // Trail Progress
   getTrailProgress(userId: string, mapKey: string): Promise<TrailProgress | undefined>;
   upsertTrailProgress(userId: string, mapKey: string, completedSubItems: string[]): Promise<TrailProgress>;
+  
+  // Skill Progress
+  getSkillProgress(userId: string, trailKey: string): Promise<SkillProgress | undefined>;
+  getAllSkillProgressForUser(userId: string): Promise<SkillProgress[]>;
+  upsertSkillProgress(userId: string, trailKey: string, itemStatuses: Record<string, string>): Promise<SkillProgress>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -944,6 +950,34 @@ export class DatabaseStorage implements IStorage {
       .where(eq(libraryDocuments.docKey, docKey))
       .returning();
     return updated || undefined;
+  }
+
+  // Skill Progress - per user skill trail tracking
+  async getSkillProgress(userId: string, trailKey: string): Promise<SkillProgress | undefined> {
+    const [progress] = await db.select().from(skillProgress).where(
+      and(eq(skillProgress.userId, userId), eq(skillProgress.trailKey, trailKey))
+    );
+    return progress || undefined;
+  }
+
+  async getAllSkillProgressForUser(userId: string): Promise<SkillProgress[]> {
+    return db.select().from(skillProgress).where(eq(skillProgress.userId, userId));
+  }
+
+  async upsertSkillProgress(userId: string, trailKey: string, itemStatuses: Record<string, string>): Promise<SkillProgress> {
+    const existing = await this.getSkillProgress(userId, trailKey);
+    if (existing) {
+      const [updated] = await db.update(skillProgress)
+        .set({ itemStatuses, updatedAt: new Date() })
+        .where(and(eq(skillProgress.userId, userId), eq(skillProgress.trailKey, trailKey)))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db.insert(skillProgress)
+        .values({ userId, trailKey, itemStatuses })
+        .returning();
+      return created;
+    }
   }
 }
 
