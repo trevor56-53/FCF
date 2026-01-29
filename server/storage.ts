@@ -581,6 +581,24 @@ export class DatabaseStorage implements IStorage {
     return { approvedHours, approvedPoints, pendingHours, pendingPoints };
   }
 
+  async getPendingServiceEntries(): Promise<ServiceEntry[]> {
+    return db.select().from(serviceEntries)
+      .where(eq(serviceEntries.status, "pending"))
+      .orderBy(serviceEntries.createdAt);
+  }
+
+  async getPendingEventIdeas(): Promise<EventIdea[]> {
+    return db.select().from(eventIdeas)
+      .where(eq(eventIdeas.status, "pending"))
+      .orderBy(eventIdeas.createdAt);
+  }
+
+  async getPendingMentorProfiles(): Promise<MentorProfile[]> {
+    return db.select().from(mentorProfiles)
+      .where(eq(mentorProfiles.backgroundCheckStatus, "PENDING"))
+      .orderBy(mentorProfiles.createdAt);
+  }
+
   async createContactMessage(message: InsertContactMessage): Promise<ContactMessage> {
     const [created] = await db.insert(contactMessages).values(message).returning();
     return created;

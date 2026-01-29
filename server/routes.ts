@@ -1019,6 +1019,113 @@ export async function registerRoutes(
     }
   });
 
+  // Get all pending items (consolidated view)
+  app.get("/api/all-pending-requests", requireFeature("OUTPOST_TOOLS"), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const allPending: Array<{
+        id: string;
+        type: string;
+        category: string;
+        userName: string;
+        userId: string;
+        description: string;
+        details: any;
+        createdAt: string;
+      }> = [];
+
+      // 1. Change Requests (trail completions, etc.)
+      const changeRequests = await storage.getChangeRequests();
+      const pendingChanges = changeRequests.filter(r => r.status === "pending");
+      
+      for (const r of pendingChanges) {
+        const submitter = await storage.getUser(r.submittedByUserId);
+        const payload = r.payload as Record<string, any>;
+        
+        let description = "";
+        let category = "Change Request";
+        
+        if (r.target === "trail_completion") {
+          category = "Trail Completion";
+          description = `Completed ${payload.trailTitle || "Unknown Trail"} with ${payload.pointsEarned || 0} points`;
+        } else {
+          description = `${r.target}: ${JSON.stringify(payload)}`;
+        }
+        
+        allPending.push({
+          id: `change_${r.id}`,
+          type: "change_request",
+          category,
+          userName: submitter?.name || "Unknown",
+          userId: r.submittedByUserId,
+          description,
+          details: { requestId: r.id, target: r.target, payload },
+          createdAt: r.createdAt.toISOString()
+        });
+      }
+
+      // 2. Pending Service Entries
+      const pendingServices = await storage.getPendingServiceEntries();
+      for (const s of pendingServices) {
+        const submitter = await storage.getUser(s.userId);
+        allPending.push({
+          id: `service_${s.id}`,
+          type: "service_entry",
+          category: "Service Entry",
+          userName: submitter?.name || "Unknown",
+          userId: s.userId,
+          description: `${s.hours} hours, ${s.points} points - ${s.description || s.category}`,
+          details: { entryId: s.id, hours: s.hours, points: s.points, category: s.category },
+          createdAt: s.createdAt.toISOString()
+        });
+      }
+
+      // 3. Pending Mentor Profiles
+      if (currentUser.role >= ROLE_LEVELS.SUPER_ADMIN) {
+        const pendingMentors = await storage.getPendingMentorProfiles();
+        for (const m of pendingMentors) {
+          const user = await storage.getUser(m.userId);
+          allPending.push({
+            id: `mentor_${m.id}`,
+            type: "mentor_application",
+            category: "Mentor Application",
+            userName: user?.name || "Unknown",
+            userId: m.userId,
+            description: `FCF Level: ${m.fcfLevel || "Unknown"}, background check pending`,
+            details: { profileId: m.id, skills: m.skillsTags },
+            createdAt: m.createdAt.toISOString()
+          });
+        }
+      }
+
+      // 4. Pending Event Ideas
+      if (currentUser.role >= ROLE_LEVELS.CHAPTER_LEADER) {
+        const pendingEvents = await storage.getPendingEventIdeas();
+        for (const e of pendingEvents) {
+          const submitter = await storage.getUser(e.userId);
+          allPending.push({
+            id: `event_${e.id}`,
+            type: "event_idea",
+            category: "Event Idea",
+            userName: submitter?.name || "Unknown",
+            userId: e.userId,
+            description: `${e.title} - ${e.eventType}`,
+            details: { ideaId: e.id, title: e.title, eventType: e.eventType, location: e.location },
+            createdAt: e.createdAt.toISOString()
+          });
+        }
+      }
+
+      // Sort by created date (newest first)
+      allPending.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+      res.json(allPending);
+    } catch (error) {
+      console.error("Error fetching all pending requests:", error);
+      res.status(500).json({ error: "Failed to fetch pending requests" });
+    }
+  });
+
   app.post("/api/change-requests/:id/review", requireFeature("VERIFY_SERVICE"), async (req, res) => {
     try {
       const { id } = req.params;
