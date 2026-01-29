@@ -285,9 +285,10 @@ const RequirementModal = ({
                       particleCount: 50,
                       spread: 60,
                       origin: { y: 0.7 },
-                      colors: ['#ea580c', '#ffffff'] // Primary color
+                      colors: ['#ea580c', '#ffffff']
                     });
                   }
+                  onClose();
                 }}
               >
                 Completed

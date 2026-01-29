@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { advancementMaps } from "@/config/advancementMaps";
@@ -40,6 +41,7 @@ const SKILL_TRAILS = [
 ];
 
 export function AchievementsProgress() {
+  const [, navigate] = useLocation();
   const [advancementProgress, setAdvancementProgress] = useState<TrailProgress[]>([]);
   const [meritProgress, setMeritProgress] = useState<MeritProgress[]>([]);
   const [totalCompleted, setTotalCompleted] = useState(0);
@@ -177,7 +179,11 @@ export function AchievementsProgress() {
             {advancementProgress.map(trail => {
               const percent = trail.totalCount > 0 ? Math.round((trail.completedCount / trail.totalCount) * 100) : 0;
               return (
-                <div key={trail.key} className="bg-stone-800/30 rounded-lg p-4">
+                <div 
+                  key={trail.key} 
+                  className="bg-stone-800/30 rounded-lg p-4 cursor-pointer hover:bg-stone-800/50 transition-colors"
+                  onClick={() => navigate(`/trail?map=${trail.key}`)}
+                >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-white">{trail.title}</span>
@@ -212,7 +218,11 @@ export function AchievementsProgress() {
                 const percent = merit.totalCount > 0 ? Math.round((merit.completedCount / merit.totalCount) * 100) : 0;
                 const isComplete = merit.completedCount >= merit.totalCount;
                 return (
-                  <div key={merit.key} className="bg-stone-800/30 rounded-lg p-3">
+                  <div 
+                    key={merit.key} 
+                    className="bg-stone-800/30 rounded-lg p-3 cursor-pointer hover:bg-stone-800/50 transition-colors"
+                    onClick={() => navigate(`/${merit.key}`)}
+                  >
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium text-white">{merit.title}</span>
