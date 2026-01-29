@@ -150,7 +150,7 @@ export function AchievementsProgress() {
               <Award className="w-4 h-4 text-amber-500" />
               <span className="text-2xl font-bold text-white">{completedMeritBadges}</span>
             </div>
-            <p className="text-xs text-stone-400">Merit Badges</p>
+            <p className="text-xs text-stone-400">Skills Complete</p>
           </div>
           <div className="bg-stone-800/50 rounded-lg p-4 text-center">
             <div className="flex items-center justify-center gap-2 mb-1">
@@ -203,7 +203,7 @@ export function AchievementsProgress() {
 
         {meritProgress.length > 0 && (
           <div className="space-y-3">
-            <h4 className="text-sm font-medium text-amber-200 uppercase tracking-wider">Frontier Merit Trails</h4>
+            <h4 className="text-sm font-medium text-amber-200 uppercase tracking-wider">Skills Progress</h4>
             <div className="grid md:grid-cols-2 gap-3">
               {meritProgress.map(merit => {
                 const percent = merit.totalCount > 0 ? Math.round((merit.completedCount / merit.totalCount) * 100) : 0;
@@ -237,7 +237,7 @@ export function AchievementsProgress() {
         {meritProgress.length === 0 && (
           <div className="text-center py-4 text-stone-500">
             <TrendingUp className="w-8 h-8 mx-auto mb-2 opacity-50" />
-            <p className="text-sm">Start a Frontier Merit Trail to track your progress here</p>
+            <p className="text-sm">Start a skill trail to track your progress here</p>
           </div>
         )}
       </CardContent>
