@@ -343,8 +343,9 @@ export default function TribesmanTrail() {
       setHasSubmitted(true);
       submissionInProgressRef.current = false;
       queryClient.invalidateQueries({ queryKey: ["change-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["all-pending-requests"] });
       queryClient.invalidateQueries({ queryKey: ["/api/my-trail-submissions"] });
-      toast.success("Trail submitted for approval!");
+      toast.success("Skill trail completed! Sent for leader approval.");
     },
     onError: (error: Error) => {
       toast.error(error.message || "Failed to submit trail for approval");
@@ -433,6 +434,31 @@ export default function TribesmanTrail() {
       } else {
         unmarkSharedRequirement(req.title);
       }
+    }
+    
+    // Check if trail is now complete and auto-submit for approval
+    const newPointsEarned = currentTrail.requirements.reduce((acc, r) => {
+      if (newProgress[r.id] === "completed") return acc + r.points;
+      return acc;
+    }, 0);
+    
+    if (newPointsEarned >= currentTrail.target && !hasSubmitted && !submissionInProgressRef.current) {
+      // Trail just became complete - submit for approval
+      setTimeout(() => {
+        if (!hasSubmitted && !submissionInProgressRef.current) {
+          submissionInProgressRef.current = true;
+          const completedRequirements = currentTrail.requirements
+            .filter(r => newProgress[r.id] === "completed")
+            .map(r => r.title);
+          
+          submitTrailMutation.mutate({
+            trailId: trailKey,
+            trailTitle: currentTrail.title,
+            pointsEarned: newPointsEarned,
+            completedRequirements
+          });
+        }
+      }, 500);
     }
   };
 
