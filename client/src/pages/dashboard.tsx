@@ -72,7 +72,7 @@ export default function Dashboard() {
               <div className="w-12 h-12 bg-amber-900/30 rounded-lg flex items-center justify-center mb-2">
                 <MapIcon className="w-6 h-6 text-amber-500" />
               </div>
-              <CardTitle className="text-amber-100">Trail Progress</CardTitle>
+              <CardTitle className="text-amber-100">Skills</CardTitle>
               <CardDescription className="text-stone-400">
                 Track your advancement on the trails
               </CardDescription>
@@ -81,10 +81,10 @@ export default function Dashboard() {
               <Button
                 variant="outline"
                 className="w-full border-amber-700 text-amber-200 hover:bg-amber-900/30"
-                onClick={() => navigate("/tribesman-trail")}
+                onClick={() => navigate("/resources")}
                 data-testid="button-view-trails"
               >
-                View Trails
+                View Skills
               </Button>
             </CardContent>
           </Card>
