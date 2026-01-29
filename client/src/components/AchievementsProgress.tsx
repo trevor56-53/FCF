@@ -20,23 +20,23 @@ interface MeritProgress {
   totalCount: number;
 }
 
-const MERIT_TRAILS = [
-  { key: "tribesman", title: "Tribesman", storageKey: "fcf_tribesman_progress" },
-  { key: "rifleman", title: "Rifleman", storageKey: "fcf_rifleman_progress" },
-  { key: "scrivener", title: "Scrivener", storageKey: "fcf_scrivener_progress" },
-  { key: "cook", title: "Cook", storageKey: "fcf_cook_progress" },
-  { key: "carpenter", title: "Carpenter", storageKey: "fcf_carpenter_progress" },
-  { key: "blacksmith", title: "Blacksmith", storageKey: "fcf_blacksmith_progress" },
-  { key: "preacher", title: "Preacher", storageKey: "fcf_preacher_progress" },
-  { key: "hunter", title: "Hunter", storageKey: "fcf_hunter_progress" },
-  { key: "skinner", title: "Skinner", storageKey: "fcf_skinner_progress" },
-  { key: "archer", title: "Archer", storageKey: "fcf_archer_progress" },
-  { key: "hawkman", title: "Hawkman", storageKey: "fcf_hawkman_progress" },
-  { key: "trekker", title: "Trekker", storageKey: "fcf_trekker_progress" },
-  { key: "knifeman", title: "Knifeman", storageKey: "fcf_knifeman_progress" },
-  { key: "soldier", title: "Soldier", storageKey: "fcf_soldier_progress" },
-  { key: "musician", title: "Musician", storageKey: "fcf_musician_progress" },
-  { key: "tradesman", title: "Tradesman", storageKey: "fcf_tradesman_progress" },
+const SKILL_TRAILS = [
+  { key: "tribesman-trail", title: "Tribesman", storageKey: "frontierProgress_tribesman-trail", target: 15 },
+  { key: "rifleman-trail", title: "Rifleman", storageKey: "frontierProgress_rifleman-trail", target: 15 },
+  { key: "scrivener-trail", title: "Scrivener", storageKey: "frontierProgress_scrivener-trail", target: 15 },
+  { key: "cook-trail", title: "Cook", storageKey: "frontierProgress_cook-trail", target: 15 },
+  { key: "carpenter-trail", title: "Carpenter", storageKey: "frontierProgress_carpenter-trail", target: 15 },
+  { key: "blacksmith-trail", title: "Blacksmith", storageKey: "frontierProgress_blacksmith-trail", target: 15 },
+  { key: "preacher-trail", title: "Preacher", storageKey: "frontierProgress_preacher-trail", target: 15 },
+  { key: "hunter-trail", title: "Hunter", storageKey: "frontierProgress_hunter-trail", target: 15 },
+  { key: "skinner-trail", title: "Skinner", storageKey: "frontierProgress_skinner-trail", target: 15 },
+  { key: "archer-trail", title: "Archer", storageKey: "frontierProgress_archer-trail", target: 15 },
+  { key: "hawkman-trail", title: "Hawkman", storageKey: "frontierProgress_hawkman-trail", target: 15 },
+  { key: "trekker-trail", title: "Trekker", storageKey: "frontierProgress_trekker-trail", target: 15 },
+  { key: "knifeman-trail", title: "Knifeman", storageKey: "frontierProgress_knifeman-trail", target: 15 },
+  { key: "soldier-trail", title: "Soldier", storageKey: "frontierProgress_soldier-trail", target: 15 },
+  { key: "musician-trail", title: "Musician", storageKey: "frontierProgress_musician-trail", target: 15 },
+  { key: "tradesman-trail", title: "Tradesman", storageKey: "frontierProgress_tradesman-trail", target: 15 },
 ];
 
 export function AchievementsProgress() {
@@ -84,31 +84,34 @@ export function AchievementsProgress() {
 
     setAdvancementProgress(advProgress);
 
-    const meritProg: MeritProgress[] = [];
-    MERIT_TRAILS.forEach(trail => {
+    const skillProg: MeritProgress[] = [];
+    SKILL_TRAILS.forEach(trail => {
       const saved = localStorage.getItem(trail.storageKey);
-      let completedItems: string[] = [];
+      let completedCount = 0;
       try {
-        completedItems = saved ? JSON.parse(saved) : [];
-        if (!Array.isArray(completedItems)) completedItems = [];
+        if (saved) {
+          const progressObj = JSON.parse(saved);
+          if (typeof progressObj === 'object' && progressObj !== null) {
+            completedCount = Object.values(progressObj).filter((status: any) => status === 'completed').length;
+          }
+        }
       } catch {
-        completedItems = [];
+        completedCount = 0;
       }
-      const totalReq = 15;
       
-      if (completedItems.length > 0) {
-        meritProg.push({
+      if (completedCount > 0) {
+        skillProg.push({
           key: trail.key,
           title: trail.title,
-          completedCount: completedItems.length,
-          totalCount: totalReq
+          completedCount,
+          totalCount: trail.target
         });
-        allCompleted += completedItems.length;
-        allTotal += totalReq;
+        allCompleted += completedCount;
+        allTotal += trail.target;
       }
     });
 
-    setMeritProgress(meritProg);
+    setMeritProgress(skillProg);
     setTotalCompleted(allCompleted);
     setTotalRequirements(allTotal);
   }, []);

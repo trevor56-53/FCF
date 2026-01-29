@@ -28,23 +28,23 @@ interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
-const MERIT_TRAILS = [
-  { key: "tribesman", storageKey: "fcf_tribesman_progress", totalReq: 15 },
-  { key: "rifleman", storageKey: "fcf_rifleman_progress", totalReq: 15 },
-  { key: "scrivener", storageKey: "fcf_scrivener_progress", totalReq: 15 },
-  { key: "cook", storageKey: "fcf_cook_progress", totalReq: 15 },
-  { key: "carpenter", storageKey: "fcf_carpenter_progress", totalReq: 15 },
-  { key: "blacksmith", storageKey: "fcf_blacksmith_progress", totalReq: 15 },
-  { key: "preacher", storageKey: "fcf_preacher_progress", totalReq: 15 },
-  { key: "hunter", storageKey: "fcf_hunter_progress", totalReq: 15 },
-  { key: "skinner", storageKey: "fcf_skinner_progress", totalReq: 15 },
-  { key: "archer", storageKey: "fcf_archer_progress", totalReq: 15 },
-  { key: "hawkman", storageKey: "fcf_hawkman_progress", totalReq: 15 },
-  { key: "trekker", storageKey: "fcf_trekker_progress", totalReq: 15 },
-  { key: "knifeman", storageKey: "fcf_knifeman_progress", totalReq: 15 },
-  { key: "soldier", storageKey: "fcf_soldier_progress", totalReq: 15 },
-  { key: "musician", storageKey: "fcf_musician_progress", totalReq: 15 },
-  { key: "tradesman", storageKey: "fcf_tradesman_progress", totalReq: 15 },
+const SKILL_TRAILS = [
+  { key: "tribesman-trail", storageKey: "frontierProgress_tribesman-trail", target: 15 },
+  { key: "rifleman-trail", storageKey: "frontierProgress_rifleman-trail", target: 15 },
+  { key: "scrivener-trail", storageKey: "frontierProgress_scrivener-trail", target: 15 },
+  { key: "cook-trail", storageKey: "frontierProgress_cook-trail", target: 15 },
+  { key: "carpenter-trail", storageKey: "frontierProgress_carpenter-trail", target: 15 },
+  { key: "blacksmith-trail", storageKey: "frontierProgress_blacksmith-trail", target: 15 },
+  { key: "preacher-trail", storageKey: "frontierProgress_preacher-trail", target: 15 },
+  { key: "hunter-trail", storageKey: "frontierProgress_hunter-trail", target: 15 },
+  { key: "skinner-trail", storageKey: "frontierProgress_skinner-trail", target: 15 },
+  { key: "archer-trail", storageKey: "frontierProgress_archer-trail", target: 15 },
+  { key: "hawkman-trail", storageKey: "frontierProgress_hawkman-trail", target: 15 },
+  { key: "trekker-trail", storageKey: "frontierProgress_trekker-trail", target: 15 },
+  { key: "knifeman-trail", storageKey: "frontierProgress_knifeman-trail", target: 15 },
+  { key: "soldier-trail", storageKey: "frontierProgress_soldier-trail", target: 15 },
+  { key: "musician-trail", storageKey: "frontierProgress_musician-trail", target: 15 },
+  { key: "tradesman-trail", storageKey: "frontierProgress_tradesman-trail", target: 15 },
 ];
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
@@ -60,12 +60,17 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
   useEffect(() => {
     let count = 0;
-    MERIT_TRAILS.forEach(trail => {
+    SKILL_TRAILS.forEach(trail => {
       const saved = localStorage.getItem(trail.storageKey);
       try {
-        const completedItems = saved ? JSON.parse(saved) : [];
-        if (Array.isArray(completedItems) && completedItems.length >= trail.totalReq) {
-          count++;
+        if (saved) {
+          const progressObj = JSON.parse(saved);
+          if (typeof progressObj === 'object' && progressObj !== null) {
+            const completedCount = Object.values(progressObj).filter((status: any) => status === 'completed').length;
+            if (completedCount >= trail.target) {
+              count++;
+            }
+          }
         }
       } catch {
         // ignore parse errors
