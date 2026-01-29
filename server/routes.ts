@@ -854,7 +854,7 @@ export async function registerRoutes(
             id: r.id,
             trailId: payload.trailId,
             trailTitle: payload.trailTitle,
-            completedCount: payload.completedCount,
+            pointsEarned: payload.pointsEarned,
             status: r.status,
             createdAt: r.createdAt,
             reviewedAt: r.reviewedAt
@@ -871,9 +871,9 @@ export async function registerRoutes(
   app.post("/api/trail-completion", requireAuth, async (req, res) => {
     try {
       const currentUser = req.user!;
-      const { trailId, trailTitle, completedCount, completedRequirements } = req.body;
+      const { trailId, trailTitle, pointsEarned, completedRequirements } = req.body;
       
-      if (!trailId || !trailTitle || completedCount === undefined) {
+      if (!trailId || !trailTitle || pointsEarned === undefined) {
         return res.status(400).json({ error: "Missing required trail completion data" });
       }
       
@@ -897,14 +897,14 @@ export async function registerRoutes(
         scopeType,
         scopeId,
         target: "trail_completion",
-        payload: { trailId, trailTitle, completedCount, completedRequirements }
+        payload: { trailId, trailTitle, pointsEarned, completedRequirements }
       });
       
       await storage.createAuditLog({
         actorUserId: currentUser.id,
         actionType: "trail_completion_submitted",
         targetId: request.id.toString(),
-        metadata: { trailId, trailTitle, completedCount }
+        metadata: { trailId, trailTitle, pointsEarned }
       });
       
       res.json(request);
@@ -991,7 +991,7 @@ export async function registerRoutes(
         
         if (r.target === "trail_completion") {
           changeType = "Trail Completion";
-          description = `Completed ${payload.trailTitle || "Unknown Trail"} - ${payload.completedCount || 0} requirements`;
+          description = `Completed ${payload.trailTitle || "Unknown Trail"} with ${payload.pointsEarned || 0} points`;
         } else {
           description = JSON.stringify(payload);
         }
@@ -1047,7 +1047,7 @@ export async function registerRoutes(
         
         if (r.target === "trail_completion") {
           category = "Trail Completion";
-          description = `Completed ${payload.trailTitle || "Unknown Trail"} - ${payload.completedCount || 0} requirements`;
+          description = `Completed ${payload.trailTitle || "Unknown Trail"} with ${payload.pointsEarned || 0} points`;
         } else {
           description = `${r.target}: ${JSON.stringify(payload)}`;
         }
