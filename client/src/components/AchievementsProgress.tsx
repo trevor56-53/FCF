@@ -131,7 +131,7 @@ export function AchievementsProgress() {
               <Trophy className="w-6 h-6 text-amber-500" />
             </div>
             <div>
-              <CardTitle className="text-amber-100">Trail of the Grizzly / Main Story</CardTitle>
+              <CardTitle className="text-amber-100">Trail of the Grizzly <span className="text-amber-400 text-base">(Main Story)</span></CardTitle>
               <p className="text-sm text-stone-400 mt-1">Your FCF advancement journey</p>
             </div>
           </div>
@@ -174,7 +174,7 @@ export function AchievementsProgress() {
         </div>
 
         <div className="space-y-3">
-          <h4 className="text-sm font-medium text-amber-200 uppercase tracking-wider">Trail of the Grizzly / Main Story</h4>
+          <h4 className="text-sm font-medium text-amber-200 uppercase tracking-wider">Trail of the Grizzly <span className="text-amber-400">(Main Story)</span></h4>
           <div className="grid gap-3">
             {advancementProgress.map(trail => {
               const percent = trail.totalCount > 0 ? Math.round((trail.completedCount / trail.totalCount) * 100) : 0;
@@ -213,7 +213,7 @@ export function AchievementsProgress() {
 
         {meritProgress.length > 0 && (
           <div className="space-y-3">
-            <h4 className="text-sm font-medium text-amber-200 uppercase tracking-wider">Skills / Side Quest</h4>
+            <h4 className="text-sm font-medium text-amber-200 uppercase tracking-wider">Skills <span className="text-amber-400">(Side Quest)</span></h4>
             <div className="grid md:grid-cols-2 gap-3">
               {meritProgress.map(merit => {
                 const percent = merit.totalCount > 0 ? Math.round((merit.completedCount / merit.totalCount) * 100) : 0;

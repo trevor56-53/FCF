@@ -61,7 +61,8 @@ export default function Trail() {
           <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background" />
         </div>
         <div className="relative z-10 text-center container mx-auto px-6">
-          <h1 className="text-4xl md:text-6xl font-display font-bold text-white mb-2">Trail of the Grizzly / Main Story</h1>
+          <h1 className="text-4xl md:text-6xl font-display font-bold text-white mb-1">Trail of the Grizzly</h1>
+          <p className="text-2xl text-amber-400 font-display mb-2">Main Story</p>
           <p className="text-lg text-primary font-serif italic">Choose your advancement path</p>
           {!user && (
             <div className="mt-4 inline-flex items-center gap-2 bg-amber-900/30 text-amber-500 px-4 py-2 rounded-full border border-amber-900/50 text-sm">
