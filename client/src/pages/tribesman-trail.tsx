@@ -145,9 +145,6 @@ const RequirementNode = ({
       >
         <div className="flex justify-between items-start mb-1">
           <h3 className="font-display font-bold text-white text-sm md:text-lg leading-tight">{req.title}</h3>
-          <span className="text-xs font-bold px-2 py-0.5 rounded bg-white/10 text-primary whitespace-nowrap">
-            {req.points} PTS
-          </span>
         </div>
         <p className="text-xs text-gray-400 uppercase tracking-wider">{req.category}</p>
       </div>
@@ -188,8 +185,6 @@ const RequirementModal = ({
               <DialogTitle className="text-2xl font-display font-bold">{req.title}</DialogTitle>
               <DialogDescription className="text-gray-400 flex items-center gap-2 mt-1 flex-wrap">
                 <span className="bg-primary/20 text-primary px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider">{req.category}</span>
-                <span className="text-white/50">•</span>
-                <span className="text-white font-bold">{req.points} Points</span>
                 {isSharedFromOther && (
                   <>
                     <span className="text-white/50">•</span>
@@ -325,7 +320,7 @@ export default function TribesmanTrail() {
   
   // Mutation to submit trail completion for approval
   const submitTrailMutation = useMutation({
-    mutationFn: async (payload: { trailId: string; trailTitle: string; pointsEarned: number; completedRequirements: string[] }) => {
+    mutationFn: async (payload: { trailId: string; trailTitle: string; completedCount: number; completedRequirements: string[] }) => {
       const res = await fetch("/api/trail-completion", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -437,12 +432,9 @@ export default function TribesmanTrail() {
     }
     
     // Check if trail is now complete and auto-submit for approval
-    const newPointsEarned = currentTrail.requirements.reduce((acc, r) => {
-      if (newProgress[r.id] === "completed") return acc + r.points;
-      return acc;
-    }, 0);
+    const newCompletedCount = currentTrail.requirements.filter(r => newProgress[r.id] === "completed").length;
     
-    if (newPointsEarned >= currentTrail.target && !hasSubmitted && !submissionInProgressRef.current) {
+    if (newCompletedCount >= currentTrail.target && !hasSubmitted && !submissionInProgressRef.current) {
       // Trail just became complete - submit for approval
       setTimeout(() => {
         if (!hasSubmitted && !submissionInProgressRef.current) {
@@ -454,7 +446,7 @@ export default function TribesmanTrail() {
           submitTrailMutation.mutate({
             trailId: trailKey,
             trailTitle: currentTrail.title,
-            pointsEarned: newPointsEarned,
+            completedCount: newCompletedCount,
             completedRequirements
           });
         }
@@ -489,7 +481,7 @@ export default function TribesmanTrail() {
     submitTrailMutation.mutate({
       trailId: trailKey,
       trailTitle: currentTrail.title,
-      pointsEarned,
+      completedCount: completedRequirements.length,
       completedRequirements
     });
   };
@@ -503,17 +495,11 @@ export default function TribesmanTrail() {
     navigate("/resources");
   };
 
-  // Calculate points
-  const pointsEarned = currentTrail.requirements.reduce((acc, req) => {
-    if (progress[req.id] === "completed") {
-      return acc + req.points;
-    }
-    return acc;
-  }, 0);
-
-  const TARGET_POINTS = currentTrail.target;
-  const completionPercentage = Math.min(100, (pointsEarned / TARGET_POINTS) * 100);
-  const isComplete = pointsEarned >= TARGET_POINTS;
+  // Calculate completed requirements count
+  const completedCount = currentTrail.requirements.filter(req => progress[req.id] === "completed").length;
+  const totalRequirements = currentTrail.requirements.length;
+  const completionPercentage = Math.min(100, (completedCount / totalRequirements) * 100);
+  const isComplete = completedCount >= currentTrail.target;
 
   // Trigger celebration when complete
   useEffect(() => {
@@ -665,16 +651,7 @@ export default function TribesmanTrail() {
               text-transform: uppercase;
               letter-spacing: 0.5px;
             }
-            .points-badge { 
-              font-size: 10px; 
-              font-weight: 700; 
-              background: #f3f4f6; 
-              padding: 2px 6px; 
-              border-radius: 4px; 
-              margin-left: 8px; 
-              color: #4b5563;
-            }
-            .signatures { 
+                        .signatures { 
               margin-top: 60px; 
               display: grid; 
               grid-template-columns: 1fr 1fr; 
@@ -712,8 +689,8 @@ export default function TribesmanTrail() {
               <div class="stat-label">Date Generated</div>
             </div>
             <div class="summary-stat">
-              <div class="stat-value">${pointsEarned} / ${TARGET_POINTS}</div>
-              <div class="stat-label">Total Points</div>
+              <div class="stat-value">${completedCount} / ${totalRequirements}</div>
+              <div class="stat-label">Completed</div>
             </div>
             <div class="summary-stat">
               <div class="stat-value" style="color: ${isComplete ? '#16a34a' : '#ea580c'}">
@@ -732,10 +709,7 @@ export default function TribesmanTrail() {
                   <div class="item ${isDone ? 'completed' : ''}">
                     <div class="checkbox">${isDone ? '✓' : ''}</div>
                     <div class="item-content">
-                      <div class="item-title">
-                        ${req.title}
-                        <span class="points-badge">${req.points} PTS</span>
-                      </div>
+                      <div class="item-title">${req.title}</div>
                       <div class="item-meta">${req.category}</div>
                     </div>
                   </div>
@@ -785,10 +759,10 @@ export default function TribesmanTrail() {
                 {currentTrail.title}
               </h1>
               <p className="text-xl text-gray-400 font-serif mb-8 max-w-2xl mx-auto">
-                Earn points by completing challenges. Reach {TARGET_POINTS} points to finish the trail.
+                Complete {currentTrail.target} requirements to finish the trail.
               </p>
               
-              <ProgressBar current={pointsEarned} total={TARGET_POINTS} />
+              <ProgressBar current={completedCount} total={totalRequirements} />
 
               <div className="flex justify-center gap-4 flex-wrap">
                 <Button 
