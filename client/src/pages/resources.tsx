@@ -90,9 +90,9 @@ export default function Resources() {
           style={{ backgroundImage: `url(${woodTexture})` }}
         />
         <div className="container mx-auto px-6 relative z-10 text-center">
-          <h1 className="text-4xl md:text-6xl font-display font-bold text-white mb-4">Resource Library</h1>
+          <h1 className="text-4xl md:text-6xl font-display font-bold text-white mb-4">Skills / Side Quest</h1>
           <p className="text-xl text-gray-400 font-serif max-w-2xl mx-auto">
-            Tools, forms, and requirements to help you advance on the trail.
+            Frontier skill requirements to help you grow on the trail.
           </p>
         </div>
       </section>
