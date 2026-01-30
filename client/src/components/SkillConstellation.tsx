@@ -1,6 +1,8 @@
 import { useState, useCallback, useMemo, useEffect } from "react";
 import {
   ReactFlow,
+  ReactFlowProvider,
+  useReactFlow,
   Node,
   Edge,
   Background,
@@ -271,6 +273,18 @@ function generateLayout(
   const midRadius = 220;
   const skillRadius = 340;
   
+  // Sort skills by category for consistent positioning
+  const categoryOrder = ["combat", "outdoor", "craft", "trade", "knowledge", "service"];
+  const sortedSkills = [...skills].sort((a, b) => 
+    categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category)
+  );
+  
+  // Build skill angle map for positioning requirements near their skills
+  const skillAngles: Record<string, number> = {};
+  sortedSkills.forEach((skill, i) => {
+    skillAngles[skill.id] = (i / sortedSkills.length) * 2 * Math.PI - Math.PI / 2;
+  });
+  
   // Add center START node
   nodes.push({
     id: "start",
@@ -318,17 +332,25 @@ function generateLayout(
     });
   });
   
-  // Add remaining requirements in middle ring
+  // Add remaining requirements in middle ring - position near linked skills
   const remainingReqs = requirements.filter(r => !starterReqs.some(s => s.id === r.id));
   
   remainingReqs.forEach((req, i) => {
     const linkedSkills = getSkillsForRequirement(req.id);
     if (linkedSkills.length === 0) return;
     
-    const angle = (i / remainingReqs.length) * 2 * Math.PI - Math.PI / 2;
+    // Position requirement near the average angle of its linked skills
+    let avgAngle = 0;
+    linkedSkills.forEach(skill => {
+      avgAngle += skillAngles[skill.id] || 0;
+    });
+    avgAngle /= linkedSkills.length;
+    
+    // Add small offset to prevent overlapping
+    const angleOffset = (i % 5 - 2) * 0.12;
     const radiusVariation = midRadius + (i % 3) * 25;
-    const x = centerX + Math.cos(angle) * radiusVariation;
-    const y = centerY + Math.sin(angle) * radiusVariation;
+    const x = centerX + Math.cos(avgAngle + angleOffset) * radiusVariation;
+    const y = centerY + Math.sin(avgAngle + angleOffset) * radiusVariation;
     
     const isCompleted = completedIds.includes(req.id);
     const isShared = isSharedRequirement(req.id);
@@ -348,11 +370,6 @@ function generateLayout(
   });
   
   // Position skills on outer ring
-  const categoryOrder = ["combat", "outdoor", "craft", "trade", "knowledge", "service"];
-  const sortedSkills = [...skills].sort((a, b) => 
-    categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category)
-  );
-  
   sortedSkills.forEach((skill, i) => {
     const angle = (i / sortedSkills.length) * 2 * Math.PI - Math.PI / 2;
     const x = centerX + Math.cos(angle) * skillRadius;
@@ -403,15 +420,24 @@ const STAR_POSITIONS = Array.from({ length: 80 }).map((_, i) => ({
   delay: ((i * 23) % 20) / 10,
 }));
 
-export function SkillConstellation() {
+function SkillConstellationInner() {
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [selectedSkill, setSelectedSkill] = useState<SkillConfig | null>(null);
   const [selectedReq, setSelectedReq] = useState<RequirementConfig | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const { fitView } = useReactFlow();
   
   useEffect(() => {
     setCompletedIds(loadProgress());
   }, []);
+  
+  // Refit view when fullscreen changes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fitView({ padding: 0.1, duration: 300 });
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [isFullscreen, fitView]);
   
   const toggleRequirement = useCallback((reqId: string) => {
     setCompletedIds(prev => {
@@ -482,13 +508,12 @@ export function SkillConstellation() {
   
   return (
     <div className={containerClasses}>
-      {/* Background */}
+      {/* Background - pointer-events-none so ReactFlow can receive gestures */}
       <div 
-        className="absolute inset-0"
+        className="absolute inset-0 pointer-events-none"
         style={{
           background: "radial-gradient(ellipse at center, #1a1625 0%, #0f0d13 50%, #080608 100%)",
         }}
-        onClick={() => !isFullscreen && setIsFullscreen(true)}
       />
       
       {/* Stars */}
@@ -823,5 +848,14 @@ export function SkillConstellation() {
         }
       `}</style>
     </div>
+  );
+}
+
+// Export wrapper with ReactFlowProvider
+export function SkillConstellation() {
+  return (
+    <ReactFlowProvider>
+      <SkillConstellationInner />
+    </ReactFlowProvider>
   );
 }
