@@ -461,10 +461,14 @@ function generateCircularLayout(
         source: `req-${req.id}`,
         target: `skill-${skill.id}`,
         style: {
-          stroke: isCompleted ? colors.primary : isNextUp ? `${colors.primary}80` : "rgba(80,80,120,0.3)",
-          strokeWidth: isCompleted ? 5 : 3,
+          stroke: isCompleted ? colors.primary : isNextUp ? `${colors.primary}90` : "rgba(80,80,120,0.35)",
+          strokeWidth: isCompleted ? 6 : 4,
           strokeLinecap: "round",
-          filter: isCompleted ? `drop-shadow(0 0 5px ${colors.glow})` : "none",
+          filter: isCompleted 
+            ? `drop-shadow(0 0 6px ${colors.glow})` 
+            : isNextUp 
+              ? `drop-shadow(0 0 4px ${colors.glow})`
+              : "none",
         },
       });
     });
