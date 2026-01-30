@@ -1,0 +1,67 @@
+You’re my Replit Agent (creative, senior-level). I want you to upgrade my existing “Skill Web” into a REAL, interactive, data-driven web that users can actually use. The visual vibe can resemble a polished “skill constellation” style, but this is NOT a poster or static graphic — it must function like a live app.
+
+CORE IDEA
+- Skills = larger nodes arranged around an outer ring, grouped by category.
+- Requirements = smaller nodes inside the ring.
+- Links/edges show which requirements credit which skills.
+- Shared requirements connect to multiple skills and form a dense “inner weave.”
+- Completing a requirement once credits every skill it’s linked to (no double work).
+- A skill is earned at 15 points (sum of completed linked requirements). No skill should block another.
+
+LOOK & FEEL (inspiration only — still an app)
+Aim for an attractive, friendly “glowing web / constellation” interface:
+- Subtle textured background (parchment-map or night-sky gradient feel), not flat white.
+- Soft glows on nodes and edges, readable labels, tasteful shadows.
+- Skills on the rim feel like category clusters with gentle color bands/arcs behind them.
+- Requirements in the center form a web that looks woven and interconnected.
+This should feel modern and exciting, but always readable and usable.
+
+INTERACTIVE BEHAVIOR (must be real)
+- Pan + zoom smoothly.
+- Click a Skill node → open a side panel:
+  - Skill name, progress (X/15), earned state
+  - Linked requirements checklist (with points)
+  - Clearly mark “Shared” requirements (linked to 2+ skills)
+- Click a Requirement node → open a side panel:
+  - Title, points, category tag
+  - List of skills it credits
+  - Toggle complete / uncomplete
+- Completion visuals:
+  - Completed requirement node glows.
+  - Connected edges glow.
+  - Skills update instantly (X/15 changes live).
+  - When a skill reaches 15, it “lights up” (halo / ring fill / bright outline).
+
+NO DOUBLE WORK (critical rule)
+- Requirements are global objects.
+- Skills reference requirements through links (many-to-many).
+- User completion is stored once globally (completedRequirementIds).
+- If a requirement belongs to multiple skills, completing it once credits all of them automatically.
+- Users can start ANY skill at ANY time. No prerequisites between skills.
+
+DATA + EXTENSIBILITY
+- Keep seed data in a single JSON file (Skills, Requirements, Links).
+- The web must auto-update as I add more skills/requirements/links to the JSON.
+- Start by loading the Bow & Arrow requirements exactly as I provided (names + point values).
+- Then integrate the other skills/requirements that already exist in the project (don’t invent large sets; placeholders only if needed for layout testing).
+
+LAYOUT (webbing that scales)
+- Don’t hardcode positions.
+- Use a layout approach that looks good as data grows:
+  - Skills clustered on outer ring by category
+  - Shared requirements pulled toward center
+  - Unique requirements sit nearer their skill(s)
+- Use React Flow if available; otherwise use an SVG/canvas force layout.
+- Add “Highlight shared requirements” toggle and category filters to declutter.
+
+PERFORMANCE & ACCESSIBILITY
+- Keep animations tasteful and not constant; add a reduced-motion option.
+- Maintain good contrast and font sizing.
+- Ensure mobile works (even if the best experience is desktop).
+
+DELIVERABLE
+- Implement the upgraded interactive Skill Web page and any supporting components/data layer.
+- Persist completion state (localStorage for now) so progress remains after refresh.
+- Add a short README note: where JSON lives, how to add skills/requirements/links, how shared requirements prevent double work.
+
+Use your best judgement and creativity. Goal: “A beautiful, interactive skill web that users can navigate, click, complete requirements on, and instantly see skills light up — powered by real data.”

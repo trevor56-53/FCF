@@ -58,7 +58,34 @@ Preferred communication style: Simple, everyday language.
 - **Event Management**: CRUD operations for FCF events with registration links
 - **FCF Documents**: Organized document library with PDF links and icon sprite sheet
 - **Frontier Merit Trails**: Multiple skill-based progression trails (Tribesman, Rifleman, Scrivener, etc.)
+- **Skill Web (Constellation)**: Interactive many-to-many skill progression system at `/skills-web`
 - **Parent-Focused Pages**: Public /for-parents and /safety pages for new families
+
+### Skill Web System
+
+The Skill Web is an interactive constellation-style visualization for tracking skill progression. It features:
+
+**Data Structure** (`client/src/data/skillWebConfig.ts`):
+- `skills[]` - 16 frontier skills with id, name, category, targetPoints (15)
+- `requirements[]` - Individual requirements with id, title, points, category
+- `links[]` - Many-to-many mappings between skills and requirements
+
+**Key Concepts**:
+- **Shared Requirements**: A single requirement can credit multiple skills. Completing it once credits ALL linked skills automatically (no double work)
+- **Skills Earned at 15 Points**: Sum of completed linked requirement points
+- **No Prerequisites**: Users can start any skill at any time
+
+**Adding New Data**:
+1. Add skill to `skills[]` array with unique id and category
+2. Add requirements to `requirements[]` array
+3. Add links to `links[]` array connecting skills to requirements
+4. The web auto-updates as data grows
+
+**Storage**: Progress is saved to localStorage (`fcf-skill-web-progress`)
+
+**Components**:
+- `SkillConstellation.tsx` - Main React Flow visualization
+- `skillWebConfig.ts` - Data and helper functions
 - **FCF Tooltip Component**: Hover tooltips explaining FCF terminology (Trace, Rendezvous, Outpost, etc.)
 
 ### Security & Access Control
