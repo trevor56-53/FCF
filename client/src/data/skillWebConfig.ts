@@ -248,6 +248,54 @@ export const requirements: RequirementConfig[] = [
   { id: "rendezvous-attend", title: "Rendezvous Attendance", points: 2, category: "Activity", description: "Attend a rendezvous." },
   { id: "fcf-history", title: "FCF History", points: 1, category: "Knowledge", description: "Learn FCF history." },
   { id: "leadership-role", title: "Leadership Role", points: 3, category: "Service", description: "Serve in leadership." },
+
+  // ===== ADDITIONAL ARCHERY REQUIREMENTS =====
+  { id: "recurve-basics", title: "Recurve Bow Basics", points: 2, category: "Marksmanship", description: "Master recurve bow." },
+  { id: "longbow-basics", title: "Longbow Basics", points: 2, category: "Marksmanship", description: "Shoot with longbow." },
+  { id: "arrow-fletching", title: "Arrow Fletching", points: 2, category: "Craftsmanship", description: "Fletch arrows." },
+  { id: "field-archery", title: "Field Archery", points: 3, category: "Activity", description: "Complete field course." },
+
+  // ===== ADDITIONAL RIFLEMAN REQUIREMENTS =====
+  { id: "pistol-basics", title: "Pistol Basics", points: 2, category: "Marksmanship", description: "Handgun fundamentals." },
+  { id: "shotgun-basics", title: "Shotgun Basics", points: 2, category: "Marksmanship", description: "Shotgun fundamentals." },
+  { id: "ammo-types", title: "Ammunition Types", points: 1, category: "Knowledge", description: "Identify ammunition." },
+  { id: "ballistics-basics", title: "Ballistics Basics", points: 2, category: "Knowledge", description: "Understand ballistics." },
+  { id: "range-etiquette", title: "Range Etiquette", points: 1, category: "Safety", description: "Proper range conduct." },
+
+  // ===== ADDITIONAL SOLDIER REQUIREMENTS =====
+  { id: "patrol-tactics", title: "Patrol Tactics", points: 2, category: "Skills", description: "Learn patrol methods." },
+  { id: "field-signals", title: "Field Signals", points: 2, category: "Communication", description: "Hand and arm signals." },
+  { id: "battle-history", title: "Battle History Study", points: 2, category: "Knowledge", description: "Study famous battles." },
+  { id: "marching-drills", title: "Marching Drills", points: 1, category: "Activity", description: "Practice formations." },
+
+  // ===== ADDITIONAL HUNTER REQUIREMENTS =====
+  { id: "scent-control", title: "Scent Control", points: 2, category: "Hunting", description: "Manage human scent." },
+  { id: "trail-camera", title: "Trail Camera Use", points: 2, category: "Hunting", description: "Use trail cameras." },
+  { id: "hunting-safety", title: "Hunting Safety Course", points: 2, category: "Safety", description: "Complete safety course." },
+  { id: "game-processing", title: "Game Processing", points: 3, category: "Processing", description: "Process wild game." },
+
+  // ===== ADDITIONAL TREKKER REQUIREMENTS =====
+  { id: "stream-crossing", title: "Stream Crossing", points: 2, category: "Skills", description: "Safe water crossing." },
+  { id: "altitude-prep", title: "Altitude Preparation", points: 2, category: "Knowledge", description: "High altitude awareness." },
+  { id: "leave-no-trace", title: "Leave No Trace", points: 2, category: "Skills", description: "LNT principles." },
+  { id: "compass-course", title: "Compass Course", points: 2, category: "Navigation", description: "Complete compass course." },
+  { id: "solar-navigation", title: "Solar Navigation", points: 2, category: "Navigation", description: "Navigate by sun." },
+
+  // ===== ADDITIONAL HAWKMAN REQUIREMENTS =====
+  { id: "owl-id", title: "Owl Identification", points: 2, category: "Knowledge", description: "Identify owl species." },
+  { id: "migratory-patterns", title: "Migration Patterns", points: 2, category: "Knowledge", description: "Learn migration." },
+  { id: "nest-building", title: "Nest Building Study", points: 2, category: "Knowledge", description: "Study nest types." },
+
+  // ===== ADDITIONAL KNIFEMAN REQUIREMENTS =====
+  { id: "axe-safety", title: "Axe Safety", points: 1, category: "Safety", description: "Safe axe handling." },
+  { id: "hatchet-use", title: "Hatchet Use", points: 2, category: "Skills", description: "Master hatchet work." },
+  { id: "chip-carving", title: "Chip Carving", points: 3, category: "Craftsmanship", description: "Chip carving technique." },
+  { id: "relief-carving", title: "Relief Carving", points: 4, category: "Craftsmanship", description: "Relief carving." },
+
+  // ===== ADDITIONAL BLACKSMITH REQUIREMENTS =====
+  { id: "forge-tongs", title: "Forge Tongs", points: 3, category: "Craftsmanship", description: "Make forge tongs." },
+  { id: "coal-types", title: "Coal Types", points: 1, category: "Knowledge", description: "Identify fuel types." },
+  { id: "forge-weld", title: "Forge Welding", points: 4, category: "Skills", description: "Forge weld metal." },
 ];
 
 export const links: LinkConfig[] = [
@@ -476,6 +524,56 @@ export const links: LinkConfig[] = [
   { skillId: "musician", requirementId: "campfire-songs" },
   { skillId: "musician", requirementId: "devotion" },
   { skillId: "musician", requirementId: "teaching-demo" },
+
+  // ADDITIONAL ARCHER links
+  { skillId: "archer", requirementId: "recurve-basics" },
+  { skillId: "archer", requirementId: "longbow-basics" },
+  { skillId: "archer", requirementId: "arrow-fletching" },
+  { skillId: "archer", requirementId: "field-archery" },
+
+  // ADDITIONAL RIFLEMAN links
+  { skillId: "rifleman", requirementId: "pistol-basics" },
+  { skillId: "rifleman", requirementId: "shotgun-basics" },
+  { skillId: "rifleman", requirementId: "ammo-types" },
+  { skillId: "rifleman", requirementId: "ballistics-basics" },
+  { skillId: "rifleman", requirementId: "range-etiquette" },
+
+  // ADDITIONAL SOLDIER links
+  { skillId: "soldier", requirementId: "patrol-tactics" },
+  { skillId: "soldier", requirementId: "field-signals" },
+  { skillId: "soldier", requirementId: "battle-history" },
+  { skillId: "soldier", requirementId: "marching-drills" },
+
+  // ADDITIONAL HUNTER links
+  { skillId: "hunter", requirementId: "scent-control" },
+  { skillId: "hunter", requirementId: "trail-camera" },
+  { skillId: "hunter", requirementId: "hunting-safety" },
+  { skillId: "hunter", requirementId: "game-processing" },
+
+  // ADDITIONAL TREKKER links
+  { skillId: "trekker", requirementId: "stream-crossing" },
+  { skillId: "trekker", requirementId: "altitude-prep" },
+  { skillId: "trekker", requirementId: "leave-no-trace" },
+  { skillId: "trekker", requirementId: "compass-course" },
+  { skillId: "trekker", requirementId: "solar-navigation" },
+
+  // ADDITIONAL HAWKMAN links
+  { skillId: "hawkman", requirementId: "owl-id" },
+  { skillId: "hawkman", requirementId: "migratory-patterns" },
+  { skillId: "hawkman", requirementId: "nest-building" },
+
+  // ADDITIONAL KNIFEMAN links
+  { skillId: "knifeman", requirementId: "axe-safety" },
+  { skillId: "knifeman", requirementId: "hatchet-use" },
+  { skillId: "knifeman", requirementId: "chip-carving" },
+  { skillId: "knifeman", requirementId: "relief-carving" },
+  { skillId: "carpenter", requirementId: "axe-safety" },
+  { skillId: "carpenter", requirementId: "hatchet-use" },
+
+  // ADDITIONAL BLACKSMITH links
+  { skillId: "blacksmith", requirementId: "forge-tongs" },
+  { skillId: "blacksmith", requirementId: "coal-types" },
+  { skillId: "blacksmith", requirementId: "forge-weld" },
 ];
 
 export function getLinksForSkill(skillId: string): LinkConfig[] {

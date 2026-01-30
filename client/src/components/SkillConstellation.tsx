@@ -645,7 +645,7 @@ function SkillConstellationInner() {
           >
             All
           </Button>
-          {Object.entries(CATEGORY_LABELS).slice(0, 4).map(([key, label]) => (
+          {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
             <Button
               key={key}
               size="sm"
