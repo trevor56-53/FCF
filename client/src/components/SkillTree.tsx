@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
-import { Lock, CheckCircle, Star, ChevronRight, ChevronLeft, X, BookOpen, Hammer, Target, Crosshair, Music, Utensils, Book, Scroll, Users, ShoppingBag, Flame, Tent, Heart, Footprints, Bird, Axe, Zap } from "lucide-react";
+import { Lock, CheckCircle, ZoomIn, ZoomOut, Move, X, ChevronRight, Star, Users, Crosshair, Target, Utensils, Hammer, Book, Scroll, Music } from "lucide-react";
 
 import { tribesmanRequirements } from "@/data/frontierTribesman";
 import { riflemanRequirements } from "@/data/frontierRifleman";
@@ -20,7 +20,7 @@ interface SimpleReq {
   points: number;
 }
 
-interface SkillBranch {
+interface SkillNode {
   id: string;
   name: string;
   shortName: string;
@@ -29,34 +29,41 @@ interface SkillBranch {
   category: "combat" | "craft" | "wisdom" | "survival";
   totalPoints: number;
   requirements: SimpleReq[];
+  x: number;
+  y: number;
+  connections: string[];
 }
 
-const mapRequirements = (reqs: { id: string; title: string; points: number }[]): SimpleReq[] => 
+const mapReqs = (reqs: { id: string; title: string; points: number }[]): SimpleReq[] => 
   reqs.map(r => ({ id: r.id, title: r.title, points: r.points }));
 
-const SKILL_BRANCHES: SkillBranch[] = [
-  { id: "tribesman", name: "Frontier Tribesman", shortName: "Tribesman", icon: <Users className="w-5 h-5" />, link: "/tribesman-trail", category: "wisdom", totalPoints: 15, requirements: mapRequirements(tribesmanRequirements) },
-  { id: "rifleman", name: "Frontier Rifleman", shortName: "Rifleman", icon: <Crosshair className="w-5 h-5" />, link: "/rifleman-trail", category: "combat", totalPoints: 15, requirements: mapRequirements(riflemanRequirements) },
-  { id: "archer", name: "Frontier Archer", shortName: "Archer", icon: <Target className="w-5 h-5" />, link: "/archer-trail", category: "combat", totalPoints: 15, requirements: mapRequirements(archerRequirements) },
-  { id: "cook", name: "Frontier Cook", shortName: "Cook", icon: <Utensils className="w-5 h-5" />, link: "/cook-trail", category: "craft", totalPoints: 15, requirements: mapRequirements(cookRequirements) },
-  { id: "carpenter", name: "Frontier Carpenter", shortName: "Carpenter", icon: <Hammer className="w-5 h-5" />, link: "/carpenter-trail", category: "craft", totalPoints: 15, requirements: mapRequirements(carpenterRequirements) },
-  { id: "preacher", name: "Frontier Preacher", shortName: "Preacher", icon: <Book className="w-5 h-5" />, link: "/preacher-trail", category: "wisdom", totalPoints: 15, requirements: mapRequirements(preacherRequirements) },
-  { id: "scrivener", name: "Frontier Scrivener", shortName: "Scrivener", icon: <Scroll className="w-5 h-5" />, link: "/scrivener-trail", category: "wisdom", totalPoints: 15, requirements: mapRequirements(scrivenerRequirements) },
-  { id: "musician", name: "Frontier Musician", shortName: "Musician", icon: <Music className="w-5 h-5" />, link: "/musician-trail", category: "wisdom", totalPoints: 15, requirements: mapRequirements(musicianRequirements) },
+const SKILLS: SkillNode[] = [
+  { id: "tribesman", name: "Frontier Tribesman", shortName: "Tribesman", icon: <Users className="w-5 h-5" />, link: "/tribesman-trail", category: "wisdom", totalPoints: 15, requirements: mapReqs(tribesmanRequirements), x: 600, y: 400, connections: ["rifleman", "archer", "cook", "carpenter"] },
+  { id: "rifleman", name: "Frontier Rifleman", shortName: "Rifleman", icon: <Crosshair className="w-5 h-5" />, link: "/rifleman-trail", category: "combat", totalPoints: 15, requirements: mapReqs(riflemanRequirements), x: 300, y: 200, connections: ["tribesman", "archer"] },
+  { id: "archer", name: "Frontier Archer", shortName: "Archer", icon: <Target className="w-5 h-5" />, link: "/archer-trail", category: "combat", totalPoints: 15, requirements: mapReqs(archerRequirements), x: 900, y: 200, connections: ["tribesman", "rifleman"] },
+  { id: "cook", name: "Frontier Cook", shortName: "Cook", icon: <Utensils className="w-5 h-5" />, link: "/cook-trail", category: "craft", totalPoints: 15, requirements: mapReqs(cookRequirements), x: 300, y: 600, connections: ["tribesman", "carpenter"] },
+  { id: "carpenter", name: "Frontier Carpenter", shortName: "Carpenter", icon: <Hammer className="w-5 h-5" />, link: "/carpenter-trail", category: "craft", totalPoints: 15, requirements: mapReqs(carpenterRequirements), x: 900, y: 600, connections: ["tribesman", "cook"] },
+  { id: "preacher", name: "Frontier Preacher", shortName: "Preacher", icon: <Book className="w-5 h-5" />, link: "/preacher-trail", category: "wisdom", totalPoints: 15, requirements: mapReqs(preacherRequirements), x: 150, y: 400, connections: ["rifleman", "cook", "musician"] },
+  { id: "scrivener", name: "Frontier Scrivener", shortName: "Scrivener", icon: <Scroll className="w-5 h-5" />, link: "/scrivener-trail", category: "wisdom", totalPoints: 15, requirements: mapReqs(scrivenerRequirements), x: 1050, y: 400, connections: ["archer", "carpenter", "musician"] },
+  { id: "musician", name: "Frontier Musician", shortName: "Musician", icon: <Music className="w-5 h-5" />, link: "/musician-trail", category: "wisdom", totalPoints: 15, requirements: mapReqs(musicianRequirements), x: 600, y: 700, connections: ["preacher", "scrivener"] },
 ];
 
 const CATEGORY_COLORS = {
-  combat: { bg: "from-red-900/90 to-red-950/90", border: "border-red-500", glow: "shadow-red-500/60", text: "text-red-400", line: "#ef4444", nodeBg: "bg-red-900/80" },
-  craft: { bg: "from-orange-900/90 to-orange-950/90", border: "border-orange-500", glow: "shadow-orange-500/60", text: "text-orange-400", line: "#f97316", nodeBg: "bg-orange-900/80" },
-  wisdom: { bg: "from-blue-900/90 to-blue-950/90", border: "border-blue-500", glow: "shadow-blue-500/60", text: "text-blue-400", line: "#3b82f6", nodeBg: "bg-blue-900/80" },
-  survival: { bg: "from-green-900/90 to-green-950/90", border: "border-green-500", glow: "shadow-green-500/60", text: "text-green-400", line: "#22c55e", nodeBg: "bg-green-900/80" },
+  combat: { bg: "#7f1d1d", border: "#ef4444", glow: "rgba(239, 68, 68, 0.5)", text: "#fca5a5" },
+  craft: { bg: "#7c2d12", border: "#f97316", glow: "rgba(249, 115, 22, 0.5)", text: "#fdba74" },
+  wisdom: { bg: "#1e3a8a", border: "#3b82f6", glow: "rgba(59, 130, 246, 0.5)", text: "#93c5fd" },
+  survival: { bg: "#14532d", border: "#22c55e", glow: "rgba(34, 197, 94, 0.5)", text: "#86efac" },
 };
 
 export default function SkillTree() {
   const [, navigate] = useLocation();
   const { user } = useAuth();
-  const [selectedBranch, setSelectedBranch] = useState<SkillBranch | null>(null);
-  const [hoveredReq, setHoveredReq] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [transform, setTransform] = useState({ x: 0, y: 0, scale: 0.8 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [selectedSkill, setSelectedSkill] = useState<SkillNode | null>(null);
+  const [lastTouchDist, setLastTouchDist] = useState(0);
 
   const { data: skillProgress = {} } = useQuery<Record<string, Record<string, string>>>({
     queryKey: ["skill-progress", user?.id],
@@ -68,343 +75,329 @@ export default function SkillTree() {
     enabled: !!user
   });
 
-  const getRequirementStatus = (branchId: string, reqId: string): "not_started" | "in_progress" | "completed" => {
-    const trailKey = `${branchId}-trail`;
-    const progress = skillProgress[trailKey] || {};
+  const getReqStatus = (skillId: string, reqId: string): "not_started" | "in_progress" | "completed" => {
+    const progress = skillProgress[`${skillId}-trail`] || {};
     return (progress[reqId] as "not_started" | "in_progress" | "completed") || "not_started";
   };
 
-  const getBranchCompletion = (branchId: string): { completed: number; total: number; isComplete: boolean; earnedPoints: number } => {
-    const branch = SKILL_BRANCHES.find(b => b.id === branchId);
-    if (!branch) return { completed: 0, total: 0, isComplete: false, earnedPoints: 0 };
-    
-    const trailKey = `${branchId}-trail`;
-    const progress = skillProgress[trailKey] || {};
-    let earnedPoints = 0;
-    let completedCount = 0;
-    
-    branch.requirements.forEach(req => {
-      if (progress[req.id] === "completed") {
-        completedCount++;
-        earnedPoints += req.points;
-      }
+  const getSkillCompletion = (skillId: string) => {
+    const skill = SKILLS.find(s => s.id === skillId);
+    if (!skill) return { completed: 0, total: 0, isComplete: false, earnedPoints: 0 };
+    const progress = skillProgress[`${skillId}-trail`] || {};
+    let earned = 0, completed = 0;
+    skill.requirements.forEach(r => {
+      if (progress[r.id] === "completed") { completed++; earned += r.points; }
     });
-    
-    return { 
-      completed: completedCount, 
-      total: branch.requirements.length, 
-      isComplete: completedCount === branch.requirements.length,
-      earnedPoints 
-    };
+    return { completed, total: skill.requirements.length, isComplete: completed === skill.requirements.length, earnedPoints: earned };
   };
 
-  const renderSkillHub = (branch: SkillBranch, index: number) => {
-    const completion = getBranchCompletion(branch.id);
-    const colors = CATEGORY_COLORS[branch.category];
-    const isSelected = selectedBranch?.id === branch.id;
-    
-    const angle = (index / SKILL_BRANCHES.length) * Math.PI * 2 - Math.PI / 2;
-    const radius = 35;
-    const x = 50 + Math.cos(angle) * radius;
-    const y = 50 + Math.sin(angle) * radius;
+  useEffect(() => {
+    if (containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      setTransform({ x: rect.width / 2 - 600, y: rect.height / 2 - 400, scale: 0.7 });
+    }
+  }, []);
 
-    return (
-      <motion.div
-        key={branch.id}
-        className="absolute z-10"
-        style={{ left: `${x}%`, top: `${y}%`, transform: "translate(-50%, -50%)" }}
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: index * 0.08, type: "spring", stiffness: 200 }}
-      >
-        <motion.button
-          className="relative group cursor-pointer"
-          onClick={() => setSelectedBranch(isSelected ? null : branch)}
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.95 }}
-          data-testid={`skill-branch-${branch.id}`}
-        >
-          <div 
-            className={`
-              relative w-16 h-16 rounded-full 
-              bg-gradient-to-br ${colors.bg}
-              border-2 ${colors.border}
-              flex items-center justify-center
-              transition-all duration-300
-              ${isSelected ? "ring-4 ring-amber-400 ring-offset-2 ring-offset-stone-900" : ""}
-              ${completion.isComplete ? `shadow-xl ${colors.glow} animate-pulse` : "hover:shadow-lg"}
-            `}
-          >
-            {completion.isComplete && (
-              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-green-400/40 to-green-600/40 animate-pulse" />
-            )}
-            
-            <div className={`relative z-10 ${completion.isComplete ? "text-green-400" : colors.text}`}>
-              {branch.icon}
-            </div>
-            
-            {completion.isComplete ? (
-              <motion.div 
-                className="absolute -top-1 -right-1 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center border-2 border-stone-900"
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-              >
-                <CheckCircle className="w-3 h-3 text-white" />
-              </motion.div>
-            ) : completion.earnedPoints > 0 && (
-              <div className="absolute -top-1 -right-1 w-5 h-5 bg-amber-500 rounded-full flex items-center justify-center border-2 border-stone-900 text-[9px] font-bold text-stone-900">
-                {completion.earnedPoints}
-              </div>
-            )}
-          </div>
-
-          <div className="absolute top-full mt-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap text-center">
-            <span className={`text-[10px] font-semibold ${isSelected ? "text-amber-400" : "text-stone-400"}`}>
-              {branch.shortName}
-            </span>
-          </div>
-        </motion.button>
-      </motion.div>
-    );
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (e.target === containerRef.current || (e.target as HTMLElement).closest('.canvas-bg')) {
+      setIsDragging(true);
+      setDragStart({ x: e.clientX - transform.x, y: e.clientY - transform.y });
+    }
   };
 
-  const renderExpandedRequirements = () => {
-    if (!selectedBranch) return null;
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (isDragging) {
+      setTransform(t => ({ ...t, x: e.clientX - dragStart.x, y: e.clientY - dragStart.y }));
+    }
+  };
+
+  const handleMouseUp = () => setIsDragging(false);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length === 2) {
+      const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      setLastTouchDist(dist);
+    } else if (e.touches.length === 1) {
+      setIsDragging(true);
+      setDragStart({ x: e.touches[0].clientX - transform.x, y: e.touches[0].clientY - transform.y });
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (e.touches.length === 2 && lastTouchDist > 0) {
+      const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      const delta = (dist - lastTouchDist) * 0.005;
+      setTransform(t => ({ ...t, scale: Math.min(2, Math.max(0.3, t.scale + delta)) }));
+      setLastTouchDist(dist);
+    } else if (isDragging && e.touches.length === 1) {
+      setTransform(t => ({ ...t, x: e.touches[0].clientX - dragStart.x, y: e.touches[0].clientY - dragStart.y }));
+    }
+  };
+
+  const handleTouchEnd = () => { setIsDragging(false); setLastTouchDist(0); };
+
+  const handleWheel = (e: React.WheelEvent) => {
+    e.preventDefault();
+    const delta = e.deltaY * -0.001;
+    setTransform(t => ({ ...t, scale: Math.min(2, Math.max(0.3, t.scale + delta)) }));
+  };
+
+  const zoom = (dir: number) => setTransform(t => ({ ...t, scale: Math.min(2, Math.max(0.3, t.scale + dir * 0.2)) }));
+  const resetView = () => {
+    if (containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      setTransform({ x: rect.width / 2 - 600, y: rect.height / 2 - 400, scale: 0.7 });
+    }
+  };
+
+  const renderConnections = () => {
+    const lines: React.ReactElement[] = [];
+    const drawn = new Set<string>();
     
-    const colors = CATEGORY_COLORS[selectedBranch.category];
-    const branchIndex = SKILL_BRANCHES.findIndex(b => b.id === selectedBranch.id);
-    const branchAngle = (branchIndex / SKILL_BRANCHES.length) * Math.PI * 2 - Math.PI / 2;
-    const hubRadius = 35;
-    const hubX = 50 + Math.cos(branchAngle) * hubRadius;
-    const hubY = 50 + Math.sin(branchAngle) * hubRadius;
-
-    return selectedBranch.requirements.map((req, idx) => {
-      const status = getRequirementStatus(selectedBranch.id, req.id);
-      const isCompleted = status === "completed";
-      const isInProgress = status === "in_progress";
-      const isHovered = hoveredReq === `${selectedBranch.id}-${req.id}`;
-      
-      const reqAngle = branchAngle + ((idx - (selectedBranch.requirements.length - 1) / 2) * 0.15);
-      const reqRadius = 18 + (idx % 3) * 5;
-      const reqX = hubX + Math.cos(reqAngle) * reqRadius;
-      const reqY = hubY + Math.sin(reqAngle) * reqRadius;
-
-      return (
-        <motion.g key={`req-${selectedBranch.id}-${req.id}`}>
-          <motion.line
-            x1={`${hubX}%`}
-            y1={`${hubY}%`}
-            x2={`${reqX}%`}
-            y2={`${reqY}%`}
-            stroke={isCompleted ? "#22c55e" : isInProgress ? "#f59e0b" : colors.line}
-            strokeWidth={isHovered ? 3 : 1.5}
-            strokeOpacity={0.6}
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.3, delay: idx * 0.02 }}
+    SKILLS.forEach(skill => {
+      skill.connections.forEach(connId => {
+        const key = [skill.id, connId].sort().join("-");
+        if (drawn.has(key)) return;
+        drawn.add(key);
+        
+        const target = SKILLS.find(s => s.id === connId);
+        if (!target) return;
+        
+        const skillComplete = getSkillCompletion(skill.id).isComplete;
+        const targetComplete = getSkillCompletion(connId).isComplete;
+        const bothComplete = skillComplete && targetComplete;
+        
+        lines.push(
+          <line
+            key={key}
+            x1={skill.x}
+            y1={skill.y}
+            x2={target.x}
+            y2={target.y}
+            stroke={bothComplete ? "#22c55e" : "#374151"}
+            strokeWidth={bothComplete ? 4 : 2}
+            strokeOpacity={bothComplete ? 0.8 : 0.4}
+            strokeDasharray={bothComplete ? "0" : "8,4"}
           />
-        </motion.g>
-      );
+        );
+      });
     });
+    return lines;
   };
 
-  const renderRequirementNodes = () => {
-    if (!selectedBranch) return null;
+  const renderRequirementNodes = (skill: SkillNode) => {
+    const nodes: React.ReactElement[] = [];
+    const reqCount = skill.requirements.length;
+    const radius = 100;
     
-    const colors = CATEGORY_COLORS[selectedBranch.category];
-    const branchIndex = SKILL_BRANCHES.findIndex(b => b.id === selectedBranch.id);
-    const branchAngle = (branchIndex / SKILL_BRANCHES.length) * Math.PI * 2 - Math.PI / 2;
-    const hubRadius = 35;
-    const hubX = 50 + Math.cos(branchAngle) * hubRadius;
-    const hubY = 50 + Math.sin(branchAngle) * hubRadius;
-
-    return selectedBranch.requirements.map((req, idx) => {
-      const status = getRequirementStatus(selectedBranch.id, req.id);
-      const isCompleted = status === "completed";
+    skill.requirements.forEach((req, i) => {
+      const angle = (i / reqCount) * Math.PI * 2 - Math.PI / 2;
+      const rx = skill.x + Math.cos(angle) * radius;
+      const ry = skill.y + Math.sin(angle) * radius;
+      const status = getReqStatus(skill.id, req.id);
+      const isComplete = status === "completed";
       const isInProgress = status === "in_progress";
-      const isHovered = hoveredReq === `${selectedBranch.id}-${req.id}`;
       
-      const reqAngle = branchAngle + ((idx - (selectedBranch.requirements.length - 1) / 2) * 0.15);
-      const reqRadius = 18 + (idx % 3) * 5;
-      const reqX = hubX + Math.cos(reqAngle) * reqRadius;
-      const reqY = hubY + Math.sin(reqAngle) * reqRadius;
-
-      return (
-        <motion.div
-          key={`node-${selectedBranch.id}-${req.id}`}
-          className="absolute z-20"
-          style={{ left: `${reqX}%`, top: `${reqY}%`, transform: "translate(-50%, -50%)" }}
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0, opacity: 0 }}
-          transition={{ delay: idx * 0.03, type: "spring", stiffness: 300 }}
-        >
-          <motion.button
-            className="relative group"
-            onMouseEnter={() => setHoveredReq(`${selectedBranch.id}-${req.id}`)}
-            onMouseLeave={() => setHoveredReq(null)}
-            onClick={() => navigate(selectedBranch.link)}
-            whileHover={{ scale: 1.2 }}
-            data-testid={`req-node-${selectedBranch.id}-${req.id}`}
-          >
-            <div className={`
-              w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold
-              border-2 transition-all duration-200
-              ${isCompleted 
-                ? "bg-green-600 border-green-400 text-white shadow-lg shadow-green-500/40" 
-                : isInProgress 
-                  ? "bg-amber-600 border-amber-400 text-white shadow-lg shadow-amber-500/40" 
-                  : `${colors.nodeBg} ${colors.border} ${colors.text} opacity-80 hover:opacity-100`
-              }
-            `}>
-              {isCompleted ? <CheckCircle className="w-4 h-4" /> : idx + 1}
-            </div>
-
-            <AnimatePresence>
-              {isHovered && (
-                <motion.div
-                  initial={{ opacity: 0, y: 5, scale: 0.9 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 5, scale: 0.9 }}
-                  className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 z-50 pointer-events-none"
-                >
-                  <div className="bg-stone-800 border border-stone-600 rounded-lg p-2 shadow-xl min-w-[160px] max-w-[200px]">
-                    <p className="text-xs font-medium text-white truncate">{req.title}</p>
-                    <div className="flex items-center justify-between mt-1 text-[10px]">
-                      <span className={isCompleted ? "text-green-400" : isInProgress ? "text-amber-400" : "text-stone-400"}>
-                        {isCompleted ? "Completed" : isInProgress ? "In Progress" : "Not Started"}
-                      </span>
-                      <span className="text-amber-400">{req.points} pts</span>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.button>
-        </motion.div>
+      nodes.push(
+        <line
+          key={`line-${skill.id}-${req.id}`}
+          x1={skill.x}
+          y1={skill.y}
+          x2={rx}
+          y2={ry}
+          stroke={isComplete ? "#22c55e" : isInProgress ? "#f59e0b" : "#6b7280"}
+          strokeWidth={isComplete ? 2 : 1}
+          strokeOpacity={0.6}
+        />
+      );
+      
+      nodes.push(
+        <g key={`node-${skill.id}-${req.id}`} onClick={() => navigate(skill.link)} style={{ cursor: "pointer" }}>
+          <circle
+            cx={rx}
+            cy={ry}
+            r={16}
+            fill={isComplete ? "#22c55e" : isInProgress ? "#f59e0b" : "#374151"}
+            stroke={isComplete ? "#86efac" : isInProgress ? "#fcd34d" : "#6b7280"}
+            strokeWidth={2}
+          />
+          {isComplete ? (
+            <path d={`M${rx-5} ${ry} l3 3 l6 -6`} stroke="white" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          ) : (
+            <text x={rx} y={ry + 4} textAnchor="middle" fill="white" fontSize="10" fontWeight="bold">{i + 1}</text>
+          )}
+          <title>{req.title} ({req.points} pts) - {status.replace("_", " ")}</title>
+        </g>
       );
     });
+    
+    return nodes;
   };
 
   return (
-    <div className="relative w-full min-h-[550px] bg-gradient-to-b from-stone-950 via-stone-900 to-stone-950 rounded-xl border border-stone-800 overflow-hidden">
-      <div className="absolute inset-0 opacity-5">
-        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <div className="relative w-full h-[600px] bg-gradient-to-b from-stone-950 via-stone-900 to-stone-950 rounded-xl border border-stone-800 overflow-hidden touch-none select-none">
+      <div
+        ref={containerRef}
+        className="absolute inset-0 cursor-grab active:cursor-grabbing canvas-bg"
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onWheel={handleWheel}
+      >
+        <svg
+          className="absolute"
+          style={{
+            width: 1200,
+            height: 800,
+            transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`,
+            transformOrigin: "0 0",
+          }}
+        >
           <defs>
-            <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
-              <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#fff" strokeWidth="0.5" />
+            <pattern id="grid-pattern" width="50" height="50" patternUnits="userSpaceOnUse">
+              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#ffffff08" strokeWidth="1" />
             </pattern>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+              <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
           </defs>
-          <rect width="100%" height="100%" fill="url(#grid)" />
+          
+          <rect width="1200" height="800" fill="url(#grid-pattern)" />
+          
+          {renderConnections()}
+          
+          {selectedSkill && renderRequirementNodes(selectedSkill)}
+          
+          {SKILLS.map(skill => {
+            const completion = getSkillCompletion(skill.id);
+            const colors = CATEGORY_COLORS[skill.category];
+            const isSelected = selectedSkill?.id === skill.id;
+            
+            return (
+              <g key={skill.id} onClick={() => setSelectedSkill(isSelected ? null : skill)} style={{ cursor: "pointer" }} data-testid={`skill-node-${skill.id}`}>
+                {completion.isComplete && (
+                  <circle cx={skill.x} cy={skill.y} r={50} fill="none" stroke="#22c55e" strokeWidth="3" opacity="0.5" filter="url(#glow)">
+                    <animate attributeName="r" values="45;55;45" dur="2s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.3;0.6;0.3" dur="2s" repeatCount="indefinite" />
+                  </circle>
+                )}
+                
+                <circle
+                  cx={skill.x}
+                  cy={skill.y}
+                  r={40}
+                  fill={colors.bg}
+                  stroke={isSelected ? "#fbbf24" : completion.isComplete ? "#22c55e" : colors.border}
+                  strokeWidth={isSelected ? 4 : 3}
+                />
+                
+                <foreignObject x={skill.x - 12} y={skill.y - 12} width="24" height="24">
+                  <div className={`w-6 h-6 flex items-center justify-center`} style={{ color: completion.isComplete ? "#86efac" : colors.text }}>
+                    {skill.icon}
+                  </div>
+                </foreignObject>
+                
+                <text x={skill.x} y={skill.y + 58} textAnchor="middle" fill="#d1d5db" fontSize="12" fontWeight="600">{skill.shortName}</text>
+                <text x={skill.x} y={skill.y + 72} textAnchor="middle" fill="#9ca3af" fontSize="10">{completion.earnedPoints}/{skill.totalPoints} pts</text>
+                
+                {completion.isComplete && (
+                  <g>
+                    <circle cx={skill.x + 28} cy={skill.y - 28} r={12} fill="#22c55e" stroke="#14532d" strokeWidth="2" />
+                    <path d={`M${skill.x + 23} ${skill.y - 28} l3 3 l7 -7`} stroke="white" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                  </g>
+                )}
+              </g>
+            );
+          })}
         </svg>
       </div>
 
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
-
-      <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 5 }}>
-        {SKILL_BRANCHES.map((branch, index) => {
-          const angle = (index / SKILL_BRANCHES.length) * Math.PI * 2 - Math.PI / 2;
-          const radius = 35;
-          const x = 50 + Math.cos(angle) * radius;
-          const y = 50 + Math.sin(angle) * radius;
-          const colors = CATEGORY_COLORS[branch.category];
-          const completion = getBranchCompletion(branch.id);
-          
-          return (
-            <motion.line
-              key={`line-${branch.id}`}
-              x1="50%"
-              y1="50%"
-              x2={`${x}%`}
-              y2={`${y}%`}
-              stroke={completion.isComplete ? "#22c55e" : colors.line}
-              strokeWidth={selectedBranch?.id === branch.id ? 4 : 2}
-              strokeOpacity={0.5}
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 0.4, delay: index * 0.05 }}
-            />
-          );
-        })}
-        
-        <AnimatePresence>
-          {selectedBranch && renderExpandedRequirements()}
-        </AnimatePresence>
-      </svg>
-
-      <div className="absolute top-4 left-4 bg-stone-900/90 backdrop-blur-sm rounded-lg p-3 border border-stone-700 z-30">
-        <h4 className="text-xs font-bold text-stone-400 uppercase mb-2">Categories</h4>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-          <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-red-500" /><span className="text-red-400">Combat</span></div>
-          <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-orange-500" /><span className="text-orange-400">Craft</span></div>
-          <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-blue-500" /><span className="text-blue-400">Wisdom</span></div>
-          <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-green-500" /><span className="text-green-400">Survival</span></div>
+      <div className="absolute top-4 left-4 bg-stone-900/95 backdrop-blur-sm rounded-lg p-3 border border-stone-700 z-20">
+        <h4 className="text-xs font-bold text-stone-400 uppercase mb-2">Legend</h4>
+        <div className="space-y-1 text-[10px]">
+          <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full" style={{background: CATEGORY_COLORS.combat.bg, border: `1px solid ${CATEGORY_COLORS.combat.border}`}} /><span style={{color: CATEGORY_COLORS.combat.text}}>Combat</span></div>
+          <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full" style={{background: CATEGORY_COLORS.craft.bg, border: `1px solid ${CATEGORY_COLORS.craft.border}`}} /><span style={{color: CATEGORY_COLORS.craft.text}}>Craft</span></div>
+          <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full" style={{background: CATEGORY_COLORS.wisdom.bg, border: `1px solid ${CATEGORY_COLORS.wisdom.border}`}} /><span style={{color: CATEGORY_COLORS.wisdom.text}}>Wisdom</span></div>
+          <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full" style={{background: CATEGORY_COLORS.survival.bg, border: `1px solid ${CATEGORY_COLORS.survival.border}`}} /><span style={{color: CATEGORY_COLORS.survival.text}}>Survival</span></div>
+        </div>
+        <div className="mt-2 pt-2 border-t border-stone-700 text-[10px] text-stone-500">
+          <p>Drag to pan • Scroll/pinch to zoom</p>
+          <p>Tap skill to see requirements</p>
         </div>
       </div>
 
-      {selectedBranch && (
-        <motion.div 
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="absolute top-4 right-4 bg-stone-900/95 backdrop-blur-sm rounded-lg p-3 border border-stone-700 z-30 max-w-[200px]"
-        >
-          <div className="flex items-center gap-2 mb-2">
-            <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${CATEGORY_COLORS[selectedBranch.category].bg} border ${CATEGORY_COLORS[selectedBranch.category].border} flex items-center justify-center ${CATEGORY_COLORS[selectedBranch.category].text}`}>
-              {selectedBranch.icon}
-            </div>
-            <div>
-              <h4 className="text-sm font-bold text-white">{selectedBranch.shortName}</h4>
-              <p className="text-[10px] text-stone-400">{getBranchCompletion(selectedBranch.id).earnedPoints}/{selectedBranch.totalPoints} pts</p>
-            </div>
-          </div>
-          <button
-            onClick={() => navigate(selectedBranch.link)}
-            className="w-full bg-amber-600 hover:bg-amber-500 text-white text-xs font-medium py-1.5 px-3 rounded transition-colors flex items-center justify-center gap-1"
-            data-testid="button-go-to-trail"
-          >
-            Open Trail <ChevronRight className="w-3 h-3" />
-          </button>
-        </motion.div>
-      )}
+      <div className="absolute top-4 right-4 flex flex-col gap-2 z-20">
+        <button onClick={() => zoom(1)} className="w-10 h-10 bg-stone-800 hover:bg-stone-700 rounded-lg flex items-center justify-center border border-stone-600 text-stone-300" data-testid="button-zoom-in">
+          <ZoomIn className="w-5 h-5" />
+        </button>
+        <button onClick={() => zoom(-1)} className="w-10 h-10 bg-stone-800 hover:bg-stone-700 rounded-lg flex items-center justify-center border border-stone-600 text-stone-300" data-testid="button-zoom-out">
+          <ZoomOut className="w-5 h-5" />
+        </button>
+        <button onClick={resetView} className="w-10 h-10 bg-stone-800 hover:bg-stone-700 rounded-lg flex items-center justify-center border border-stone-600 text-stone-300" data-testid="button-reset-view">
+          <Move className="w-5 h-5" />
+        </button>
+      </div>
 
-      <motion.div
-        className="absolute z-10"
-        style={{ left: "50%", top: "50%", transform: "translate(-50%, -50%)" }}
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ type: "spring", stiffness: 200 }}
-      >
-        <div className="w-20 h-20 rounded-full bg-gradient-to-br from-amber-700/90 to-amber-900/90 border-4 border-amber-500 flex items-center justify-center shadow-lg shadow-amber-500/30">
-          <div className="text-center">
-            <Star className="w-6 h-6 text-amber-300 mx-auto" />
-            <span className="text-[9px] text-amber-200 font-bold uppercase">Skills</span>
-          </div>
-        </div>
-      </motion.div>
-
-      {SKILL_BRANCHES.map((branch, index) => renderSkillHub(branch, index))}
-      
       <AnimatePresence>
-        {renderRequirementNodes()}
+        {selectedSkill && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="absolute bottom-4 left-4 right-4 mx-auto max-w-md bg-stone-900/95 backdrop-blur-sm rounded-xl border border-stone-700 p-4 z-30"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: CATEGORY_COLORS[selectedSkill.category].bg, border: `2px solid ${CATEGORY_COLORS[selectedSkill.category].border}` }}>
+                  <span style={{ color: CATEGORY_COLORS[selectedSkill.category].text }}>{selectedSkill.icon}</span>
+                </div>
+                <div>
+                  <h3 className="font-bold text-white">{selectedSkill.name}</h3>
+                  <p className="text-xs text-stone-400">{getSkillCompletion(selectedSkill.id).earnedPoints}/{selectedSkill.totalPoints} points earned</p>
+                </div>
+              </div>
+              <button onClick={() => setSelectedSkill(null)} className="p-1 hover:bg-stone-700 rounded" data-testid="button-close-skill-panel">
+                <X className="w-5 h-5 text-stone-400" />
+              </button>
+            </div>
+            
+            <div className="mb-3">
+              <div className="flex justify-between text-xs mb-1">
+                <span className="text-stone-400">Progress</span>
+                <span className={getSkillCompletion(selectedSkill.id).isComplete ? "text-green-400" : "text-amber-400"}>
+                  {getSkillCompletion(selectedSkill.id).completed}/{selectedSkill.requirements.length} complete
+                </span>
+              </div>
+              <div className="h-2 bg-stone-700 rounded-full overflow-hidden">
+                <div 
+                  className={`h-full transition-all ${getSkillCompletion(selectedSkill.id).isComplete ? "bg-green-500" : "bg-amber-500"}`}
+                  style={{ width: `${(getSkillCompletion(selectedSkill.id).earnedPoints / selectedSkill.totalPoints) * 100}%` }}
+                />
+              </div>
+            </div>
+            
+            <button
+              onClick={() => navigate(selectedSkill.link)}
+              className="w-full bg-amber-600 hover:bg-amber-500 text-white font-medium py-2 px-4 rounded-lg transition-colors flex items-center justify-center gap-2"
+              data-testid="button-open-trail"
+            >
+              {getSkillCompletion(selectedSkill.id).earnedPoints > 0 ? "Continue" : "Start"} Trail
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </motion.div>
+        )}
       </AnimatePresence>
 
       {!user && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-amber-900/30 text-amber-500 px-4 py-2 rounded-full border border-amber-900/50 text-sm flex items-center gap-2 z-30">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-amber-900/30 text-amber-500 px-4 py-2 rounded-full border border-amber-900/50 text-sm flex items-center gap-2 z-20">
           <Lock className="w-4 h-4" />
           <span>Login to track your progress</span>
         </div>
-      )}
-
-      {selectedBranch && (
-        <motion.button
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="absolute bottom-4 left-4 bg-stone-800 hover:bg-stone-700 text-stone-300 px-3 py-1.5 rounded-lg text-xs flex items-center gap-1 z-30 border border-stone-700"
-          onClick={() => setSelectedBranch(null)}
-          data-testid="button-close-expanded"
-        >
-          <ChevronLeft className="w-3 h-3" /> Back to all skills
-        </motion.button>
       )}
     </div>
   );
