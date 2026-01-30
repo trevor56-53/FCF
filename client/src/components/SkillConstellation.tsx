@@ -569,11 +569,19 @@ function generateLayout(
     ],
   };
   
-  // Add requirement nodes
-  requirements.forEach((req, index) => {
-    const cluster = clusters.find(c => c.id === req.clusterId);
+  // Group requirements by cluster for proper positioning
+  const reqsByCluster: Record<string, Requirement[]> = {};
+  requirements.forEach(req => {
+    if (!reqsByCluster[req.clusterId]) reqsByCluster[req.clusterId] = [];
+    reqsByCluster[req.clusterId].push(req);
+  });
+  
+  // Add requirement nodes with per-cluster indexing
+  requirements.forEach((req) => {
     const clusterPositions = clusterReqPositions[req.clusterId] || [];
-    const pos = clusterPositions[index % clusterPositions.length] || { x: 400, y: 300 };
+    const clusterReqs = reqsByCluster[req.clusterId] || [];
+    const clusterIndex = clusterReqs.findIndex(r => r.id === req.id);
+    const pos = clusterPositions[clusterIndex] || { x: 400, y: 300 };
     
     const linkedSkills = getSkillsForRequirement(req.id);
     const isCompleted = completedIds.includes(req.id);
