@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import AppLayout from "@/components/AppLayout";
@@ -8,9 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Download, FileText, ArrowRight, Clock, CheckCircle, XCircle, Loader2, List, Map as MapIcon } from "lucide-react";
+import { Search, Download, FileText, ArrowRight, Clock, CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
-import { SkillTreeMap } from "@/components/SkillTreeMap";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
 interface TrailSubmission {
@@ -37,15 +36,7 @@ const STATUS_ICONS: Record<string, React.ReactNode> = {
 
 export default function Resources() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [viewMode, setViewMode] = useState<"list" | "tree">(() => {
-    const saved = localStorage.getItem("skillsViewMode");
-    return (saved === "tree" || saved === "list") ? saved : "list";
-  });
   const { user } = useAuth();
-
-  useEffect(() => {
-    localStorage.setItem("skillsViewMode", viewMode);
-  }, [viewMode]);
   
   const { data: submissions = [], isLoading: submissionsLoading } = useQuery<TrailSubmission[]>({
     queryKey: ["/api/my-trail-submissions"],
@@ -119,34 +110,9 @@ export default function Resources() {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 w-6 h-6" />
           </div>
 
-          <div className="flex items-center gap-2 bg-stone-800 rounded-lg p-1 border border-stone-700">
-            <Button
-              variant={viewMode === "list" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("list")}
-              className={viewMode === "list" ? "bg-amber-700 hover:bg-amber-600" : "text-stone-400 hover:text-white"}
-              data-testid="button-list-view"
-            >
-              <List className="w-4 h-4 mr-2" />
-              List View
-            </Button>
-            <Button
-              variant={viewMode === "tree" ? "default" : "ghost"}
-              size="sm"
-              data-testid="button-tree-view"
-              onClick={() => setViewMode("tree")}
-              className={viewMode === "tree" ? "bg-amber-700 hover:bg-amber-600" : "text-stone-400 hover:text-white"}
-            >
-              <MapIcon className="w-4 h-4 mr-2" />
-              Skill Tree
-            </Button>
-          </div>
         </div>
 
-        {viewMode === "tree" ? (
-          <SkillTreeMap />
-        ) : (
-          <>
+        <>
             {submissions.length > 0 && (
               <div className="mb-12">
                 <h3 className="text-primary font-bold tracking-widest uppercase text-sm mb-6 border-b border-white/10 pb-2">
@@ -243,7 +209,6 @@ export default function Resources() {
               )}
             </div>
           </>
-        )}
       </section>
     </AppLayout>
     </ProtectedPage>
