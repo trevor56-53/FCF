@@ -1,13 +1,11 @@
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import AppLayout from "@/components/AppLayout";
 import ProtectedPage from "@/components/ProtectedPage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, CheckCircle, ImageIcon } from "lucide-react";
+import { Upload, CheckCircle, ImageIcon, X } from "lucide-react";
 
 type SiteSettings = {
   id: number;
@@ -25,6 +23,8 @@ export default function AdminSiteImage() {
   const queryClient = useQueryClient();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: settings, isLoading } = useQuery<SiteSettings>({
     queryKey: ["/api/settings"],
@@ -66,21 +66,73 @@ export default function AdminSiteImage() {
     },
   });
 
+  const processFile = useCallback((file: File) => {
+    const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!validTypes.includes(file.type)) {
+      toast({
+        title: "Invalid File Type",
+        description: "Please upload a JPEG, PNG, or WebP image.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: "File Too Large",
+        description: "Please upload an image smaller than 5MB.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setSelectedFile(file);
+    const reader = new FileReader();
+    reader.onload = () => {
+      setPreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  }, [toast]);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  }, []);
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      processFile(file);
+    }
+  }, [processFile]);
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setSelectedFile(file);
-      const reader = new FileReader();
-      reader.onload = () => {
-        setPreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+      processFile(file);
     }
   };
 
   const handleUpload = () => {
     if (selectedFile) {
       uploadMutation.mutate(selectedFile);
+    }
+  };
+
+  const clearSelection = () => {
+    setSelectedFile(null);
+    setPreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
   };
 
@@ -106,24 +158,50 @@ export default function AdminSiteImage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div>
-                  <Label htmlFor="image" className="text-gray-300">Select Image</Label>
-                  <Input
-                    id="image"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handleFileChange}
-                    className="mt-2 bg-black/30 border-gray-700 text-white"
-                    data-testid="input-site-image"
-                  />
-                </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleFileChange}
+                  className="hidden"
+                  data-testid="input-site-image"
+                />
                 
-                {preview && (
-                  <div className="mt-4">
-                    <Label className="text-gray-300">Preview</Label>
-                    <div className="mt-2 rounded-lg overflow-hidden border border-gray-700">
+                {!preview ? (
+                  <div
+                    onClick={() => fileInputRef.current?.click()}
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                    className={`
+                      border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all
+                      ${isDragging 
+                        ? 'border-amber-500 bg-amber-500/10' 
+                        : 'border-gray-600 hover:border-amber-600 hover:bg-amber-900/10'
+                      }
+                    `}
+                    data-testid="dropzone-site-image"
+                  >
+                    <Upload className={`w-12 h-12 mx-auto mb-4 ${isDragging ? 'text-amber-500' : 'text-gray-500'}`} />
+                    <p className="text-white font-medium mb-2">
+                      {isDragging ? 'Drop your image here' : 'Drag & drop your image here'}
+                    </p>
+                    <p className="text-gray-400 text-sm mb-4">or click to browse</p>
+                    <p className="text-gray-500 text-xs">JPEG, PNG, or WebP (max 5MB)</p>
+                  </div>
+                ) : (
+                  <div className="relative">
+                    <div className="rounded-lg overflow-hidden border border-gray-700">
                       <img src={preview} alt="Preview" className="w-full h-48 object-cover" />
                     </div>
+                    <button
+                      onClick={clearSelection}
+                      className="absolute top-2 right-2 p-1.5 bg-black/70 hover:bg-black rounded-full text-white"
+                      data-testid="button-clear-image"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                    <p className="text-gray-400 text-sm mt-2 text-center">{selectedFile?.name}</p>
                   </div>
                 )}
                 
