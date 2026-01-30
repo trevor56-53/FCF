@@ -15,7 +15,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, CheckCircle2, Star, Share2, ChevronRight, Sparkles, Maximize2, Lock } from "lucide-react";
+import { X, CheckCircle2, Star, Share2, ChevronRight, Sparkles, Maximize2, Lock, Unlock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -46,16 +46,6 @@ function saveProgress(ids: string[]) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
 }
 
-// Category zone colors (inspired by reference image)
-const ZONE_COLORS: Record<string, { primary: string; secondary: string; glow: string }> = {
-  outdoor: { primary: "#22c55e", secondary: "#15803d", glow: "rgba(34,197,94,0.4)" },
-  combat: { primary: "#3b82f6", secondary: "#1d4ed8", glow: "rgba(59,130,246,0.4)" },
-  craft: { primary: "#f97316", secondary: "#c2410c", glow: "rgba(249,115,22,0.4)" },
-  trade: { primary: "#ef4444", secondary: "#b91c1c", glow: "rgba(239,68,68,0.4)" },
-  knowledge: { primary: "#8b5cf6", secondary: "#6d28d9", glow: "rgba(139,92,246,0.4)" },
-  service: { primary: "#06b6d4", secondary: "#0891b2", glow: "rgba(6,182,212,0.4)" },
-};
-
 // Check if requirement is available
 function isRequirementAvailable(reqId: string, completedIds: string[], starterReqIds: Set<string>): boolean {
   if (starterReqIds.has(reqId)) return true;
@@ -68,8 +58,8 @@ function isRequirementAvailable(reqId: string, completedIds: string[], starterRe
   return false;
 }
 
-// Skill Badge Node - decorative border style like reference
-const SkillBadgeNode = ({ data }: NodeProps) => {
+// Skill node on outer ring - large and prominent
+const SkillNode = ({ data }: NodeProps) => {
   const { skill, progress, isEarned, onClick } = data as {
     skill: SkillConfig;
     progress: { current: number; target: number };
@@ -77,12 +67,12 @@ const SkillBadgeNode = ({ data }: NodeProps) => {
     onClick: () => void;
   };
   
-  const zone = ZONE_COLORS[skill.category] || ZONE_COLORS.knowledge;
+  const colors = CATEGORY_COLORS[skill.category];
   const progressPercent = Math.min(100, (progress.current / progress.target) * 100);
   
   return (
     <div
-      className="relative cursor-pointer transition-all duration-300 hover:scale-105 group"
+      className="relative cursor-pointer transition-all duration-300 hover:scale-110 group"
       onClick={onClick}
       data-testid={`skill-node-${skill.id}`}
     >
@@ -91,88 +81,74 @@ const SkillBadgeNode = ({ data }: NodeProps) => {
       <Handle type="target" position={Position.Left} className="opacity-0" />
       <Handle type="target" position={Position.Right} className="opacity-0" />
       
-      {/* Outer glow for earned skills */}
+      {/* Outer glow */}
       {isEarned && (
         <div 
-          className="absolute -inset-4 rounded-2xl"
+          className="absolute -inset-6 rounded-2xl"
           style={{ 
-            background: `radial-gradient(ellipse at center, ${zone.glow} 0%, transparent 70%)`,
-            filter: "blur(8px)",
+            background: `radial-gradient(ellipse at center, ${colors.glow} 0%, transparent 70%)`,
+            filter: "blur(10px)",
             animation: "pulse 3s ease-in-out infinite",
           }}
         />
       )}
       
-      {/* Badge container with decorative border */}
+      {/* Main badge */}
       <div
-        className="relative flex flex-col items-center justify-center px-4 py-2 rounded-xl overflow-hidden"
+        className="relative flex flex-col items-center justify-center rounded-2xl overflow-hidden"
         style={{
-          minWidth: 100,
+          width: 110,
+          height: 70,
           background: isEarned 
-            ? `linear-gradient(135deg, ${zone.primary}22 0%, ${zone.secondary}44 100%)`
-            : "linear-gradient(135deg, rgba(30,27,46,0.95) 0%, rgba(19,17,26,0.95) 100%)",
-          border: `3px solid ${isEarned ? zone.primary : zone.secondary}`,
+            ? `linear-gradient(135deg, ${colors.primary} 0%, ${colors.bg} 100%)`
+            : "linear-gradient(135deg, #1a1a2e 0%, #0f0f1a 100%)",
+          border: `4px solid ${isEarned ? colors.primary : "#3a3a5c"}`,
           boxShadow: isEarned 
-            ? `0 0 20px ${zone.glow}, inset 0 0 20px ${zone.glow}`
-            : `0 4px 20px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05)`,
+            ? `0 0 30px ${colors.glow}, 0 8px 32px rgba(0,0,0,0.5)`
+            : "0 8px 32px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1)",
         }}
       >
-        {/* Decorative corner accents */}
-        <div 
-          className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 rounded-tl-lg"
-          style={{ borderColor: zone.primary }}
-        />
-        <div 
-          className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 rounded-tr-lg"
-          style={{ borderColor: zone.primary }}
-        />
-        <div 
-          className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 rounded-bl-lg"
-          style={{ borderColor: zone.primary }}
-        />
-        <div 
-          className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 rounded-br-lg"
-          style={{ borderColor: zone.primary }}
-        />
-        
         {isEarned && (
-          <Star className="absolute -top-2 -right-2 w-5 h-5 text-yellow-400 fill-yellow-400 drop-shadow-lg" />
+          <Star className="absolute top-1 right-1 w-5 h-5 text-yellow-400 fill-yellow-400 drop-shadow-lg" />
         )}
         
         <span 
-          className="text-sm font-bold text-center tracking-wide"
+          className="text-sm font-bold text-center px-2 leading-tight"
           style={{ 
-            color: isEarned ? "#fff" : zone.primary,
-            textShadow: isEarned ? `0 0 10px ${zone.glow}` : "none",
+            color: isEarned ? "#fff" : colors.primary,
+            textShadow: isEarned ? "0 2px 8px rgba(0,0,0,0.5)" : "none",
           }}
         >
           {skill.shortName}
         </span>
         
-        {/* Progress indicator */}
-        <div className="flex items-center gap-1 mt-1">
-          <div className="w-16 h-1.5 bg-black/40 rounded-full overflow-hidden">
-            <div 
-              className="h-full rounded-full transition-all duration-500"
-              style={{ 
-                width: `${progressPercent}%`,
-                background: isEarned 
-                  ? "linear-gradient(90deg, #fbbf24, #f59e0b)"
-                  : `linear-gradient(90deg, ${zone.primary}, ${zone.secondary})`,
-              }}
-            />
-          </div>
-          <span className="text-[9px] font-medium text-stone-400">
-            {progress.current}/{progress.target}
-          </span>
+        {/* Progress bar */}
+        <div className="absolute bottom-0 left-0 right-0 h-2.5 bg-black/50">
+          <div 
+            className="h-full transition-all duration-500"
+            style={{ 
+              width: `${progressPercent}%`,
+              background: isEarned 
+                ? "linear-gradient(90deg, #fbbf24, #f59e0b)"
+                : `linear-gradient(90deg, ${colors.primary}, ${colors.glow})`,
+              boxShadow: `0 0 10px ${colors.glow}`,
+            }}
+          />
         </div>
+        
+        <span 
+          className="text-[11px] font-semibold mt-0.5"
+          style={{ color: isEarned ? "rgba(255,255,255,0.9)" : "#9ca3af" }}
+        >
+          {progress.current}/{progress.target}
+        </span>
       </div>
     </div>
   );
 };
 
-// Glowing requirement node - small circular with glow effect
-const GlowingReqNode = ({ data }: NodeProps) => {
+// Requirement node - larger and more visible
+const RequirementNode = ({ data }: NodeProps) => {
   const { requirement, isCompleted, isShared, onClick, linkedSkills, isAvailable, isNextUp } = data as {
     requirement: RequirementConfig;
     isCompleted: boolean;
@@ -184,12 +160,12 @@ const GlowingReqNode = ({ data }: NodeProps) => {
   };
   
   const primarySkill = linkedSkills[0];
-  const zone = primarySkill ? ZONE_COLORS[primarySkill.category] : ZONE_COLORS.knowledge;
-  const nodeSize = isShared ? 28 : 22;
+  const colors = primarySkill ? CATEGORY_COLORS[primarySkill.category] : CATEGORY_COLORS.knowledge;
+  const nodeSize = isShared ? 44 : 36;
   
   return (
     <div
-      className={`relative cursor-pointer transition-all duration-300 ${isAvailable ? "hover:scale-125" : "opacity-40"}`}
+      className={`relative cursor-pointer transition-all duration-300 ${isAvailable ? "hover:scale-125" : ""}`}
       onClick={isAvailable ? onClick : undefined}
       data-testid={`req-node-${requirement.id}`}
     >
@@ -198,56 +174,75 @@ const GlowingReqNode = ({ data }: NodeProps) => {
       <Handle type="target" position={Position.Left} className="opacity-0" />
       <Handle type="source" position={Position.Right} className="opacity-0" />
       
-      {/* Outer glow ring */}
+      {/* Glow effect */}
       {(isCompleted || isNextUp) && (
         <div 
           className="absolute rounded-full"
           style={{ 
-            inset: isCompleted ? -6 : -8,
+            inset: -10,
             background: isCompleted 
-              ? `radial-gradient(circle, ${zone.primary}80 0%, transparent 70%)`
-              : "radial-gradient(circle, rgba(251,191,36,0.6) 0%, transparent 70%)",
-            filter: "blur(4px)",
+              ? `radial-gradient(circle, ${colors.primary}90 0%, transparent 70%)`
+              : "radial-gradient(circle, rgba(251,191,36,0.7) 0%, transparent 70%)",
+            filter: "blur(6px)",
             animation: isNextUp ? "pulse 1.5s ease-in-out infinite" : "none",
           }}
         />
       )}
       
-      {/* Core node */}
+      {/* Main node */}
       <div
         className="relative flex items-center justify-center rounded-full transition-all"
         style={{
           width: nodeSize,
           height: nodeSize,
           background: isCompleted 
-            ? `radial-gradient(circle at 30% 30%, ${zone.primary} 0%, ${zone.secondary} 100%)`
+            ? `linear-gradient(135deg, ${colors.primary} 0%, ${colors.bg} 100%)`
             : isNextUp
-              ? "radial-gradient(circle at 30% 30%, #fbbf24 0%, #d97706 100%)"
+              ? "linear-gradient(135deg, #fbbf24 0%, #d97706 100%)"
               : isAvailable
-                ? "radial-gradient(circle at 30% 30%, #57534e 0%, #292524 100%)"
-                : "radial-gradient(circle at 30% 30%, #1c1917 0%, #0c0a09 100%)",
+                ? "linear-gradient(135deg, #3a3a5c 0%, #1a1a2e 100%)"
+                : "linear-gradient(135deg, #252538 0%, #151520 100%)",
+          border: `3px solid ${
+            isCompleted ? colors.primary 
+            : isNextUp ? "#fbbf24" 
+            : isAvailable ? "#4a4a6c" 
+            : "#2a2a3c"
+          }`,
           boxShadow: isCompleted 
-            ? `0 0 15px ${zone.primary}, 0 0 30px ${zone.glow}`
+            ? `0 0 20px ${colors.glow}, 0 4px 16px rgba(0,0,0,0.4)`
             : isNextUp
-              ? "0 0 15px rgba(251,191,36,0.6), 0 0 30px rgba(251,191,36,0.3)"
-              : "0 2px 8px rgba(0,0,0,0.4)",
+              ? "0 0 25px rgba(251,191,36,0.5), 0 4px 16px rgba(0,0,0,0.4)"
+              : "0 4px 16px rgba(0,0,0,0.5)",
         }}
       >
-        {isCompleted && (
-          <CheckCircle2 className="w-3 h-3 text-white drop-shadow" />
-        )}
-        {!isCompleted && !isAvailable && (
-          <Lock className="w-2 h-2 text-stone-600" />
-        )}
-        {isShared && isAvailable && !isCompleted && (
-          <Share2 className="w-2 h-2 text-stone-400" />
+        {isCompleted ? (
+          <CheckCircle2 className="w-5 h-5 text-white drop-shadow" />
+        ) : isNextUp ? (
+          <Sparkles className="w-4 h-4 text-white" />
+        ) : isAvailable ? (
+          isShared ? (
+            <Share2 className="w-4 h-4 text-stone-300" />
+          ) : (
+            <Unlock className="w-4 h-4 text-stone-400" />
+          )
+        ) : (
+          <Lock className="w-4 h-4 text-stone-500" />
         )}
       </div>
+      
+      {/* Label for locked nodes to make them visible */}
+      {!isAvailable && (
+        <div 
+          className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[9px] font-medium text-stone-500 whitespace-nowrap"
+        >
+          Locked
+        </div>
+      )}
     </div>
   );
 };
 
-// Central hub node
+// Center hub node
 const CenterNode = ({ data }: NodeProps) => {
   return (
     <div className="relative" data-testid="center-node">
@@ -260,33 +255,26 @@ const CenterNode = ({ data }: NodeProps) => {
       <div 
         className="absolute rounded-full"
         style={{ 
-          inset: -30,
-          background: "radial-gradient(circle, rgba(251,191,36,0.4) 0%, rgba(251,191,36,0.1) 50%, transparent 70%)",
-          filter: "blur(15px)",
+          inset: -40,
+          background: "radial-gradient(circle, rgba(251,191,36,0.5) 0%, rgba(251,191,36,0.15) 50%, transparent 70%)",
+          filter: "blur(20px)",
           animation: "pulse 3s ease-in-out infinite",
-        }}
-      />
-      <div 
-        className="absolute rounded-full"
-        style={{ 
-          inset: -15,
-          background: "radial-gradient(circle, rgba(251,191,36,0.6) 0%, transparent 70%)",
-          filter: "blur(8px)",
         }}
       />
       
       <div
         className="relative flex items-center justify-center rounded-full"
         style={{
-          width: 70,
-          height: 70,
-          background: "radial-gradient(circle at 30% 30%, #fbbf24 0%, #d97706 50%, #92400e 100%)",
-          boxShadow: "0 0 40px rgba(251,191,36,0.6), inset 0 -5px 20px rgba(0,0,0,0.3), inset 0 5px 10px rgba(255,255,255,0.2)",
+          width: 100,
+          height: 100,
+          background: "linear-gradient(135deg, #fbbf24 0%, #d97706 50%, #92400e 100%)",
+          border: "5px solid #fef3c7",
+          boxShadow: "0 0 50px rgba(251,191,36,0.7), 0 0 100px rgba(251,191,36,0.3), inset 0 -8px 30px rgba(0,0,0,0.3), inset 0 8px 15px rgba(255,255,255,0.2)",
         }}
       >
         <div className="text-center">
-          <Sparkles className="w-5 h-5 text-white mx-auto mb-0.5" />
-          <span className="text-white font-bold text-[10px] tracking-wider">START</span>
+          <Sparkles className="w-7 h-7 text-white mx-auto mb-1" />
+          <span className="text-white font-bold text-sm tracking-wider">START</span>
         </div>
       </div>
     </div>
@@ -295,11 +283,11 @@ const CenterNode = ({ data }: NodeProps) => {
 
 const nodeTypes = {
   center: CenterNode,
-  skill: SkillBadgeNode,
-  requirement: GlowingReqNode,
+  skill: SkillNode,
+  requirement: RequirementNode,
 };
 
-// Get starter requirements
+// Get starter requirements (one per skill)
 function getStarterRequirements(): RequirementConfig[] {
   const starters: RequirementConfig[] = [];
   const usedIds = new Set<string>();
@@ -310,11 +298,11 @@ function getStarterRequirements(): RequirementConfig[] {
       usedIds.add(reqs[0].id);
     }
   });
-  return starters.slice(0, 16);
+  return starters;
 }
 
-// Generate web layout with category grouping
-function generateWebLayout(
+// Generate circular web layout
+function generateCircularLayout(
   completedIds: string[], 
   onSkillClick: (s: SkillConfig) => void, 
   onReqClick: (r: RequirementConfig) => void
@@ -322,18 +310,11 @@ function generateWebLayout(
   const nodes: Node[] = [];
   const edges: Edge[] = [];
   
-  const centerX = 500;
-  const centerY = 450;
-  
-  // Category positions around the canvas (like reference image zones)
-  const categoryPositions: Record<string, { x: number; y: number; angle: number }> = {
-    outdoor: { x: 150, y: 150, angle: -2.5 },
-    combat: { x: 150, y: 450, angle: -1.5 },
-    service: { x: 150, y: 700, angle: -0.7 },
-    craft: { x: 850, y: 150, angle: 0.5 },
-    trade: { x: 850, y: 450, angle: 1.5 },
-    knowledge: { x: 500, y: 750, angle: 2.3 },
-  };
+  const centerX = 600;
+  const centerY = 500;
+  const skillRadius = 420; // Skills on outer ring
+  const innerRadius = 180; // Starter requirements
+  const midRadius = 300; // Other requirements
   
   const starterReqs = getStarterRequirements();
   const starterReqIds = new Set(starterReqs.map(r => r.id));
@@ -353,81 +334,78 @@ function generateWebLayout(
     }
   });
   
+  // Sort skills by category for grouping
+  const categoryOrder = ["outdoor", "combat", "craft", "trade", "knowledge", "service"];
+  const sortedSkills = [...skills].sort((a, b) => {
+    const catDiff = categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category);
+    if (catDiff !== 0) return catDiff;
+    return a.name.localeCompare(b.name);
+  });
+  
+  // Position skills evenly around outer ring
+  const skillAngles: Record<string, number> = {};
+  const skillPositions: Record<string, { x: number; y: number }> = {};
+  
+  sortedSkills.forEach((skill, i) => {
+    const angle = (i / sortedSkills.length) * 2 * Math.PI - Math.PI / 2;
+    skillAngles[skill.id] = angle;
+    
+    const x = centerX + Math.cos(angle) * skillRadius;
+    const y = centerY + Math.sin(angle) * skillRadius;
+    skillPositions[skill.id] = { x, y };
+    
+    const progress = computeSkillProgress(skill.id, completedIds);
+    
+    nodes.push({
+      id: `skill-${skill.id}`,
+      type: "skill",
+      position: { x: x - 55, y: y - 35 },
+      data: {
+        skill,
+        progress,
+        isEarned: progress.isEarned,
+        onClick: () => onSkillClick(skill),
+      },
+    });
+  });
+  
   // Add center node
   nodes.push({
     id: "center",
     type: "center",
-    position: { x: centerX - 35, y: centerY - 35 },
+    position: { x: centerX - 50, y: centerY - 50 },
     data: {},
   });
   
-  // Group skills by category
-  const skillsByCategory: Record<string, SkillConfig[]> = {};
-  skills.forEach(skill => {
-    if (!skillsByCategory[skill.category]) {
-      skillsByCategory[skill.category] = [];
-    }
-    skillsByCategory[skill.category].push(skill);
-  });
-  
-  // Position skills in category zones
-  const skillPositions: Record<string, { x: number; y: number }> = {};
-  
-  Object.entries(skillsByCategory).forEach(([category, categorySkills]) => {
-    const catPos = categoryPositions[category] || { x: 500, y: 400 };
-    
-    categorySkills.forEach((skill, i) => {
-      // Arrange skills in a small grid within their zone
-      const cols = Math.ceil(Math.sqrt(categorySkills.length));
-      const row = Math.floor(i / cols);
-      const col = i % cols;
-      const spacing = 130;
-      
-      const x = catPos.x + (col - (cols - 1) / 2) * spacing;
-      const y = catPos.y + row * 80;
-      
-      skillPositions[skill.id] = { x, y };
-      
-      const progress = computeSkillProgress(skill.id, completedIds);
-      
-      nodes.push({
-        id: `skill-${skill.id}`,
-        type: "skill",
-        position: { x: x - 50, y: y - 25 },
-        data: {
-          skill,
-          progress,
-          isEarned: progress.isEarned,
-          onClick: () => onSkillClick(skill),
-        },
-      });
-    });
-  });
-  
-  // Position requirements between center and skills
+  // Position requirements radiating outward from center toward their linked skills
   const reqPositions: Record<string, { x: number; y: number }> = {};
   
   requirements.forEach((req, i) => {
     const linkedSkills = getSkillsForRequirement(req.id);
     if (linkedSkills.length === 0) return;
     
-    // Calculate average position of linked skills
-    let avgX = 0, avgY = 0;
+    // Calculate average angle of linked skills
+    let avgAngle = 0;
+    let angleCount = 0;
     linkedSkills.forEach(skill => {
-      const pos = skillPositions[skill.id];
-      if (pos) {
-        avgX += pos.x;
-        avgY += pos.y;
+      if (skillAngles[skill.id] !== undefined) {
+        avgAngle += skillAngles[skill.id];
+        angleCount++;
       }
     });
-    avgX /= linkedSkills.length;
-    avgY /= linkedSkills.length;
+    if (angleCount > 0) avgAngle /= angleCount;
     
-    // Position requirement between center and average skill position
     const isStarter = starterReqIds.has(req.id);
-    const t = isStarter ? 0.35 : 0.55 + (i % 5) * 0.05;
-    const x = centerX + (avgX - centerX) * t + (i % 7 - 3) * 15;
-    const y = centerY + (avgY - centerY) * t + ((i * 3) % 5 - 2) * 12;
+    
+    // Starters closer to center, others in middle ring
+    const radius = isStarter ? innerRadius : midRadius;
+    
+    // Slight offset to prevent overlap
+    const angleOffset = ((i % 7) - 3) * 0.04;
+    const radiusOffset = ((i % 3) - 1) * 25;
+    
+    const x = centerX + Math.cos(avgAngle + angleOffset) * (radius + radiusOffset);
+    const y = centerY + Math.sin(avgAngle + angleOffset) * (radius + radiusOffset);
     
     reqPositions[req.id] = { x, y };
     
@@ -439,7 +417,7 @@ function generateWebLayout(
     nodes.push({
       id: `req-${req.id}`,
       type: "requirement",
-      position: { x: x - 11, y: y - 11 },
+      position: { x: x - 18, y: y - 18 },
       data: {
         requirement: req,
         isCompleted,
@@ -452,8 +430,8 @@ function generateWebLayout(
     });
   });
   
-  // Create web connections
-  // 1. Center to starter requirements
+  // Create tube/path connections
+  // 1. Center to starter requirements (bold golden tubes)
   starterReqs.forEach(req => {
     const isCompleted = completedIds.includes(req.id);
     const isNextUp = nextUpReqIds.has(req.id);
@@ -462,69 +440,38 @@ function generateWebLayout(
       source: "center",
       target: `req-${req.id}`,
       style: {
-        stroke: isCompleted ? "#fbbf24" : isNextUp ? "rgba(251,191,36,0.5)" : "rgba(120,113,108,0.3)",
-        strokeWidth: isCompleted ? 3 : 2,
-        filter: isCompleted ? "drop-shadow(0 0 4px rgba(251,191,36,0.5))" : "none",
+        stroke: isCompleted ? "#fbbf24" : isNextUp ? "rgba(251,191,36,0.6)" : "rgba(100,100,140,0.4)",
+        strokeWidth: isCompleted ? 6 : 4,
+        strokeLinecap: "round",
+        filter: isCompleted ? "drop-shadow(0 0 6px rgba(251,191,36,0.6))" : "none",
       },
-      animated: isNextUp && !isCompleted,
     });
   });
   
-  // 2. Requirements to skills
+  // 2. Requirements to their linked skills (colored tubes)
   requirements.forEach(req => {
     const linkedSkills = getSkillsForRequirement(req.id);
     const isCompleted = completedIds.includes(req.id);
     const isNextUp = nextUpReqIds.has(req.id);
     
     linkedSkills.forEach(skill => {
-      const zone = ZONE_COLORS[skill.category];
+      const colors = CATEGORY_COLORS[skill.category];
       edges.push({
         id: `edge-${req.id}-${skill.id}`,
         source: `req-${req.id}`,
         target: `skill-${skill.id}`,
         style: {
-          stroke: isCompleted ? zone.primary : isNextUp ? `${zone.primary}80` : "rgba(120,113,108,0.2)",
-          strokeWidth: isCompleted ? 2.5 : 1.5,
-          filter: isCompleted ? `drop-shadow(0 0 3px ${zone.glow})` : "none",
+          stroke: isCompleted ? colors.primary : isNextUp ? `${colors.primary}80` : "rgba(80,80,120,0.3)",
+          strokeWidth: isCompleted ? 5 : 3,
+          strokeLinecap: "round",
+          filter: isCompleted ? `drop-shadow(0 0 5px ${colors.glow})` : "none",
         },
-        animated: isNextUp && !isCompleted,
       });
-    });
-  });
-  
-  // 3. Web connections between adjacent requirements (creates mesh effect)
-  const reqList = Object.entries(reqPositions);
-  reqList.forEach(([reqId, pos], i) => {
-    // Connect to nearby requirements
-    reqList.slice(i + 1).forEach(([otherReqId, otherPos]) => {
-      const dist = Math.sqrt(Math.pow(pos.x - otherPos.x, 2) + Math.pow(pos.y - otherPos.y, 2));
-      if (dist < 100 && dist > 30) {
-        const bothCompleted = completedIds.includes(reqId) && completedIds.includes(otherReqId);
-        edges.push({
-          id: `web-${reqId}-${otherReqId}`,
-          source: `req-${reqId}`,
-          target: `req-${otherReqId}`,
-          style: {
-            stroke: bothCompleted ? "rgba(251,191,36,0.3)" : "rgba(120,113,108,0.1)",
-            strokeWidth: 1,
-          },
-        });
-      }
     });
   });
   
   return { nodes, edges };
 }
-
-// Pre-calculated particles
-const PARTICLES = Array.from({ length: 80 }).map((_, i) => ({
-  size: ((i * 7) % 12) / 10 + 0.3,
-  left: ((i * 37) % 100),
-  top: ((i * 53) % 100),
-  opacity: ((i * 13) % 25) / 100 + 0.05,
-  duration: ((i * 17) % 50) / 10 + 4,
-  delay: ((i * 23) % 40) / 10,
-}));
 
 function SkillConstellationInner() {
   const [completedIds, setCompletedIds] = useState<string[]>([]);
@@ -539,7 +486,7 @@ function SkillConstellationInner() {
   
   useEffect(() => {
     const timer = setTimeout(() => {
-      fitView({ padding: 0.15, duration: 400 });
+      fitView({ padding: 0.1, duration: 400 });
     }, 150);
     return () => clearTimeout(timer);
   }, [isFullscreen, fitView]);
@@ -577,7 +524,7 @@ function SkillConstellationInner() {
   }, []);
   
   const { nodes, edges } = useMemo(() => 
-    generateWebLayout(completedIds, setSelectedSkill, setSelectedReq),
+    generateCircularLayout(completedIds, setSelectedSkill, setSelectedReq),
     [completedIds]
   );
   
@@ -596,78 +543,63 @@ function SkillConstellationInner() {
   
   const containerClasses = isFullscreen 
     ? "fixed inset-0 z-50" 
-    : "relative w-full h-[calc(100vh-80px)] min-h-[600px] rounded-xl overflow-hidden";
+    : "relative w-full h-[calc(100vh-80px)] min-h-[700px] rounded-xl overflow-hidden";
   
   return (
     <div className={containerClasses}>
-      {/* Gradient background with category zones */}
+      {/* Bold dark background */}
       <div 
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: `
-            radial-gradient(ellipse at 15% 20%, rgba(34,197,94,0.15) 0%, transparent 40%),
-            radial-gradient(ellipse at 15% 55%, rgba(59,130,246,0.15) 0%, transparent 40%),
-            radial-gradient(ellipse at 85% 20%, rgba(249,115,22,0.15) 0%, transparent 40%),
-            radial-gradient(ellipse at 85% 55%, rgba(239,68,68,0.15) 0%, transparent 40%),
-            radial-gradient(ellipse at 50% 85%, rgba(139,92,246,0.12) 0%, transparent 40%),
-            radial-gradient(ellipse at center, rgba(30,27,46,1) 0%, rgba(15,13,20,1) 100%)
-          `,
+          background: "linear-gradient(180deg, #0a0a12 0%, #0d0d18 50%, #0a0a12 100%)",
         }}
       />
       
-      {/* Floating particles */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        {PARTICLES.map((p, i) => (
-          <div
-            key={i}
-            className="absolute rounded-full bg-white"
-            style={{
-              width: p.size,
-              height: p.size,
-              left: `${p.left}%`,
-              top: `${p.top}%`,
-              opacity: p.opacity,
-              animation: `float ${p.duration}s ease-in-out infinite`,
-              animationDelay: `${p.delay}s`,
-            }}
-          />
-        ))}
-      </div>
+      {/* Subtle grid pattern */}
+      <div 
+        className="absolute inset-0 pointer-events-none opacity-20"
+        style={{
+          backgroundImage: `
+            radial-gradient(circle at center, rgba(251,191,36,0.08) 0%, transparent 60%),
+            linear-gradient(rgba(60,60,100,0.1) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(60,60,100,0.1) 1px, transparent 1px)
+          `,
+          backgroundSize: "100% 100%, 50px 50px, 50px 50px",
+        }}
+      />
       
-      {/* Category labels */}
-      <div className="absolute top-4 left-4 z-10 pointer-events-none">
-        <div className="px-3 py-1.5 rounded-lg bg-green-900/60 border border-green-500/40 backdrop-blur-sm">
-          <span className="text-green-400 font-bold text-sm tracking-wide">FIELD & SURVIVAL</span>
-        </div>
-      </div>
-      <div className="absolute top-4 right-4 z-10 pointer-events-none">
-        <div className="px-3 py-1.5 rounded-lg bg-orange-900/60 border border-orange-500/40 backdrop-blur-sm">
-          <span className="text-orange-400 font-bold text-sm tracking-wide">CRAFT & TRADE</span>
+      {/* Title */}
+      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-white tracking-wide" style={{ textShadow: "0 2px 20px rgba(251,191,36,0.3)" }}>
+            THE SKILL WEB
+          </h1>
+          <p className="text-xs text-stone-400 mt-1">Complete Requirements • Earn Skills • No Double Work</p>
         </div>
       </div>
       
       {/* Stats panel */}
-      <div className="absolute bottom-4 left-4 z-20">
-        <div className="bg-stone-900/90 backdrop-blur-sm rounded-xl px-4 py-3 border border-stone-700/50 shadow-xl">
+      <div className="absolute top-4 left-4 z-20">
+        <div className="bg-black/80 backdrop-blur-sm rounded-xl px-4 py-3 border border-stone-700/50 shadow-xl">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-yellow-500 to-amber-600 flex items-center justify-center shadow-lg">
-              <Sparkles className="w-5 h-5 text-white" />
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-yellow-500 to-amber-600 flex items-center justify-center shadow-lg">
+              <Sparkles className="w-6 h-6 text-white" />
             </div>
             <div>
-              <p className="text-sm font-bold text-white">{earnedCount}/16 Skills Mastered</p>
-              <p className="text-xs text-stone-400">{completedIds.length}/{requirements.length} requirements</p>
+              <p className="text-lg font-bold text-white">{earnedCount}/16 Skills</p>
+              <p className="text-xs text-stone-400">{completedIds.length}/{requirements.length} completed</p>
             </div>
           </div>
         </div>
       </div>
       
       {/* Fullscreen toggle */}
-      <div className="absolute bottom-4 right-4 z-20">
+      <div className="absolute top-4 right-4 z-20">
         <Button
           variant="outline"
           size="sm"
           onClick={() => setIsFullscreen(!isFullscreen)}
-          className="bg-stone-900/90 border-stone-700/50 text-white hover:bg-stone-800 shadow-xl"
+          className="bg-black/80 border-stone-700/50 text-white hover:bg-stone-800 shadow-xl"
           data-testid="fullscreen-toggle"
         >
           {isFullscreen ? <><X className="w-4 h-4 mr-1" />Exit</> : <><Maximize2 className="w-4 h-4 mr-1" />Expand</>}
@@ -676,18 +608,24 @@ function SkillConstellationInner() {
       
       {/* Legend */}
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
-        <div className="flex items-center gap-6 bg-stone-900/80 backdrop-blur-sm rounded-full px-5 py-2 border border-stone-700/30">
+        <div className="flex items-center gap-6 bg-black/80 backdrop-blur-sm rounded-full px-6 py-3 border border-stone-700/30">
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded-full bg-gradient-to-br from-green-400 to-green-600 shadow-lg shadow-green-500/30" />
-            <span className="text-xs text-stone-300">Completed</span>
+            <div className="w-5 h-5 rounded-full bg-gradient-to-br from-green-400 to-green-600 border-2 border-green-400 shadow-lg shadow-green-500/30" />
+            <span className="text-sm text-white font-medium">Completed</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded-full bg-gradient-to-br from-yellow-400 to-amber-500 shadow-lg shadow-yellow-500/30 animate-pulse" />
-            <span className="text-xs text-stone-300">Next Step</span>
+            <div className="w-5 h-5 rounded-full bg-gradient-to-br from-yellow-400 to-amber-500 border-2 border-yellow-400 shadow-lg shadow-yellow-500/40 animate-pulse" />
+            <span className="text-sm text-white font-medium">Next Step</span>
           </div>
           <div className="flex items-center gap-2">
-            <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
-            <span className="text-xs text-stone-300">Skill Mastered</span>
+            <div className="w-5 h-5 rounded-full bg-stone-700 border-2 border-stone-500 flex items-center justify-center">
+              <Lock className="w-2.5 h-2.5 text-stone-400" />
+            </div>
+            <span className="text-sm text-white font-medium">Locked</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Star className="w-5 h-5 text-yellow-400 fill-yellow-400" />
+            <span className="text-sm text-white font-medium">Mastered</span>
           </div>
         </div>
       </div>
@@ -700,17 +638,17 @@ function SkillConstellationInner() {
         onEdgesChange={onEdgesChange}
         nodeTypes={nodeTypes}
         fitView
-        minZoom={0.3}
+        minZoom={0.25}
         maxZoom={2}
-        defaultViewport={{ x: 0, y: 0, zoom: 0.7 }}
+        defaultViewport={{ x: 0, y: 0, zoom: 0.6 }}
         proOptions={{ hideAttribution: true }}
         panOnScroll
         zoomOnPinch
         className="touch-pan-x touch-pan-y"
         data-testid="skill-web"
       >
-        <Background color="#ffffff03" gap={60} />
-        {isFullscreen && <Controls className="bg-stone-900/90 border-stone-700 rounded-lg" showInteractive={false} />}
+        <Background color="#ffffff05" gap={80} />
+        {isFullscreen && <Controls className="bg-black/80 border-stone-700 rounded-lg" showInteractive={false} />}
       </ReactFlow>
       
       {/* Skill Detail Panel */}
@@ -721,12 +659,12 @@ function SkillConstellationInner() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 25 }}
-            className="absolute top-0 right-0 h-full w-full sm:w-[380px] bg-gradient-to-b from-stone-900 to-stone-950 backdrop-blur-lg border-l border-stone-700/50 z-30 overflow-y-auto"
+            className="absolute top-0 right-0 h-full w-full sm:w-[400px] bg-gradient-to-b from-stone-900 to-stone-950 backdrop-blur-lg border-l border-stone-700/50 z-30 overflow-y-auto"
             data-testid="skill-panel"
           >
-            <div className="p-5">
-              <div className="flex items-center justify-between mb-5">
-                <h2 className="text-lg font-bold text-white">{selectedSkill.name}</h2>
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-bold text-white">{selectedSkill.name}</h2>
                 <Button variant="ghost" size="icon" onClick={() => setSelectedSkill(null)} className="text-stone-400 hover:text-white">
                   <X className="w-5 h-5" />
                 </Button>
@@ -734,48 +672,52 @@ function SkillConstellationInner() {
               
               {(() => {
                 const progress = computeSkillProgress(selectedSkill.id, completedIds);
-                const zone = ZONE_COLORS[selectedSkill.category];
+                const colors = CATEGORY_COLORS[selectedSkill.category];
                 const linkedReqs = getRequirementsForSkill(selectedSkill.id);
                 
                 return (
                   <>
-                    <div className="text-center mb-6">
+                    <div className="text-center mb-8">
                       <div
-                        className="w-24 h-24 rounded-xl mx-auto mb-4 flex items-center justify-center relative"
+                        className="w-28 h-28 rounded-2xl mx-auto mb-4 flex items-center justify-center relative"
                         style={{
                           background: progress.isEarned 
-                            ? `linear-gradient(135deg, ${zone.primary}44 0%, ${zone.secondary}66 100%)`
-                            : "linear-gradient(135deg, #292524 0%, #1c1917 100%)",
-                          border: `3px solid ${zone.primary}`,
-                          boxShadow: progress.isEarned ? `0 0 30px ${zone.glow}` : "none",
+                            ? `linear-gradient(135deg, ${colors.primary} 0%, ${colors.bg} 100%)`
+                            : "linear-gradient(135deg, #1a1a2e 0%, #0f0f1a 100%)",
+                          border: `4px solid ${colors.primary}`,
+                          boxShadow: progress.isEarned ? `0 0 40px ${colors.glow}` : "0 8px 32px rgba(0,0,0,0.5)",
                         }}
                       >
                         {progress.isEarned ? (
-                          <Star className="w-10 h-10 text-yellow-400 fill-yellow-400" />
+                          <Star className="w-12 h-12 text-yellow-400 fill-yellow-400" />
                         ) : (
-                          <span className="text-3xl font-bold" style={{ color: zone.primary }}>{progress.current}</span>
+                          <span className="text-4xl font-bold" style={{ color: colors.primary }}>{progress.current}</span>
                         )}
                       </div>
                       
-                      <Badge style={{ backgroundColor: `${zone.primary}22`, color: zone.primary, border: `1px solid ${zone.primary}44` }} className="capitalize">
+                      <Badge 
+                        style={{ backgroundColor: `${colors.primary}22`, color: colors.primary, border: `1px solid ${colors.primary}` }} 
+                        className="capitalize text-sm px-3 py-1"
+                      >
                         {selectedSkill.category}
                       </Badge>
                       
-                      <p className="text-stone-400 text-xs mt-3">{selectedSkill.description}</p>
+                      <p className="text-stone-400 text-sm mt-4">{selectedSkill.description}</p>
                       
                       <div className="mt-4">
-                        <span className="text-lg font-bold text-white">{progress.current} / {progress.target} points</span>
+                        <span className="text-2xl font-bold text-white">{progress.current} / {progress.target}</span>
+                        <span className="text-stone-400 ml-2">points</span>
                         {progress.isEarned && (
-                          <p className="text-xs font-medium mt-1" style={{ color: zone.primary }}>
-                            <Star className="inline w-3 h-3 mr-1 fill-current" />Skill Mastered!
+                          <p className="text-sm font-semibold mt-2" style={{ color: colors.primary }}>
+                            <Star className="inline w-4 h-4 mr-1 fill-current" />Skill Mastered!
                           </p>
                         )}
                       </div>
                     </div>
                     
-                    <h3 className="font-semibold text-white text-sm mb-3">Requirements</h3>
+                    <h3 className="font-bold text-white text-lg mb-4">Requirements</h3>
                     
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       {linkedReqs.map(req => {
                         const isCompleted = completedIds.includes(req.id);
                         const shared = isSharedRequirement(req.id);
@@ -784,35 +726,35 @@ function SkillConstellationInner() {
                         return (
                           <div
                             key={req.id}
-                            className={`p-3 rounded-xl border cursor-pointer transition-all active:scale-[0.98] ${
+                            className={`p-4 rounded-xl border cursor-pointer transition-all active:scale-[0.98] ${
                               isCompleted
-                                ? "bg-gradient-to-r from-green-900/30 to-emerald-900/20 border-green-600/50"
-                                : "bg-stone-800/50 border-stone-700/50 hover:border-stone-600"
+                                ? "bg-gradient-to-r from-green-900/40 to-emerald-900/30 border-green-500/60"
+                                : "bg-stone-800/60 border-stone-600/50 hover:border-stone-500"
                             }`}
                             onClick={() => toggleRequirement(req.id)}
                           >
-                            <div className="flex items-start gap-3">
+                            <div className="flex items-start gap-4">
                               <div className="mt-0.5 flex-shrink-0">
                                 {isCompleted ? (
-                                  <div className="w-5 h-5 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center">
-                                    <CheckCircle2 className="w-3 h-3 text-white" />
+                                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-green-500/30">
+                                    <CheckCircle2 className="w-4 h-4 text-white" />
                                   </div>
                                 ) : (
-                                  <div className="w-5 h-5 rounded-full border-2 border-stone-500 bg-stone-800" />
+                                  <div className="w-6 h-6 rounded-full border-2 border-stone-500 bg-stone-700" />
                                 )}
                               </div>
                               <div className="flex-1 min-w-0">
-                                <span className={`text-sm font-medium ${isCompleted ? "text-green-200" : "text-white"}`}>
+                                <span className={`text-sm font-semibold ${isCompleted ? "text-green-200" : "text-white"}`}>
                                   {req.title}
                                 </span>
                                 {shared && otherSkills.length > 0 && (
-                                  <p className="text-[10px] text-yellow-600/80 mt-0.5 flex items-center gap-1">
-                                    <Share2 className="w-2 h-2" />
-                                    +{otherSkills.map(s => s.shortName).join(", ")}
+                                  <p className="text-xs text-yellow-500/80 mt-1 flex items-center gap-1">
+                                    <Share2 className="w-3 h-3" />
+                                    Also credits: {otherSkills.map(s => s.shortName).join(", ")}
                                   </p>
                                 )}
                               </div>
-                              <Badge variant="outline" className="text-[10px] flex-shrink-0 border-stone-600">{req.points}pt</Badge>
+                              <Badge variant="outline" className="text-xs flex-shrink-0 border-stone-500 text-stone-300">{req.points}pt</Badge>
                             </div>
                           </div>
                         );
@@ -837,23 +779,23 @@ function SkillConstellationInner() {
             className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-stone-950 to-stone-900 backdrop-blur-lg border-t border-stone-700/50 z-30 rounded-t-2xl max-h-[60vh] overflow-y-auto"
             data-testid="req-panel"
           >
-            <div className="p-5">
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+            <div className="p-6">
+              <div className="flex items-start justify-between mb-5">
+                <div className="flex items-center gap-4">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
                     completedIds.includes(selectedReq.id)
-                      ? "bg-gradient-to-br from-green-400 to-emerald-500"
+                      ? "bg-gradient-to-br from-green-400 to-emerald-500 shadow-lg shadow-green-500/30"
                       : "bg-stone-700"
                   }`}>
-                    {completedIds.includes(selectedReq.id) ? <CheckCircle2 className="w-5 h-5 text-white" /> : <div className="w-4 h-4 rounded-full border-2 border-stone-500" />}
+                    {completedIds.includes(selectedReq.id) ? <CheckCircle2 className="w-6 h-6 text-white" /> : <Unlock className="w-6 h-6 text-stone-400" />}
                   </div>
                   <div>
-                    <h2 className="text-base font-bold text-white">{selectedReq.title}</h2>
+                    <h2 className="text-lg font-bold text-white">{selectedReq.title}</h2>
                     <div className="flex items-center gap-2 mt-1">
-                      <Badge variant="outline" className="text-[10px] border-stone-600">{selectedReq.points} pts</Badge>
+                      <Badge variant="outline" className="text-xs border-stone-600">{selectedReq.points} pts</Badge>
                       {isSharedRequirement(selectedReq.id) && (
-                        <Badge variant="outline" className="text-[10px] border-yellow-600/50 text-yellow-400">
-                          <Share2 className="w-2 h-2 mr-0.5" />Shared
+                        <Badge variant="outline" className="text-xs border-yellow-500/50 text-yellow-400">
+                          <Share2 className="w-3 h-3 mr-1" />Shared
                         </Badge>
                       )}
                     </div>
@@ -864,22 +806,22 @@ function SkillConstellationInner() {
                 </Button>
               </div>
               
-              <div className="mb-4">
-                <h3 className="text-xs font-medium text-stone-300 mb-2">Credits these skills:</h3>
+              <div className="mb-5">
+                <h3 className="text-sm font-semibold text-stone-300 mb-3">Credits these skills:</h3>
                 <div className="flex flex-wrap gap-2">
                   {getSkillsForRequirement(selectedReq.id).map(skill => {
-                    const zone = ZONE_COLORS[skill.category];
+                    const colors = CATEGORY_COLORS[skill.category];
                     const progress = computeSkillProgress(skill.id, completedIds);
                     return (
                       <div
                         key={skill.id}
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer active:scale-95 transition-all"
-                        style={{ background: `${zone.primary}15`, borderColor: `${zone.primary}50` }}
+                        className="flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer active:scale-95 transition-all"
+                        style={{ background: `${colors.primary}20`, borderColor: colors.primary }}
                         onClick={() => { setSelectedReq(null); setSelectedSkill(skill); }}
                       >
-                        {progress.isEarned && <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />}
-                        <span style={{ color: zone.primary }} className="text-xs font-medium">{skill.shortName}</span>
-                        <ChevronRight className="w-3 h-3 text-stone-500" />
+                        {progress.isEarned && <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />}
+                        <span style={{ color: colors.primary }} className="text-sm font-semibold">{skill.shortName}</span>
+                        <ChevronRight className="w-4 h-4 text-stone-500" />
                       </div>
                     );
                   })}
@@ -887,15 +829,14 @@ function SkillConstellationInner() {
               </div>
               
               <Button
-                className={`w-full ${
+                className={`w-full h-12 text-base font-semibold ${
                   completedIds.includes(selectedReq.id)
                     ? "bg-stone-700 hover:bg-stone-600"
-                    : "bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500"
+                    : "bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 shadow-lg shadow-green-500/30"
                 }`}
-                size="lg"
                 onClick={() => toggleRequirement(selectedReq.id)}
               >
-                {completedIds.includes(selectedReq.id) ? <><X className="w-4 h-4 mr-2" />Mark Incomplete</> : <><CheckCircle2 className="w-4 h-4 mr-2" />Mark Complete</>}
+                {completedIds.includes(selectedReq.id) ? <><X className="w-5 h-5 mr-2" />Mark Incomplete</> : <><CheckCircle2 className="w-5 h-5 mr-2" />Mark Complete</>}
               </Button>
             </div>
           </motion.div>
@@ -903,10 +844,6 @@ function SkillConstellationInner() {
       </AnimatePresence>
       
       <style>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0) translateX(0); opacity: 0.05; }
-          50% { transform: translateY(-20px) translateX(10px); opacity: 0.2; }
-        }
         @keyframes pulse {
           0%, 100% { opacity: 0.6; transform: scale(1); }
           50% { opacity: 1; transform: scale(1.1); }
