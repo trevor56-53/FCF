@@ -95,10 +95,15 @@ The site uses a tiered security level system defined in `shared/permissions.ts`:
 - 1 = Public (not logged in)
 - 2 = Member (Boy / Outpost)
 - 2.5 = Outpost Coordinator
-- 3 = District / Chapter Leader
-- 4 = Territory / Regional Leader
-- 5 = Super Admin (National Staff)
-- 6 = Master (hidden admin)
+- 3 = Chapter/District Leader (same permission level)
+- 4 = Territory Leader
+- 5 = Master (highest admin - National Staff merged in)
+
+**Visibility Rules:**
+- Outpost Coordinators → see only users in their outpost
+- Chapter/District Leaders → see only users in their chapter
+- Territory Leaders → see only users in their territory
+- Master → sees all users
 
 **Key Components:**
 - `shared/permissions.ts` - Feature keys, levels, and `canAccess()` helper
@@ -111,8 +116,7 @@ The site uses a tiered security level system defined in `shared/permissions.ts`:
 - VIEW_ACCOUNTS (2.5), OUTPOST_TOOLS (2.5)
 - CHAPTER_DASHBOARD (3), VERIFY_SERVICE (3), APPROVE_ADVANCEMENT (3)
 - REGIONAL_REPORTS (4), TERRITORY_MANAGEMENT (4)
-- NATIONAL_ADMIN_PANEL (5), EDIT_GLOBAL_CONTENT (5), ASSIGN_ROLES_1_5 (5)
-- MASTER_CONTROLS (6), DELETE_ACCOUNTS (6), RESET_PASSWORDS (6)
+- NATIONAL_ADMIN_PANEL (5), EDIT_GLOBAL_CONTENT (5), ASSIGN_ROLES_1_5 (5), MASTER_CONTROLS (5), DELETE_ACCOUNTS (5), RESET_PASSWORDS (5)
 
 **Signup Requirements:**
 - Territory and Chapter are required fields for all new accounts

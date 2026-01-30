@@ -91,7 +91,7 @@ export default function AccountsPage() {
   const [newPassword, setNewPassword] = useState("");
   const [viewingAccount, setViewingAccount] = useState<UserAccount | null>(null);
 
-  const isMaster = currentUser && currentUser.role >= 6;
+  const isMaster = currentUser && currentUser.role >= 5;
 
   const { data: accounts = [], isLoading } = useQuery<UserAccount[]>({
     queryKey: ["admin", "accounts"],
@@ -213,7 +213,7 @@ export default function AccountsPage() {
 
   const getMaxAssignableRole = (): number => {
     if (!currentUser) return 1;
-    if (currentUser.role >= 6) return 5;
+    if (currentUser.role >= 5) return 4; // Master can assign up to Territory Leader
     return currentUser.role - 0.5;
   };
 
