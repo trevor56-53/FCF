@@ -4,7 +4,7 @@ export const ROLE_LEVELS = {
   OUTPOST_COORDINATOR: 2.5,
   CHAPTER_LEADER: 3,        // Also covers District Leader (same level)
   TERRITORY_LEADER: 4,
-  MASTER: 5                 // Highest admin level (National Staff merged into Master)
+  MASTER: 5                 // Highest admin level
 } as const;
 
 export const ROLE_NAMES: Record<number, string> = {

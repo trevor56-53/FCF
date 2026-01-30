@@ -11,7 +11,6 @@ import TribesmanTrail from "@/pages/tribesman-trail";
 import Leadership from "@/pages/leadership";
 import ChaptersPage from "@/pages/chapters";
 import AdminDashboard from "@/pages/admin";
-import HistoryPage from "@/pages/history";
 import About from "@/pages/about";
 import Register from "@/pages/register";
 import EventsPage from "@/pages/events";
@@ -78,7 +77,6 @@ function Router() {
       <Route path="/event-standards" component={EventStandardsPage} />
       <Route path="/mentorship" component={MentorshipPage} />
       <Route path="/mentorship-admin" component={MentorshipAdminPage} />
-      <Route path="/history" component={HistoryPage} />
       <Route path="/about" component={About} />
       <Route path="/tribesman-trail" component={TribesmanTrail} />
       <Route path="/scrivener-trail" component={TribesmanTrail} />

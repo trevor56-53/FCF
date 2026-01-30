@@ -97,7 +97,7 @@ The site uses a tiered security level system defined in `shared/permissions.ts`:
 - 2.5 = Outpost Coordinator
 - 3 = Chapter/District Leader (same permission level)
 - 4 = Territory Leader
-- 5 = Master (highest admin - National Staff merged in)
+- 5 = Master (highest admin)
 
 **Visibility Rules:**
 - Outpost Coordinators → see only users in their outpost

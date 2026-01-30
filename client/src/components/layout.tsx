@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Flame, Map as MapIcon, Calendar, BookOpen, Menu, X, History, Lock, Users, LogIn, LogOut, UserCog, Shield, LayoutDashboard, ClipboardList } from "lucide-react";
+import { Flame, Map as MapIcon, Calendar, BookOpen, Menu, X, Lock, Users, LogIn, LogOut, UserCog, Shield, LayoutDashboard, ClipboardList } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
@@ -292,7 +292,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <li><Link href="/" className="hover:text-white transition-colors">Home</Link></li>
               <li><Link href="/safety" className="hover:text-white transition-colors">Safety & Supervision</Link></li>
               <li><Link href="/trail" className="hover:text-white transition-colors">Trail of the Grizzly</Link></li>
-              <li><Link href="/history" className="hover:text-white transition-colors">History Archive</Link></li>
               <li><Link href="/resources" className="hover:text-white transition-colors">Resources</Link></li>
               <li><Link href="/fcf-docs" className="hover:text-white transition-colors">FCF Docs</Link></li>
               <li><Link href="/events" className="hover:text-white transition-colors">Events</Link></li>

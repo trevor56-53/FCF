@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { LeadershipSlotCard } from "@/components/LeadershipSlotCard";
 import { DEFAULT_LEADERSHIP_SLOTS, Slot } from "@/data/chapterLeadershipDefaults";
-import { Lock, History, Map } from "lucide-react";
+import { Lock, Map } from "lucide-react";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
@@ -65,13 +65,6 @@ export default function Leadership() {
                   <Map className="w-4 h-4 mr-2" /> Territory Map
                 </Button>
                </Link>
-               <Link href="/history">
-                <Button 
-                  className="bg-[#d4b483]/10 hover:bg-[#d4b483]/20 text-[#d4b483] border border-[#d4b483]/30 pointer-events-auto"
-                >
-                  <History className="w-4 h-4 mr-2" /> View Archives
-                </Button>
-               </Link>
                {canEdit && (
                  <Link href="/admin">
                   <Button 
@@ -92,7 +85,7 @@ export default function Leadership() {
                 slot={slot}
                 isEditing={false}
                 onChange={() => {}} 
-                onClick={() => setLocation(`/history?q=${encodeURIComponent(slot.title)}`)}
+                onClick={() => {}}
               />
             ))}
           </div>
