@@ -1,0 +1,80 @@
+You are my Replit AI Agent. I already have a working /skills-web page that shows 16 skill nodes and a smaller set of requirement nodes with lines. I’m attaching a screenshot of the current look. Your job is to EVOLVE what I already have into the full “FCF Skill Web” we’ve designed in this conversation.
+
+Big Goal (what “done” looks like)
+Turn my current skill map into a real, interactive Skill Web that:
+1) Includes ALL 16 skills on the outside ring (grouped by category).
+2) Includes ALL 186 requirements as individual nodes (each one a tile/button/node).
+3) Shows overlap: shared requirements are single nodes connected to multiple skills (no duplicates).
+4) Progress is point-based (each skill earned at 15 points).
+5) Most important: Each skill has MANY possible starting routes, but only ONE final “end connector” into the skill. No matter which route the user follows, the path must naturally end at exactly 15 points and then the skill lights up as Earned.
+6) No double work: completing a shared requirement once should immediately credit ALL connected skills and visually “light up” those connections and any impacted skill progress.
+
+Please keep this flexible and data-driven; do not hardcode paths in the UI by hand. Build a clean structure that can scale.
+
+Design & Feel (match the inspiration)
+Keep my current map style but upgrade it to feel like a polished, glowing “constellation / parchment map / skill web”:
+- Skills are larger nodes around the rim, grouped into category arcs/bands (Field & Survival, Craft & Trade, Weapons & Tools, Faith & Communication).
+- Requirements are smaller nodes inside the web.
+- Shared requirements cluster toward the center and create a dense inner weave.
+- Background: subtle textured gradient (map/parchment + glow), not flat black; still readable.
+- Node states: incomplete = dim, completed requirement = glow + check, earned skill = halo/ring fill.
+- Lines/edges glow when a requirement is completed; show clearly which skills it feeds.
+
+Interactivity (must be real)
+- Pan/zoom.
+- Click skill node: side panel shows X/15, Earned state, and the ONE “final requirement” that completes the 15 for that skill, plus the chosen path preview.
+- Click requirement node: side panel shows points, description, which skills it credits, and a complete/uncomplete toggle.
+- Search + filters (highlight shared requirements, filter by category).
+
+Critical Logic Rules (do not break these)
+A) No Double Work (global requirement completion)
+- Each requirement exists ONCE globally, even if it belongs to multiple skills.
+- Store user completion as a global set of completedRequirementIds.
+- Skill progress = sum(points of completed requirements linked to that skill).
+- Completing a requirement should instantly update every affected skill.
+
+B) “One End” per skill (path design)
+- For EACH skill, create a path system with:
+  - Multiple “entry/start nodes” (different ways to begin)
+  - A directed flow that “weaves” through requirement nodes
+  - A SINGLE final node that connects into the skill node (the only end connection).
+- The final node must be selected dynamically so that when the user completes it, their total for that skill hits EXACTLY 15.
+- Do NOT make the user backtrack or “pick fillers.” The flow must feel forward and natural.
+- Do NOT change the point values of requirements. Points are fixed.
+
+How to implement “One End” without being too strict
+- Use a path engine per skill:
+  - Model requirements as a directed graph (or layered tiers) for that skill.
+  - The user’s chosen route is the set of completed requirements along connected edges.
+  - As the user approaches 15, the UI should visually guide them toward valid next requirements that keep the total <= 15.
+  - When the user is at (15 - X), only show “end-cap” requirements worth X that lead to the single final connector.
+  - That way the user always lands on 15 naturally, and the single final connector lights the skill.
+
+Data & Files
+- Create/upgrade a JSON data file that contains:
+  - 16 skills (with category)
+  - 186 requirements (id, title, points, tags)
+  - skillRequirementLinks (many-to-many)
+  - skillFlowGraph (per-skill directed edges OR tier structure that supports multiple starts and one end)
+- IMPORTANT: Do NOT duplicate requirement objects for overlap. Shared requirements must reuse the same requirementId across multiple skills.
+
+What to do first (plan)
+1) Inspect my existing /skills-web implementation and identify the current graph library/layout method and data structures.
+2) Replace the current small sample dataset with the full dataset structure (even if we initially load only a portion for performance).
+3) Implement the global completion model (no double work).
+4) Implement category arcs + outer-ring layout.
+5) Implement the “skill flow” concept (multiple starts, single end) in a way that feels natural and does not require backtracking.
+6) Improve visuals: textured gradient background, glow effects, node states, and nicer labels.
+7) Test: verify shared requirement completion updates multiple skills; verify each skill can be completed by different routes but always ends exactly at 15 with one end connector.
+
+Constraints / Notes
+- Keep it mobile-friendly (my screenshot is on phone).
+- If 186 nodes is heavy, implement clustering/zoom levels:
+  - At zoomed out: show skills + shared hubs only
+  - Zoom in: reveal more requirements
+- But the system must support all 186 nodes.
+
+Deliverable
+Update the codebase so /skills-web becomes the real functional Skill Web described above. Include short instructions in README on how to add requirements/links/flows.
+
+Use creativity and best judgment. This prompt is guidance: prioritize building a system that matches the behavior and feel we’ve been discussing, using the assets and structure already present in the project.
