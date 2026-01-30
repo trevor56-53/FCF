@@ -274,7 +274,7 @@ export default function AdminDashboard() {
             </CardHeader>
             <CardContent className="text-center space-y-4">
               <p className="text-gray-400 font-serif">
-                Only Super Administrators can access this dashboard. Your current role does not have permission.
+                Only Master Administrators can access this dashboard. Your current role does not have permission.
               </p>
               <div className="flex gap-4 justify-center">
                 <Button 

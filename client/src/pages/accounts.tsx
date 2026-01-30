@@ -50,9 +50,9 @@ const ROLE_NAMES: Record<number, string> = {
   1: "Guest",
   2: "Member",
   2.5: "Outpost Coordinator",
-  3: "Chapter Leader",
+  3: "Chapter/District Leader",
   4: "Territory Leader",
-  5: "Super Admin"
+  5: "Master"
 };
 
 const ROLE_COLORS: Record<number, string> = {
@@ -67,9 +67,9 @@ const ROLE_COLORS: Record<number, string> = {
 const ROLE_OPTIONS = [
   { value: 2, label: "Member" },
   { value: 2.5, label: "Outpost Coordinator" },
-  { value: 3, label: "Chapter Leader" },
+  { value: 3, label: "Chapter/District Leader" },
   { value: 4, label: "Territory Leader" },
-  { value: 5, label: "Super Admin" }
+  { value: 5, label: "Master" }
 ];
 
 export default function AccountsPage() {
@@ -289,7 +289,7 @@ export default function AccountsPage() {
         updated.districtId = null;
         updated.outpostNumber = "";
       } else if (newRole >= 5) {
-        // Super Admin - clear all location fields
+        // Master - clear all location fields
         updated.territoryId = null;
         updated.districtId = null;
         updated.outpostNumber = "";

@@ -534,12 +534,12 @@ export async function registerRoutes(
       }
 
       if (typeof role === "number") {
-        if (role === ROLE_LEVELS.SUPER_ADMIN) {
-          if (currentUser.role !== ROLE_LEVELS.SUPER_ADMIN) {
-            return res.status(403).json({ error: "Only Super Admin can promote to Super Admin" });
+        if (role === ROLE_LEVELS.MASTER) {
+          if (currentUser.role !== ROLE_LEVELS.MASTER) {
+            return res.status(403).json({ error: "Only Master can promote to Master" });
           }
           await storage.updateUserRole(currentUser.id, ROLE_LEVELS.TERRITORY_LEADER);
-          await storage.updateUserRole(userId, ROLE_LEVELS.SUPER_ADMIN);
+          await storage.updateUserRole(userId, ROLE_LEVELS.MASTER);
         } else {
           if (role >= currentUser.role) {
             return res.status(403).json({ error: "Cannot assign role equal to or higher than your own" });
@@ -600,7 +600,7 @@ export async function registerRoutes(
         updateData.districtId = null;
         updateData.outpostNumber = null;
       } else if (effectiveRole >= 5) {
-        // Super Admin and above: clear all location-specific fields
+        // Master: clear all location-specific fields
         updateData.territoryId = null;
         updateData.districtId = null;
         updateData.outpostNumber = null;
@@ -683,8 +683,8 @@ export async function registerRoutes(
       const currentUser = req.user!;
       let users: User[] = [];
       
-      if (currentUser.role >= ROLE_LEVELS.SUPER_ADMIN) {
-        users = await storage.getUsersByRole(ROLE_LEVELS.MEMBER, ROLE_LEVELS.SUPER_ADMIN);
+      if (currentUser.role >= ROLE_LEVELS.MASTER) {
+        users = await storage.getUsersByRole(ROLE_LEVELS.MEMBER, ROLE_LEVELS.MASTER);
       } else if (currentUser.role >= ROLE_LEVELS.TERRITORY_LEADER && currentUser.territoryId) {
         users = await storage.getUsersByTerritory(currentUser.territoryId);
       } else if (currentUser.role >= ROLE_LEVELS.CHAPTER_LEADER && currentUser.districtId) {
@@ -707,7 +707,7 @@ export async function registerRoutes(
       const { role } = req.body;
       const currentUser = req.user!;
 
-      if (typeof role !== "number" || role < ROLE_LEVELS.MEMBER || role > ROLE_LEVELS.SUPER_ADMIN) {
+      if (typeof role !== "number" || role < ROLE_LEVELS.MEMBER || role > ROLE_LEVELS.MASTER) {
         return res.status(400).json({ error: "Invalid role" });
       }
 
@@ -784,11 +784,11 @@ export async function registerRoutes(
 
   function getMinRoleForScope(scopeType: string): number {
     switch (scopeType) {
-      case "national": return ROLE_LEVELS.SUPER_ADMIN;
+      case "national": return ROLE_LEVELS.MASTER;
       case "territory": return ROLE_LEVELS.TERRITORY_LEADER;
       case "district": return ROLE_LEVELS.CHAPTER_LEADER;
       case "outpost": return ROLE_LEVELS.OUTPOST_COORDINATOR;
-      default: return ROLE_LEVELS.SUPER_ADMIN;
+      default: return ROLE_LEVELS.MASTER;
     }
   }
 
@@ -812,7 +812,7 @@ export async function registerRoutes(
   }
 
   function canUserAccessScope(user: User, scopeType: string, scopeId: number, scopeEntity?: { territoryId?: number; districtId?: number }): boolean {
-    if (user.role >= ROLE_LEVELS.SUPER_ADMIN) return true;
+    if (user.role >= ROLE_LEVELS.MASTER) return true;
     
     if (scopeType === "national") return false;
     
@@ -963,7 +963,7 @@ export async function registerRoutes(
       const currentUser = req.user!;
       let requests = await storage.getChangeRequests();
 
-      if (currentUser.role < ROLE_LEVELS.SUPER_ADMIN) {
+      if (currentUser.role < ROLE_LEVELS.MASTER) {
         requests = requests.filter(r => {
           if (r.scopeType === "national") return false;
           if (r.scopeType === "territory") {
@@ -1081,7 +1081,7 @@ export async function registerRoutes(
       }
 
       // 3. Pending Mentor Profiles
-      if (currentUser.role >= ROLE_LEVELS.SUPER_ADMIN) {
+      if (currentUser.role >= ROLE_LEVELS.MASTER) {
         const pendingMentors = await storage.getPendingMentorProfiles();
         for (const m of pendingMentors) {
           const user = await storage.getUser(m.userId);
@@ -1416,7 +1416,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/admin/site-image", requireRole(ROLE_LEVELS.SUPER_ADMIN), siteImageUpload.single("image"), async (req, res) => {
+  app.post("/api/admin/site-image", requireRole(ROLE_LEVELS.MASTER), siteImageUpload.single("image"), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No image file provided" });
@@ -1465,7 +1465,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/admin/library", requireRole(ROLE_LEVELS.SUPER_ADMIN), async (_req, res) => {
+  app.get("/api/admin/library", requireRole(ROLE_LEVELS.MASTER), async (_req, res) => {
     try {
       const docs = await storage.getLibraryDocuments();
       res.json(docs);
@@ -1475,7 +1475,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/admin/library/upload", requireRole(ROLE_LEVELS.SUPER_ADMIN), libraryUpload.single("file"), async (req, res) => {
+  app.post("/api/admin/library/upload", requireRole(ROLE_LEVELS.MASTER), libraryUpload.single("file"), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No file uploaded" });
@@ -1510,7 +1510,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/admin/library/seed", requireRole(ROLE_LEVELS.SUPER_ADMIN), async (_req, res) => {
+  app.post("/api/admin/library/seed", requireRole(ROLE_LEVELS.MASTER), async (_req, res) => {
     try {
       const docsToSeed = [
         { docKey: "d5", title: "Outstanding Service Award Application", category: "applications", filename: "FCF-Outstanding-Service-Award-Application.pdf", sourceUrl: "https://www.nationalfcf.com/files/applications/FCF%20Outstanding%20Service%20Award%20Application.pdf", accessLevel: "public" },
@@ -2233,7 +2233,7 @@ export async function registerRoutes(
       // Check if user is part of this thread or is admin
       if (thread.mentorUserId !== currentUser.id && 
           thread.menteeUserId !== currentUser.id && 
-          currentUser.role < ROLE_LEVELS.SUPER_ADMIN) {
+          currentUser.role < ROLE_LEVELS.MASTER) {
         return res.status(403).json({ error: "Access denied" });
       }
 

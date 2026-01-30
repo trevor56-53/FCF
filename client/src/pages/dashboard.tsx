@@ -234,7 +234,7 @@ export default function Dashboard() {
                   <div className="w-12 h-12 bg-purple-900/30 rounded-lg flex items-center justify-center mb-2">
                     <Shield className="w-6 h-6 text-purple-400" />
                   </div>
-                  <CardTitle className="text-purple-100">Super Admin</CardTitle>
+                  <CardTitle className="text-purple-100">Master Admin</CardTitle>
                   <CardDescription className="text-stone-400">
                     Full system administration access
                   </CardDescription>

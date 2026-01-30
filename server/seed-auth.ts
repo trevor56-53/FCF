@@ -84,7 +84,7 @@ async function seedAuthData() {
       territoryId: greatLakesId,
     },
     {
-      name: "Super Admin",
+      name: "Master Admin",
       email: "admin@fcf.org",
       password,
       role: 5,
@@ -98,9 +98,9 @@ async function seedAuthData() {
   console.log("\nDemo users created with password 'password123':");
   console.log("  - member@fcf.org (Member)");
   console.log("  - outpost@fcf.org (Outpost Coordinator)");
-  console.log("  - district@fcf.org (District Leader)");
+  console.log("  - district@fcf.org (Chapter/District Leader)");
   console.log("  - territory@fcf.org (Territory Leader)");
-  console.log("  - admin@fcf.org (Super Admin)");
+  console.log("  - admin@fcf.org (Master)");
   
   console.log("\nAuth data seeding complete!");
 }

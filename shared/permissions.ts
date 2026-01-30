@@ -2,20 +2,18 @@ export const ROLE_LEVELS = {
   PUBLIC: 1,
   MEMBER: 2,
   OUTPOST_COORDINATOR: 2.5,
-  CHAPTER_LEADER: 3,
+  CHAPTER_LEADER: 3,        // Also covers District Leader (same level)
   TERRITORY_LEADER: 4,
-  SUPER_ADMIN: 5,
-  MASTER: 6
+  MASTER: 5                 // Highest admin level (National Staff merged into Master)
 } as const;
 
 export const ROLE_NAMES: Record<number, string> = {
   1: "Public",
   2: "Member",
   2.5: "Outpost Coordinator",
-  3: "Chapter Leader",
+  3: "Chapter/District Leader",
   4: "Territory Leader",
-  5: "Super Admin",
-  6: "Master"
+  5: "Master"
 };
 
 export const FEATURE_PERMISSIONS = {
@@ -48,16 +46,16 @@ export const FEATURE_PERMISSIONS = {
   EDIT_TERRITORY_LEADERSHIP: 4,
   MANAGE_TERRITORY_EVENTS: 4,
   
+  // Master level (5) - all admin permissions
   NATIONAL_ADMIN_PANEL: 5,
   EDIT_GLOBAL_CONTENT: 5,
   ASSIGN_ROLES_1_5: 5,
   MANAGE_ALL_EVENTS: 5,
   VIEW_ALL_ACCOUNTS: 5,
   MENTORSHIP_ADMIN: 5,
-  
-  MASTER_CONTROLS: 6,
-  DELETE_ACCOUNTS: 6,
-  RESET_PASSWORDS: 6
+  MASTER_CONTROLS: 5,
+  DELETE_ACCOUNTS: 5,
+  RESET_PASSWORDS: 5
 } as const;
 
 export type FeatureKey = keyof typeof FEATURE_PERMISSIONS;

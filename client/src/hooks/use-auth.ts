@@ -85,9 +85,9 @@ export function useAuth() {
 export const ROLE_LABELS: Record<number, string> = {
   2: "Member",
   2.5: "Outpost Coordinator",
-  3: "District Leader",
+  3: "Chapter/District Leader",
   4: "Territory Leader",
-  5: "Super Admin",
+  5: "Master",
 };
 
 export function getRoleLabel(role: number): string {
