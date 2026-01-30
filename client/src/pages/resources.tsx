@@ -6,8 +6,9 @@ import ProtectedPage from "@/components/ProtectedPage";
 import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Clock, CheckCircle, XCircle, Loader2 } from "lucide-react";
+import { Clock, CheckCircle, XCircle, LayoutGrid, GitBranch, ChevronRight, Users, Crosshair, Target, Utensils, Hammer, Book, Scroll, Music } from "lucide-react";
 import SkillTree from "@/components/SkillTree";
+import SkillCards from "@/components/SkillCards";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
 interface TrailSubmission {
@@ -34,6 +35,7 @@ const STATUS_ICONS: Record<string, React.ReactNode> = {
 
 export default function Resources() {
   const { user } = useAuth();
+  const [viewMode, setViewMode] = useState<"tree" | "cards">("tree");
   
   const { data: submissions = [], isLoading: submissionsLoading } = useQuery<TrailSubmission[]>({
     queryKey: ["/api/my-trail-submissions"],
@@ -63,9 +65,41 @@ export default function Resources() {
         </div>
       </section>
 
-      {/* Skill Tree */}
-      <section className="py-8 container mx-auto px-6">
-        <SkillTree />
+      {/* View Toggle */}
+      <section className="container mx-auto px-6 pt-6">
+        <div className="flex justify-center">
+          <div className="inline-flex bg-stone-800 rounded-lg p-1 border border-stone-700">
+            <button
+              onClick={() => setViewMode("tree")}
+              className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                viewMode === "tree" 
+                  ? "bg-amber-600 text-white shadow-md" 
+                  : "text-stone-400 hover:text-white hover:bg-stone-700"
+              }`}
+              data-testid="toggle-tree-view"
+            >
+              <GitBranch className="w-4 h-4" />
+              Skill Tree
+            </button>
+            <button
+              onClick={() => setViewMode("cards")}
+              className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                viewMode === "cards" 
+                  ? "bg-amber-600 text-white shadow-md" 
+                  : "text-stone-400 hover:text-white hover:bg-stone-700"
+              }`}
+              data-testid="toggle-cards-view"
+            >
+              <LayoutGrid className="w-4 h-4" />
+              Card View
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Skill View */}
+      <section className="py-6 container mx-auto px-6">
+        {viewMode === "tree" ? <SkillTree /> : <SkillCards />}
       </section>
 
       {/* Submissions */}
