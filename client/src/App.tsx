@@ -40,6 +40,7 @@ import MentorshipAdminPage from "@/pages/mentorship-admin";
 import AdminSiteImage from "@/pages/admin-site-image";
 import AdminLibrary from "@/pages/admin-library";
 import RequestsPage from "@/pages/requests";
+import SkillWebPage from "@/pages/skill-web";
 
 function Router() {
   return (
@@ -63,6 +64,7 @@ function Router() {
       <Route path="/complete/buckskin" component={CompleteBuckskin} />
       <Route path="/complete/wilderness" component={CompleteWilderness} />
       <Route path="/resources" component={Resources} />
+      <Route path="/skills-web" component={SkillWebPage} />
       <Route path="/leadership" component={Leadership} />
       <Route path="/chapters" component={ChaptersPage} />
       <Route path="/admin" component={AdminDashboard} />

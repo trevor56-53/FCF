@@ -437,6 +437,21 @@ export const insertTrailProgressSchema = createInsertSchema(trailProgress).omit(
 export type InsertTrailProgress = z.infer<typeof insertTrailProgressSchema>;
 export type TrailProgress = typeof trailProgress.$inferSelect;
 
+// Skill Web Progress - global requirement completion tracking (for skill web feature)
+export const skillWebProgress = pgTable("skill_web_progress", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().unique(),
+  completedRequirementIds: text("completed_requirement_ids").array().notNull().default([]),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertSkillWebProgressSchema = createInsertSchema(skillWebProgress).omit({ 
+  id: true, 
+  updatedAt: true
+});
+export type InsertSkillWebProgress = z.infer<typeof insertSkillWebProgressSchema>;
+export type SkillWebProgress = typeof skillWebProgress.$inferSelect;
+
 // Skill Trail Progress - per user skill trail tracking (tribesman, rifleman, etc.)
 export const skillProgress = pgTable("skill_progress", {
   id: serial("id").primaryKey(),

@@ -1,0 +1,130 @@
+You are a senior full-stack engineer. Build a “Skill Web” feature for my app.
+
+GOAL
+Create a web UI that shows a network/graph (“skill web”) of Skills and Requirements. Requirements can belong to multiple Skills. When a user completes a Requirement once, it automatically credits ALL Skills that include it (no double work). Each Skill is earned at 15 points. Users can pursue any Skill at any time; no Skill blocks another.
+
+TECH / STACK
+- Next.js (App Router) + TypeScript + Tailwind
+- Use a graph UI library suitable for interactive node graphs (prefer React Flow). If unavailable, build a lightweight SVG force graph.
+- Use local JSON storage at first (in-memory + localStorage) with a clean interface so it can be swapped to Supabase later.
+
+DATA MODEL
+Define these entities:
+
+1) Skill
+- id: string
+- name: string
+- description?: string
+- targetPoints: number (always 15)
+- colorTags: optional array like ["builder","shooter","field"] for UI highlighting
+
+2) Requirement
+- id: string
+- title: string
+- points: number (must match the requirement’s point value)
+- category: one of ["builder","shooter","field","knowledge","maintenance","activity"] (used only for color coding; DOES NOT change points)
+- notes?: string
+
+3) SkillRequirement (many-to-many join)
+- skillId: string
+- requirementId: string
+
+4) UserProgress
+- completedRequirementIds: string[]  (THIS is the source of truth)
+- optional: completedAt map { [requirementId]: ISOString }
+
+RULES (CRITICAL)
+- Start at 0 points for every Skill.
+- Points are only earned from completing Requirements.
+- A Requirement can be linked to multiple Skills.
+- If a user completes a Requirement, it counts once globally and immediately credits every linked Skill.
+- Show per-skill progress = sum(points of completed requirements that are linked to that skill).
+- A Skill is “Earned” when progress >= 15.
+- Do NOT require users to “pick extra” or “go back.” The system is not about forcing exactly 15 per path in UI; it’s about earning a skill at 15 and avoiding double work.
+- No Skill should be locked behind another Skill. All Skills are always visible.
+
+UI PAGES
+A) /skills-web (main)
+- Full-screen graph view.
+- Nodes:
+  - Skill nodes (bigger)
+  - Requirement nodes (smaller)
+- Edges:
+  - Between a Skill and each Requirement it includes
+- Node styles:
+  - Skill node shows: name + “X/15”
+  - Requirement node shows: title + points
+  - Color-code nodes by category tags (builder/shooter/field etc.)
+- Interactions:
+  - Click Skill node: open right-side panel with:
+    - progress, earned badge if >=15
+    - list of linked requirements (checkbox state reflects completion)
+    - show “Shared” badge for requirements linked to 2+ skills
+  - Click Requirement node: open right-side panel with:
+    - points, category, list of skills it credits
+    - “Mark Completed” / “Unmark Completed” toggle
+- Completion behavior:
+  - Marking a requirement completed updates all affected skill totals immediately.
+  - If requirement is shared, show “This credits: Skill A, Skill B, …” before confirming.
+- Filters (top bar):
+  - Search (skills/requirements)
+  - Toggle: show only “Not Earned skills”
+  - Toggle: highlight “Shared requirements”
+  - Dropdown: filter by category (builder/shooter/field/etc.)
+
+B) /skills-list (secondary)
+- Simple list view for leaders:
+  - Each skill row shows progress bar and earned status
+  - Clicking opens detail panel (same data)
+
+STATE / STORAGE
+- Persist UserProgress to localStorage.
+- Keep seed data in a single file: /data/skills.json
+- Create a small data layer (functions) so later we can replace with Supabase:
+  - getSkills(), getRequirements(), getEdges()
+  - getUserProgress(), setUserProgress()
+  - computeSkillProgress(skillId)
+
+SEED DATA (START WITH THIS)
+Create at least:
+- Skill: “Bow & Arrow” targetPoints=15
+Requirements for Bow & Arrow (exact points from my rules):
+- Bow & Arrow Identification — 1 — category: knowledge
+- Bow Stringing & Care — 1 — category: maintenance
+- Target Shooting (20 yards) — 2 — category: shooter
+- Target Shooting (30 yards) — 2 — category: shooter
+- 3D Target Shooting — 2 — category: shooter
+- Build 3D Target — 3 — category: builder
+- Traditional Bow Build — 4 — category: builder
+- Traditional Arrow Build — 2 — category: builder
+- Quiver Build — 2 — category: builder
+- Finger Guard & Arm Guard — 1 — category: builder
+- Archery Trail Walk — 2 — category: field
+- Archery Competition or Hunt — 3 — category: field
+
+Also create at least TWO more skills to demonstrate the “no double work” rule:
+- Skill: “Leathercraft” targetPoints=15
+  - Include Quiver Build (2) and Finger Guard & Arm Guard (1) as SHARED requirements (same requirement IDs) so completing them credits both Bow & Arrow and Leathercraft.
+  - Add a few unique leather requirements (you may invent titles but keep points realistic: 1/2/3/4; don’t exceed 5 per requirement).
+- Skill: “Trekking” targetPoints=15
+  - Include Archery Trail Walk (2) as a shared requirement (same requirement ID) so it credits both Bow & Arrow and Trekking.
+
+IMPORTANT: Shared requirements must be the SAME Requirement object reused across skills, not duplicated text.
+
+GRAPH LAYOUT
+- Default layout should be readable:
+  - Skills arranged in a ring or grid
+  - Requirements clustered around their connected skills
+- If using React Flow, implement a simple auto-layout (dagre or a basic positioning algorithm). If dagre isn’t available, do a deterministic layout: put skills on top row and their requirements below, with shared requirements placed between.
+
+QUALITY
+- Clean UI, big readable text, mobile-friendly.
+- No broken builds.
+- Include basic unit tests for computeSkillProgress and “shared requirement credits multiple skills”.
+- Add a small “Reset Progress” button for testing.
+
+DELIVERABLE
+Produce the full working code with instructions:
+- how to run
+- where to edit skills.json
+- how to add a new skill and link requirements without duplication

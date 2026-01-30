@@ -24,6 +24,7 @@ import {
   moderationEvents, type ModerationEvent, type InsertModerationEvent,
   trailProgress, type TrailProgress, type InsertTrailProgress,
   skillProgress, type SkillProgress, type InsertSkillProgress,
+  skillWebProgress, type SkillWebProgress, type InsertSkillWebProgress,
   libraryDocuments, type LibraryDocument, type InsertLibraryDocument
 } from "@shared/schema";
 import { db } from "./db";
@@ -179,6 +180,10 @@ export interface IStorage {
   getSkillProgress(userId: string, trailKey: string): Promise<SkillProgress | undefined>;
   getAllSkillProgressForUser(userId: string): Promise<SkillProgress[]>;
   upsertSkillProgress(userId: string, trailKey: string, itemStatuses: Record<string, string>): Promise<SkillProgress>;
+  
+  // Skill Web Progress (shared requirement system)
+  getSkillWebProgress(userId: string): Promise<SkillWebProgress | undefined>;
+  upsertSkillWebProgress(userId: string, completedRequirementIds: string[]): Promise<SkillWebProgress>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -975,6 +980,27 @@ export class DatabaseStorage implements IStorage {
     } else {
       const [created] = await db.insert(skillProgress)
         .values({ userId, trailKey, itemStatuses })
+        .returning();
+      return created;
+    }
+  }
+
+  async getSkillWebProgress(userId: string): Promise<SkillWebProgress | undefined> {
+    const [progress] = await db.select().from(skillWebProgress).where(eq(skillWebProgress.userId, userId));
+    return progress || undefined;
+  }
+
+  async upsertSkillWebProgress(userId: string, completedRequirementIds: string[]): Promise<SkillWebProgress> {
+    const existing = await this.getSkillWebProgress(userId);
+    if (existing) {
+      const [updated] = await db.update(skillWebProgress)
+        .set({ completedRequirementIds, updatedAt: new Date() })
+        .where(eq(skillWebProgress.userId, userId))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db.insert(skillWebProgress)
+        .values({ userId, completedRequirementIds })
         .returning();
       return created;
     }

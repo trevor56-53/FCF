@@ -2628,5 +2628,38 @@ export async function registerRoutes(
     }
   });
 
+  // Skill Web Progress APIs (shared requirement system)
+  app.get("/api/skill-web-progress", requireRole(2), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const progress = await storage.getSkillWebProgress(currentUser.id);
+      res.json({ 
+        completedRequirementIds: progress?.completedRequirementIds || []
+      });
+    } catch (error) {
+      console.error("Error fetching skill web progress:", error);
+      res.status(500).json({ error: "Failed to fetch skill web progress" });
+    }
+  });
+
+  app.post("/api/skill-web-progress", requireRole(2), async (req, res) => {
+    try {
+      const currentUser = req.user as User;
+      const { completedRequirementIds } = req.body;
+      
+      if (!Array.isArray(completedRequirementIds)) {
+        return res.status(400).json({ error: "completedRequirementIds must be an array" });
+      }
+      
+      const progress = await storage.upsertSkillWebProgress(currentUser.id, completedRequirementIds);
+      res.json({ 
+        completedRequirementIds: progress.completedRequirementIds
+      });
+    } catch (error) {
+      console.error("Error saving skill web progress:", error);
+      res.status(500).json({ error: "Failed to save skill web progress" });
+    }
+  });
+
   return httpServer;
 }

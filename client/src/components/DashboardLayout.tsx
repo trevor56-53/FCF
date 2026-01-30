@@ -20,7 +20,8 @@ import {
   Wallet,
   Heart,
   Lock,
-  UserCog
+  UserCog,
+  Share2
 } from "lucide-react";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 
@@ -91,6 +92,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { href: "/events", label: "Events", icon: <Calendar className="w-5 h-5" /> },
     { href: "/fcf-docs", label: "Documents", icon: <BookOpen className="w-5 h-5" /> },
     { href: "/resources", label: "Skills (Side Quest)", icon: <BookOpen className="w-5 h-5" />, badge: completedSkillsCount > 0 ? completedSkillsCount : undefined },
+    { href: "/skills-web", label: "Skill Web", icon: <Share2 className="w-5 h-5" /> },
     { href: "/leadership", label: "Leadership", icon: <Users className="w-5 h-5" /> },
     { href: "/trail", label: "Trail of the Grizzly (Main Story)", icon: <MapIcon className="w-5 h-5" /> },
     { href: "/chapters", label: "Find a Chapter", icon: <MapIcon className="w-5 h-5" /> },
