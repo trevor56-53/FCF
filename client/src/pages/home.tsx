@@ -4,7 +4,7 @@ import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Flame, LogIn, Loader2, CheckCircle, Shield, Users, Star, Award } from "lucide-react";
-import heroImage from "@assets/generated_images/dark_forest_campfire_scene_with_rugged_atmosphere.png";
+import heroImage from "/images/fcf-background.png";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import { DEFAULT_EVENTS, Event } from "@/data/siteSettings";
 import { useAuth } from "@/hooks/use-auth";
