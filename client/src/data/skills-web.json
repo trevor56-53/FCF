@@ -1,0 +1,337 @@
+{
+  "skills": [
+    {
+      "id": "archer",
+      "name": "Frontier Archer",
+      "shortName": "Archer",
+      "targetPoints": 15,
+      "category": "outdoor",
+      "color": "#22c55e",
+      "glowColor": "rgba(34,197,94,0.6)",
+      "description": "Master the bow and arrow through marksmanship and craftsmanship."
+    },
+    {
+      "id": "blacksmith",
+      "name": "Frontier Blacksmith",
+      "shortName": "Blacksmith",
+      "targetPoints": 15,
+      "category": "craft",
+      "color": "#8b5cf6",
+      "glowColor": "rgba(139,92,246,0.6)",
+      "description": "Forge metal using fire and hammer."
+    },
+    {
+      "id": "cook",
+      "name": "Frontier Cook",
+      "shortName": "Cook",
+      "targetPoints": 15,
+      "category": "trade",
+      "color": "#06b6d4",
+      "glowColor": "rgba(6,182,212,0.6)",
+      "description": "Prepare food using frontier methods."
+    }
+  ],
+  "clusters": [
+    {
+      "id": "shooting",
+      "name": "Shooting / Range",
+      "position": { "x": 200, "y": 300 },
+      "skillId": "archer"
+    },
+    {
+      "id": "forge",
+      "name": "Tool / Forge",
+      "position": { "x": 600, "y": 150 },
+      "skillId": "blacksmith"
+    },
+    {
+      "id": "camp",
+      "name": "Camp / Food",
+      "position": { "x": 600, "y": 450 },
+      "skillId": "cook"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "bow-id",
+      "title": "Bow & Arrow Identification",
+      "points": 1,
+      "tag": "Knowledge",
+      "clusterId": "shooting",
+      "isStart": true
+    },
+    {
+      "id": "bow-care",
+      "title": "Bow Stringing & Care",
+      "points": 1,
+      "tag": "Maintenance",
+      "clusterId": "shooting",
+      "isStart": true
+    },
+    {
+      "id": "target-10",
+      "title": "Target Shooting (10 yards)",
+      "points": 2,
+      "tag": "Marksmanship",
+      "clusterId": "shooting",
+      "isStart": false
+    },
+    {
+      "id": "target-20",
+      "title": "Target Shooting (20 yards)",
+      "points": 2,
+      "tag": "Marksmanship",
+      "clusterId": "shooting",
+      "isStart": false
+    },
+    {
+      "id": "target-30",
+      "title": "Target Shooting (30 yards)",
+      "points": 3,
+      "tag": "Marksmanship",
+      "clusterId": "shooting",
+      "isStart": false
+    },
+    {
+      "id": "trad-bow",
+      "title": "Traditional Bow Build",
+      "points": 4,
+      "tag": "Craftsmanship",
+      "clusterId": "shooting",
+      "isStart": false
+    },
+    {
+      "id": "trad-arrow",
+      "title": "Traditional Arrow Build",
+      "points": 2,
+      "tag": "Craftsmanship",
+      "clusterId": "shooting",
+      "isStart": false
+    },
+    {
+      "id": "archer-final",
+      "title": "Archer Mastery Test",
+      "points": 3,
+      "tag": "Final",
+      "clusterId": "shooting",
+      "isStart": false,
+      "isFinal": true
+    },
+    {
+      "id": "forge-safety",
+      "title": "Forge Safety",
+      "points": 1,
+      "tag": "Safety",
+      "clusterId": "forge",
+      "isStart": true
+    },
+    {
+      "id": "metal-types",
+      "title": "Metal Types",
+      "points": 1,
+      "tag": "Knowledge",
+      "clusterId": "forge",
+      "isStart": true
+    },
+    {
+      "id": "forge-fire",
+      "title": "Forge Fire Building",
+      "points": 2,
+      "tag": "Skills",
+      "clusterId": "forge",
+      "isStart": false
+    },
+    {
+      "id": "basic-forging",
+      "title": "Basic Forging",
+      "points": 2,
+      "tag": "Skills",
+      "clusterId": "forge",
+      "isStart": false
+    },
+    {
+      "id": "forge-hook",
+      "title": "Forge a Hook",
+      "points": 2,
+      "tag": "Craftsmanship",
+      "clusterId": "forge",
+      "isStart": false
+    },
+    {
+      "id": "forge-nail",
+      "title": "Forge Nails",
+      "points": 2,
+      "tag": "Craftsmanship",
+      "clusterId": "forge",
+      "isStart": false
+    },
+    {
+      "id": "forge-knife",
+      "title": "Forge a Knife",
+      "points": 4,
+      "tag": "Craftsmanship",
+      "clusterId": "forge",
+      "isStart": false
+    },
+    {
+      "id": "blacksmith-final",
+      "title": "Blacksmith Mastery Test",
+      "points": 3,
+      "tag": "Final",
+      "clusterId": "forge",
+      "isStart": false,
+      "isFinal": true
+    },
+    {
+      "id": "fire-safety",
+      "title": "Fire Safety",
+      "points": 1,
+      "tag": "Safety",
+      "clusterId": "camp",
+      "isStart": true,
+      "shared": ["cook", "blacksmith"]
+    },
+    {
+      "id": "knife-safety",
+      "title": "Knife Safety",
+      "points": 1,
+      "tag": "Safety",
+      "clusterId": "camp",
+      "isStart": true,
+      "shared": ["cook", "blacksmith"]
+    },
+    {
+      "id": "fire-cooking",
+      "title": "Fire Cooking Basics",
+      "points": 2,
+      "tag": "Cooking",
+      "clusterId": "camp",
+      "isStart": false
+    },
+    {
+      "id": "outdoor-cooking",
+      "title": "Outdoor Cooking Methods",
+      "points": 2,
+      "tag": "Cooking",
+      "clusterId": "camp",
+      "isStart": false
+    },
+    {
+      "id": "camp-bread",
+      "title": "Camp Bread Baking",
+      "points": 2,
+      "tag": "Cooking",
+      "clusterId": "camp",
+      "isStart": false
+    },
+    {
+      "id": "dutch-oven",
+      "title": "Dutch Oven Cooking",
+      "points": 3,
+      "tag": "Cooking",
+      "clusterId": "camp",
+      "isStart": false
+    },
+    {
+      "id": "trail-meals",
+      "title": "Trail Meals Planning",
+      "points": 2,
+      "tag": "Cooking",
+      "clusterId": "camp",
+      "isStart": false
+    },
+    {
+      "id": "cook-final",
+      "title": "Cook Mastery Test",
+      "points": 3,
+      "tag": "Final",
+      "clusterId": "camp",
+      "isStart": false,
+      "isFinal": true
+    }
+  ],
+  "links": [
+    { "skillId": "archer", "requirementId": "bow-id" },
+    { "skillId": "archer", "requirementId": "bow-care" },
+    { "skillId": "archer", "requirementId": "target-10" },
+    { "skillId": "archer", "requirementId": "target-20" },
+    { "skillId": "archer", "requirementId": "target-30" },
+    { "skillId": "archer", "requirementId": "trad-bow" },
+    { "skillId": "archer", "requirementId": "trad-arrow" },
+    { "skillId": "archer", "requirementId": "archer-final" },
+    
+    { "skillId": "blacksmith", "requirementId": "forge-safety" },
+    { "skillId": "blacksmith", "requirementId": "metal-types" },
+    { "skillId": "blacksmith", "requirementId": "forge-fire" },
+    { "skillId": "blacksmith", "requirementId": "basic-forging" },
+    { "skillId": "blacksmith", "requirementId": "forge-hook" },
+    { "skillId": "blacksmith", "requirementId": "forge-nail" },
+    { "skillId": "blacksmith", "requirementId": "forge-knife" },
+    { "skillId": "blacksmith", "requirementId": "fire-safety" },
+    { "skillId": "blacksmith", "requirementId": "knife-safety" },
+    { "skillId": "blacksmith", "requirementId": "blacksmith-final" },
+    
+    { "skillId": "cook", "requirementId": "fire-safety" },
+    { "skillId": "cook", "requirementId": "knife-safety" },
+    { "skillId": "cook", "requirementId": "fire-cooking" },
+    { "skillId": "cook", "requirementId": "outdoor-cooking" },
+    { "skillId": "cook", "requirementId": "camp-bread" },
+    { "skillId": "cook", "requirementId": "dutch-oven" },
+    { "skillId": "cook", "requirementId": "trail-meals" },
+    { "skillId": "cook", "requirementId": "cook-final" }
+  ],
+  "flowEdges": [
+    { "fromId": "bow-id", "toId": "target-10", "skillId": "archer" },
+    { "fromId": "bow-care", "toId": "target-10", "skillId": "archer" },
+    { "fromId": "target-10", "toId": "target-20", "skillId": "archer" },
+    { "fromId": "target-10", "toId": "trad-arrow", "skillId": "archer" },
+    { "fromId": "target-20", "toId": "target-30", "skillId": "archer" },
+    { "fromId": "target-20", "toId": "trad-bow", "skillId": "archer" },
+    { "fromId": "trad-arrow", "toId": "trad-bow", "skillId": "archer" },
+    { "fromId": "target-30", "toId": "archer-final", "skillId": "archer" },
+    { "fromId": "trad-bow", "toId": "archer-final", "skillId": "archer" },
+    { "fromId": "trad-arrow", "toId": "archer-final", "skillId": "archer" },
+    
+    { "fromId": "forge-safety", "toId": "forge-fire", "skillId": "blacksmith" },
+    { "fromId": "metal-types", "toId": "basic-forging", "skillId": "blacksmith" },
+    { "fromId": "fire-safety", "toId": "forge-fire", "skillId": "blacksmith" },
+    { "fromId": "knife-safety", "toId": "basic-forging", "skillId": "blacksmith" },
+    { "fromId": "forge-fire", "toId": "forge-hook", "skillId": "blacksmith" },
+    { "fromId": "basic-forging", "toId": "forge-nail", "skillId": "blacksmith" },
+    { "fromId": "forge-hook", "toId": "forge-knife", "skillId": "blacksmith" },
+    { "fromId": "forge-nail", "toId": "forge-knife", "skillId": "blacksmith" },
+    { "fromId": "forge-knife", "toId": "blacksmith-final", "skillId": "blacksmith" },
+    { "fromId": "forge-hook", "toId": "blacksmith-final", "skillId": "blacksmith" },
+    { "fromId": "forge-nail", "toId": "blacksmith-final", "skillId": "blacksmith" },
+    
+    { "fromId": "fire-safety", "toId": "fire-cooking", "skillId": "cook" },
+    { "fromId": "knife-safety", "toId": "fire-cooking", "skillId": "cook" },
+    { "fromId": "fire-cooking", "toId": "outdoor-cooking", "skillId": "cook" },
+    { "fromId": "fire-cooking", "toId": "camp-bread", "skillId": "cook" },
+    { "fromId": "outdoor-cooking", "toId": "dutch-oven", "skillId": "cook" },
+    { "fromId": "camp-bread", "toId": "dutch-oven", "skillId": "cook" },
+    { "fromId": "outdoor-cooking", "toId": "trail-meals", "skillId": "cook" },
+    { "fromId": "dutch-oven", "toId": "cook-final", "skillId": "cook" },
+    { "fromId": "trail-meals", "toId": "cook-final", "skillId": "cook" }
+  ],
+  "finalNodePerSkill": {
+    "archer": "archer-final",
+    "blacksmith": "blacksmith-final",
+    "cook": "cook-final"
+  },
+  "startNodesPerSkill": {
+    "archer": ["bow-id", "bow-care"],
+    "blacksmith": ["forge-safety", "metal-types", "fire-safety", "knife-safety"],
+    "cook": ["fire-safety", "knife-safety"]
+  },
+  "_notes": {
+    "howToAddSkills": "1. Add skill object to skills array with id, name, targetPoints:15, category, color. 2. Add cluster to clusters array. 3. Add requirements with clusterId. 4. Add links connecting skill to requirements. 5. Add flowEdges for directed paths. 6. Add finalNodePerSkill and startNodesPerSkill entries.",
+    "pathExamples": {
+      "archer": [
+        "Path A (15pts): bow-id(1) + bow-care(1) + target-10(2) + target-20(2) + target-30(3) + trad-bow(4) + archer-final(3) = 16 - need to skip one",
+        "Path B (15pts): bow-id(1) + target-10(2) + target-20(2) + trad-arrow(2) + trad-bow(4) + archer-final(3) + bow-care(1) = 15",
+        "Multiple valid combinations exist - final node only unlocks at 12pts"
+      ]
+    }
+  }
+}

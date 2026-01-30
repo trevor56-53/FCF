@@ -1,0 +1,77 @@
+Replit Agent — please upgrade my /skills-web into a “3-and-3” Skill Web prototype (not the full 186 yet). I want a working demo that proves the system logic and the visual style.
+
+WHAT “3-AND-3” MEANS
+- Build the Skill Web with:
+  1) The first THREE skills placed on the web (outer ring / grouped by category color)
+  2) The first THREE requirement “clusters/places” (inner web areas) that those skills use
+- This is a prototype slice so we can test:
+  - multiple ways to reach 15 points per skill
+  - one single endpoint per skill
+  - shared requirements counting once (no double work)
+  - the look (glow, dark textured background, color families)
+
+SKILLS TO USE (prototype set)
+Use these 3 skills:
+1) Frontier Archer (category: Outdoor / Green)
+2) Blacksmith (category: Craft / Purple)
+3) Cook (category: Trade / Cyan)
+
+REQUIREMENT CLUSTERS (“3 places” inside the web)
+Make three inner “islands/clusters” of requirements:
+A) Shooting / Range Cluster (feeds Archer)
+B) Tool / Forge Cluster (feeds Blacksmith)
+C) Camp / Food Cluster (feeds Cook)
+
+IMPORTANT: even though it’s clusters, requirements are still just nodes. Clusters are only visual grouping.
+
+MULTIPLE WAYS → EXACTLY 15 → ONE ENDPOINT (critical)
+For EACH of the 3 skills:
+- Show multiple possible routes (choices) to accumulate points.
+- No matter which route the user chooses, the final step must land them on EXACTLY 15.
+- There must be ONLY ONE incoming connection into each skill node (from its “Final Node”).
+- The “Final Node” should only become available when it would complete the skill exactly to 15.
+- Do not change point values. Do not force backtracking. Do not add filler tasks.
+- If the user is at 13/15, show only valid +2 final options that route into the final node, etc.
+
+NO DOUBLE WORK (shared requirement logic)
+- Requirements are global nodes.
+- If a requirement belongs to more than one skill, it exists once and connects to both.
+- Completing it once must instantly increase both skills’ totals and visually glow both connections.
+For this prototype, create at least ONE shared requirement node between two skills (for example: “Tool Safety (1 pt)” shared between Blacksmith and Cook, or “Fire Safety (1 pt)” shared between Cook and Blacksmith). Reuse the SAME requirementId.
+
+DATA STRUCTURE (keep it clean)
+Create /data/skills-web.json with:
+- skills: [{id,name,targetPoints:15,category,color}]
+- requirements: [{id,title,points,tag}]
+- links: [{skillId, requirementId}]
+- flowEdges: [{fromId,toId, skillId}]  // directed edges per skill path
+- finalNodePerSkill: { skillId: finalNodeId }
+- startNodesPerSkill: { skillId: [startRequirementIds...] }
+
+UI / STYLE (match the glowing “skill map” vibe)
+- Dark textured gradient background (parchment/night-sky feel), soft glow.
+- Skill nodes are BIG and on the outside (with category color).
+- Requirement nodes are small inside (clustered).
+- Start nodes: slightly bigger than normal requirements.
+- Final nodes: diamond shape.
+- Completed requirement: checkmark + glow.
+- Earned skill: halo + “15/15” + brighter glow.
+- Edges: colored by skill; glow when completed.
+
+INTERACTIONS
+- Pan/zoom.
+- Click skill node → side panel shows:
+  - X/15, earned status
+  - available next steps (valid ones that keep you ≤15)
+  - completed steps
+- Click requirement node → side panel shows:
+  - points, tag, skills it affects
+  - toggle complete/uncomplete
+- Show a small progress widget: “0/3 skills earned” and “X requirements completed”.
+
+DELIVERABLE
+- Implement this “3 skills + 3 clusters” working prototype on /skills-web.
+- Keep it modular so we can later expand to all 16 skills + all requirements.
+- Include brief README notes: how to add the next 3 skills and next clusters.
+
+Be creative and practical — this is a prototype slice, but it must be functional and match the intended final direction.
