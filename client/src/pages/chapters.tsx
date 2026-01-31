@@ -144,9 +144,7 @@ export default function ChaptersPage() {
                       <Mail className="w-5 h-5 text-amber-500" />
                       <p className="text-gray-400 text-sm font-medium">Contact</p>
                     </div>
-                    <a href="https://nationalfcf.com" target="_blank" rel="noopener noreferrer" className="text-amber-400 hover:text-amber-300 underline">
-                      nationalfcf.com
-                    </a>
+                    <p className="text-white">Contact your local chapter leader</p>
                   </div>
                 </div>
               </motion.div>
