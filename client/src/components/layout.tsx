@@ -1,6 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Map as MapIcon, Calendar, BookOpen, Menu, X, Lock, Users, LogIn, LogOut, UserCog, Shield, LayoutDashboard, ClipboardList } from "lucide-react";
-import fcfLogo from "/images/fcf-icon-base.png";
+import { Map as MapIcon, Calendar, BookOpen, Menu, X, Lock, Users, LogIn, LogOut, UserCog, Shield, LayoutDashboard, ClipboardList, Flame } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
@@ -59,7 +58,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   }, [mobileMenuOpen]);
 
   const navLinks = [
-    { href: "/", label: "Home", icon: <img src={fcfLogo} alt="FCF" className="w-5 h-5" /> },
+    { href: "/", label: "Home", icon: <Flame className="w-5 h-5" /> },
     ...(user ? [
       { href: "/service-tracker", label: "Service Tracker", icon: <ClipboardList className="w-5 h-5" /> },
     ] : []),
@@ -68,7 +67,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { href: "/resources", label: "Achievements", icon: <BookOpen className="w-5 h-5" /> },
     { href: "/leadership", label: "Leadership", icon: <Users className="w-5 h-5" /> },
     { href: "/trail", label: "Trail of the Grizzly", icon: <MapIcon className="w-5 h-5" /> },
-    { href: "/about", label: "About FCF", icon: <img src={fcfLogo} alt="FCF" className="w-5 h-5" /> },
+    { href: "/about", label: "About FCF", icon: <Flame className="w-5 h-5" /> },
   ];
 
   return (
@@ -83,8 +82,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-4">
             <Link href="/">
               <div className="flex items-center gap-2 group cursor-pointer relative z-[110]">
-                <div className="p-1 bg-primary/20 rounded-full border border-primary/50 group-hover:bg-primary/40 transition-colors">
-                  <img src={fcfLogo} alt="FCF" className="w-8 h-8" />
+                <div className="p-2 bg-primary/20 rounded-full border border-primary/50 group-hover:bg-primary/40 transition-colors">
+                  <Flame className="w-6 h-6 text-primary" />
                 </div>
                 <span className="text-xl font-display font-bold tracking-widest text-white uppercase group-hover:text-primary transition-colors">
                   FCF
@@ -205,7 +204,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     <span className={`${location === link.href ? "text-white" : "text-primary"} group-hover:scale-110 transition-transform`}>
-                      {link.icon || <img src={fcfLogo} alt="" className="w-5 h-5" />}
+                      {link.icon || <Flame className="w-5 h-5" />}
                     </span>
                     <span className="text-lg font-display font-bold uppercase tracking-widest">{link.label}</span>
                   </div>
@@ -279,7 +278,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <div className="container mx-auto px-6 grid md:grid-cols-4 gap-12">
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <img src={fcfLogo} alt="FCF" className="w-10 h-10" />
+              <Flame className="w-8 h-8 text-primary" />
               <span className="text-2xl font-display font-bold">FCF</span>
             </div>
             <p className="text-gray-400 text-sm leading-relaxed">
