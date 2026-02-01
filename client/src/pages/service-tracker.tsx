@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Plus, Trash2, CheckCircle2, XCircle, Clock, Trophy, Star, Map } from "lucide-react";
 import { TrappersBrigadeMap } from "@/components/TrappersBrigadeMap";
@@ -47,7 +48,6 @@ export default function ServiceTracker() {
   const queryClient = useQueryClient();
 
   const [form, setForm] = useState({
-    date: new Date().toISOString().slice(0, 10),
     hours: "",
     description: "",
     category: "Service",
@@ -72,6 +72,7 @@ export default function ServiceTracker() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...data,
+          date: new Date().toISOString().slice(0, 10),
           hours: Number(data.hours || 0),
           points: 0,
         }),
@@ -82,7 +83,7 @@ export default function ServiceTracker() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/service/entries"] });
       queryClient.invalidateQueries({ queryKey: ["/api/service/summary"] });
-      setForm((f) => ({ ...f, hours: "", description: "" }));
+      setForm({ hours: "", description: "", category: "Service" });
       toast({ title: "Entry saved", description: "Your service entry has been logged." });
     },
     onError: () => {
@@ -126,10 +127,42 @@ export default function ServiceTracker() {
     },
   });
 
+  const handleNumberPad = (num: string) => {
+    if (num === "C") {
+      setForm({ ...form, hours: "" });
+    } else if (num === "←") {
+      setForm({ ...form, hours: form.hours.slice(0, -1) });
+    } else if (num === ".") {
+      if (!form.hours.includes(".")) {
+        setForm({ ...form, hours: form.hours + "." });
+      }
+    } else {
+      if (form.hours.length < 4) {
+        setForm({ ...form, hours: form.hours + num });
+      }
+    }
+  };
+
+  const handleDescriptionChange = (value: string) => {
+    const words = value.trim().split(/\s+/);
+    if (words.length <= 10 || value.length < form.description.length) {
+      setForm({ ...form, description: value });
+    }
+  };
+
+  const getWordCount = () => {
+    if (!form.description.trim()) return 0;
+    return form.description.trim().split(/\s+/).length;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.description.trim()) {
       toast({ title: "Error", description: "Description is required", variant: "destructive" });
+      return;
+    }
+    if (!form.hours || Number(form.hours) <= 0) {
+      toast({ title: "Error", description: "Please enter hours", variant: "destructive" });
       return;
     }
     createMutation.mutate(form);
@@ -240,6 +273,7 @@ export default function ServiceTracker() {
                 </CardContent>
               </Card>
 
+              {/* Add Service Entry - Simplified */}
               <Card className="border-amber-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90 mb-6">
                 <CardHeader>
                   <CardTitle className="text-amber-100 flex items-center gap-2">
@@ -248,66 +282,86 @@ export default function ServiceTracker() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <form onSubmit={handleSubmit} className="grid gap-4">
-                    <div className="grid md:grid-cols-3 gap-4">
-                      <div>
-                        <Label className="text-stone-300">Date</Label>
-                        <Input
-                          type="date"
-                          value={form.date}
-                          onChange={(e) => setForm({ ...form, date: e.target.value })}
-                          className="bg-stone-800 border-stone-700 text-stone-100"
-                          data-testid="input-service-date"
-                        />
-                      </div>
-                      <div>
-                        <Label className="text-stone-300">Hours</Label>
-                        <Input
-                          type="number"
-                          step="0.5"
-                          min="0"
-                          value={form.hours}
-                          onChange={(e) => setForm({ ...form, hours: e.target.value })}
-                          className="bg-stone-800 border-stone-700 text-stone-100"
-                          data-testid="input-service-hours"
-                        />
-                      </div>
-                      <div>
-                        <Label className="text-stone-300">Category</Label>
-                        <div className="flex gap-2 flex-wrap">
-                          {categoryOptions.map((cat) => (
-                            <button
-                              key={cat}
-                              type="button"
-                              onClick={() => setForm({ ...form, category: cat })}
-                              className={`px-3 py-2 rounded-md text-sm font-medium transition-all ${
-                                form.category === cat
-                                  ? "bg-amber-600 text-white"
-                                  : "bg-stone-800 text-stone-400 hover:bg-stone-700 border border-stone-600"
-                              }`}
-                              data-testid={`button-category-${cat.toLowerCase()}`}
-                            >
-                              {cat}
-                            </button>
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    {/* Hours Number Pad */}
+                    <div>
+                      <Label className="text-stone-300 mb-2 block">Hours</Label>
+                      <div className="flex items-center gap-4">
+                        <div className="bg-stone-800 border border-stone-700 rounded-lg px-4 py-3 text-2xl font-bold text-amber-400 min-w-[80px] text-center">
+                          {form.hours || "0"}
+                        </div>
+                        <div className="grid grid-cols-4 gap-1">
+                          {["1", "2", "3", "C", "4", "5", "6", "←", "7", "8", "9", ".", "*", "0", "#", ""].map((num, i) => (
+                            num ? (
+                              <button
+                                key={i}
+                                type="button"
+                                onClick={() => handleNumberPad(num)}
+                                className={`w-10 h-10 rounded-lg font-bold text-lg transition-all
+                                  ${num === "C" ? "bg-red-900/50 text-red-400 hover:bg-red-900/70" :
+                                    num === "←" ? "bg-amber-900/50 text-amber-400 hover:bg-amber-900/70" :
+                                    num === "*" || num === "#" ? "bg-stone-700 text-stone-400 hover:bg-stone-600" :
+                                    "bg-stone-800 text-stone-200 hover:bg-stone-700 border border-stone-600"
+                                  }`}
+                                data-testid={`numpad-${num}`}
+                              >
+                                {num}
+                              </button>
+                            ) : <div key={i} />
                           ))}
                         </div>
                       </div>
                     </div>
+
+                    {/* Category Dropdown */}
                     <div>
-                      <Label className="text-stone-300">Description</Label>
+                      <Label className="text-stone-300 mb-2 block">Category</Label>
+                      <Select
+                        value={form.category}
+                        onValueChange={(value) => setForm({ ...form, category: value })}
+                      >
+                        <SelectTrigger 
+                          className="w-full bg-stone-800 border-stone-700 text-stone-100"
+                          data-testid="select-category"
+                        >
+                          <SelectValue placeholder="Select category" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-stone-800 border-stone-700">
+                          {categoryOptions.map((cat) => (
+                            <SelectItem 
+                              key={cat} 
+                              value={cat}
+                              className="text-stone-100 focus:bg-stone-700 focus:text-amber-400"
+                            >
+                              {cat}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Description with word limit */}
+                    <div>
+                      <div className="flex justify-between items-center mb-2">
+                        <Label className="text-stone-300">What did you do?</Label>
+                        <span className={`text-xs ${getWordCount() >= 10 ? "text-red-400" : "text-stone-500"}`}>
+                          {getWordCount()}/10 words
+                        </span>
+                      </div>
                       <Input
                         value={form.description}
-                        onChange={(e) => setForm({ ...form, description: e.target.value })}
-                        placeholder="What did you do?"
+                        onChange={(e) => handleDescriptionChange(e.target.value)}
+                        placeholder="Brief description (10 words max)"
                         className="bg-stone-800 border-stone-700 text-stone-100"
                         data-testid="input-service-description"
                         required
                       />
                     </div>
+
                     <Button
                       type="submit"
                       disabled={createMutation.isPending}
-                      className="w-full md:w-auto bg-amber-700 hover:bg-amber-600 text-white"
+                      className="w-full bg-amber-700 hover:bg-amber-600 text-white"
                       data-testid="button-save-service"
                     >
                       {createMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -317,53 +371,51 @@ export default function ServiceTracker() {
                 </CardContent>
               </Card>
 
+              {/* Recent Entries - Simplified */}
               <Card className="border-amber-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
                 <CardHeader>
                   <CardTitle className="text-amber-100">Recent Entries</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
+                <CardContent className="space-y-2">
                   {entries.length === 0 ? (
                     <p className="text-stone-500 text-center py-4">No service entries yet. Add your first one above!</p>
                   ) : (
                     entries.map((entry) => (
                       <div
                         key={entry.id}
-                        className="flex items-start justify-between gap-4 p-4 bg-stone-800/50 rounded-lg border border-stone-700"
+                        className="flex items-center justify-between p-3 bg-stone-800/50 rounded-lg border border-stone-700"
                         data-testid={`service-entry-${entry.id}`}
                       >
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="font-semibold text-amber-200">{entry.date}</span>
-                            <Badge
-                              variant="outline"
-                              className={
-                                entry.status === "approved"
-                                  ? "border-green-600 text-green-400"
-                                  : entry.status === "denied"
-                                  ? "border-red-600 text-red-400"
-                                  : "border-yellow-600 text-yellow-400"
-                              }
-                            >
-                              {entry.status === "approved" && <CheckCircle2 className="w-3 h-3 mr-1" />}
-                              {entry.status === "denied" && <XCircle className="w-3 h-3 mr-1" />}
-                              {entry.status === "pending" && <Clock className="w-3 h-3 mr-1" />}
-                              {entry.status.toUpperCase()}
-                            </Badge>
-                          </div>
-                          <p className="text-stone-300">{entry.description}</p>
-                          <p className="text-sm text-stone-500">
-                            Hours: {entry.hours} | Points: {entry.points} | Category: {entry.category}
-                          </p>
+                        <div className="flex items-center gap-3 flex-1 min-w-0">
+                          <span className="text-amber-400 font-bold text-lg w-12 text-center shrink-0">
+                            {entry.hours}h
+                          </span>
+                          <span className="text-stone-300 truncate">{entry.description}</span>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex items-center gap-2 shrink-0">
+                          <Badge
+                            variant="outline"
+                            className={`text-xs ${
+                              entry.status === "approved"
+                                ? "border-green-600 text-green-400"
+                                : entry.status === "denied"
+                                ? "border-red-600 text-red-400"
+                                : "border-yellow-600 text-yellow-400"
+                            }`}
+                          >
+                            {entry.status === "approved" && <CheckCircle2 className="w-3 h-3 mr-1" />}
+                            {entry.status === "denied" && <XCircle className="w-3 h-3 mr-1" />}
+                            {entry.status === "pending" && <Clock className="w-3 h-3 mr-1" />}
+                            {entry.status === "approved" ? "Approved" : entry.status === "denied" ? "Denied" : "Pending"}
+                          </Badge>
                           {entry.status === "pending" && (
-                            <>
+                            <div className="flex gap-1">
                               {canVerify && (
                                 <>
                                   <Button
                                     size="sm"
-                                    variant="outline"
-                                    className="border-green-700 text-green-400 hover:bg-green-900/30"
+                                    variant="ghost"
+                                    className="h-7 w-7 p-0 text-green-400 hover:bg-green-900/30"
                                     onClick={() => verifyMutation.mutate({ id: entry.id, decision: "approved" })}
                                     disabled={verifyMutation.isPending}
                                     data-testid={`button-approve-${entry.id}`}
@@ -372,8 +424,8 @@ export default function ServiceTracker() {
                                   </Button>
                                   <Button
                                     size="sm"
-                                    variant="outline"
-                                    className="border-red-700 text-red-400 hover:bg-red-900/30"
+                                    variant="ghost"
+                                    className="h-7 w-7 p-0 text-red-400 hover:bg-red-900/30"
                                     onClick={() => verifyMutation.mutate({ id: entry.id, decision: "denied" })}
                                     disabled={verifyMutation.isPending}
                                     data-testid={`button-deny-${entry.id}`}
@@ -384,15 +436,15 @@ export default function ServiceTracker() {
                               )}
                               <Button
                                 size="sm"
-                                variant="outline"
-                                className="border-stone-700 text-stone-400 hover:bg-stone-800"
+                                variant="ghost"
+                                className="h-7 w-7 p-0 text-stone-400 hover:bg-stone-800"
                                 onClick={() => deleteMutation.mutate(entry.id)}
                                 disabled={deleteMutation.isPending}
                                 data-testid={`button-delete-${entry.id}`}
                               >
                                 <Trash2 className="w-4 h-4" />
                               </Button>
-                            </>
+                            </div>
                           )}
                         </div>
                       </div>
