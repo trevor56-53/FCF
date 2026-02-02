@@ -133,11 +133,16 @@ export default function MapGuide() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-50 w-20 h-20 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 overflow-hidden"
+        className="fixed bottom-6 right-6 z-50 w-20 h-20 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 overflow-hidden border-4 border-amber-600"
         aria-label="Open Map Guide"
         data-testid="button-open-map-guide"
       >
-        <img src={mapGuideIcon} alt="Map Guide" className="w-full h-full object-cover" />
+        <div className="relative w-full h-full">
+          <img src={mapGuideIcon} alt="Map Guide" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <span className="text-white text-2xl font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">MG</span>
+          </div>
+        </div>
       </button>
 
       {isOpen && (
