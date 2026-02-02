@@ -248,12 +248,15 @@ export const credentials = pgTable("credentials", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull(),
   name: text("name").notNull(),
-  type: text("type").notNull(),
+  type: text("type").notNull(), // 'card' or 'certificate'
+  frontPhotoUrl: text("front_photo_url"),
+  backPhotoUrl: text("back_photo_url"),
   fileUrl: text("file_url").notNull(),
   fileSize: integer("file_size"),
   mimeType: text("mime_type"),
   issueDate: text("issue_date"),
   expirationDate: text("expiration_date"),
+  extractedData: jsonb("extracted_data"), // AI-extracted information
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

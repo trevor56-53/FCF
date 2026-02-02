@@ -1798,6 +1798,97 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/credentials/analyze", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
+    try {
+      const { frontImage, backImage, type } = req.body as {
+        frontImage: string; // base64 data URL
+        backImage?: string; // base64 data URL (optional for certificates)
+        type: 'card' | 'certificate';
+      };
+
+      if (!frontImage) {
+        return res.status(400).json({ error: "Front image is required" });
+      }
+
+      const { openai } = await import("./replit_integrations/image/client");
+
+      const imageContent: { type: "image_url"; image_url: { url: string } }[] = [
+        { type: "image_url", image_url: { url: frontImage } }
+      ];
+
+      if (backImage && type === 'card') {
+        imageContent.push({ type: "image_url", image_url: { url: backImage } });
+      }
+
+      const systemPrompt = type === 'card' 
+        ? `You are analyzing photos of an ID card or membership card. Extract ALL visible text and information from the front and back of the card.
+           Return a JSON object with the following structure:
+           {
+             "name": "extracted card/credential name",
+             "memberName": "person's name if visible",
+             "memberId": "membership number if visible",
+             "organization": "issuing organization",
+             "issueDate": "date issued if visible (format: YYYY-MM-DD if possible)",
+             "expirationDate": "expiration date if visible (format: YYYY-MM-DD if possible)",
+             "level": "membership level/rank if applicable",
+             "additionalInfo": "any other relevant text or details",
+             "rawText": "all text exactly as it appears on the card"
+           }
+           Only include fields that you can confidently extract. Leave out fields where information is not visible.`
+        : `You are analyzing a photo of a certificate or award document. Extract ALL visible text and information.
+           Return a JSON object with the following structure:
+           {
+             "name": "certificate/award title",
+             "recipientName": "name of the person receiving the certificate",
+             "organization": "issuing organization",
+             "issueDate": "date issued if visible (format: YYYY-MM-DD if possible)",
+             "achievement": "what the certificate is for",
+             "signatures": "any visible signatures or signers",
+             "additionalInfo": "any other relevant text or details",
+             "rawText": "all text exactly as it appears on the certificate"
+           }
+           Only include fields that you can confidently extract. Leave out fields where information is not visible.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { 
+            role: "user", 
+            content: [
+              { type: "text", text: type === 'card' 
+                ? "Please analyze these card images and extract all visible information." 
+                : "Please analyze this certificate image and extract all visible information."
+              },
+              ...imageContent
+            ] 
+          }
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 1000
+      });
+
+      const extractedText = response.choices[0]?.message?.content || "{}";
+      let extractedData: Record<string, unknown>;
+      
+      try {
+        extractedData = JSON.parse(extractedText);
+      } catch {
+        extractedData = { rawText: extractedText, parseError: true };
+      }
+
+      res.json({
+        success: true,
+        extractedData,
+        suggestedName: extractedData.name || extractedData.recipientName || "Unknown Credential"
+      });
+
+    } catch (error) {
+      console.error("Error analyzing credential image:", error);
+      res.status(500).json({ error: "Failed to analyze image" });
+    }
+  });
+
   app.post("/api/event-ideas", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
     try {
       const currentUser = req.user as User;
