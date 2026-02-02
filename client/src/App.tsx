@@ -41,6 +41,8 @@ import AdminLibrary from "@/pages/admin-library";
 import RequestsPage from "@/pages/requests";
 import SkillWebPage from "@/pages/skill-web";
 
+const isDevelopment = import.meta.env.DEV;
+
 function Router() {
   return (
     <Switch>
@@ -75,8 +77,8 @@ function Router() {
       <Route path="/credentials" component={CredentialsWallet} />
       <Route path="/event-ideas" component={EventIdeas} />
       <Route path="/event-standards" component={EventStandardsPage} />
-      <Route path="/mentorship" component={MentorshipPage} />
-      <Route path="/mentorship-admin" component={MentorshipAdminPage} />
+      {isDevelopment && <Route path="/mentorship" component={MentorshipPage} />}
+      {isDevelopment && <Route path="/mentorship-admin" component={MentorshipAdminPage} />}
       <Route path="/about" component={About} />
       <Route path="/tribesman-trail" component={TribesmanTrail} />
       <Route path="/scrivener-trail" component={TribesmanTrail} />

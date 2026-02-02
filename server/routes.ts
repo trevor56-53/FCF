@@ -1917,6 +1917,7 @@ export async function registerRoutes(
       const userTerritoryId = userContext?.territoryId;
       const userDistrictId = userContext?.districtId;
       const outpostNumber = userContext?.outpostNumber;
+      const isDevMode = process.env.NODE_ENV === 'development';
       
       // Get role name based on level
       const getRoleName = (level: number): string => {
@@ -2010,7 +2011,7 @@ RULES:
 
 3. Level-based knowledge:
    - Level 1 (public) → Public pages only: /, /about, /for-boys, /for-leaders, /safety, /trail, /login, /signup
-   - Level 2 (member) → Above + /dashboard, /events, /fcf-docs, /resources, /credentials, /service-tracker, /skills-web, /mentorship
+   - Level 2 (member) → Above + /dashboard, /events, /fcf-docs, /resources, /credentials, /service-tracker, /skills-web${isDevMode ? ', /mentorship' : ''}
    - Level 2.5 (outpost leader) → Above + outpost management info
    - Level 3 (chapter leader) → Above + chapter-level info
    - Level 4+ (territory/admin) → Full access
@@ -2063,7 +2064,7 @@ VALID PAGES (use ONLY these exact paths):
 - /service-tracker (Log service hours - requires login)
 - /credentials (Credentials wallet - requires login)
 - /event-ideas (Submit event ideas)
-- /mentorship (Mentorship program)
+${isDevMode ? '- /mentorship (Mentorship program - preview only)' : ''}
 
 SKILL TRAIL PAGES (all use same format):
 - /tribesman-trail
@@ -2243,11 +2244,11 @@ EVENTS (/events):
 - Event registration links
 - Location and date information
 
-MENTORSHIP (/mentorship):
+${isDevMode ? `MENTORSHIP (/mentorship):
 - Connect with experienced FCF members
 - Get guidance on advancement
 - Learn from seasoned frontiersmen
-
+` : ''}
 ━━━━━━━━━━━━━━━━━━
 NAVIGATION BEHAVIOR
 ━━━━━━━━━━━━━━━━━━

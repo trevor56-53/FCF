@@ -25,6 +25,8 @@ import {
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
 import MapGuide from "@/components/MapGuide";
 
+const isDevelopment = import.meta.env.DEV;
+
 interface DashboardLayoutProps {
   children: React.ReactNode;
 }
@@ -96,7 +98,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { href: "/trail", label: "Trail of the Grizzly (Main Story)", icon: <MapIcon className="w-5 h-5" /> },
     { href: "/chapters", label: "Find a Chapter", icon: <MapIcon className="w-5 h-5" /> },
     { href: "/credentials", label: "Credentials", icon: <Wallet className="w-5 h-5" /> },
-    { href: "/mentorship", label: "Mentorship", icon: <Heart className="w-5 h-5" /> },
+    ...(isDevelopment ? [{ href: "/mentorship", label: "Mentorship", icon: <Heart className="w-5 h-5" /> }] : []),
   ];
 
   const adminLinks = [

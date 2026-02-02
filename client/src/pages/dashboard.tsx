@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, User, Shield, LogOut, Settings, Users, FileText, Calendar, MapPin as MapIcon, ClipboardList, Wallet, Heart } from "lucide-react";
 import { AchievementsProgress } from "@/components/AchievementsProgress";
 
+const isDevelopment = import.meta.env.DEV;
+
 export default function Dashboard() {
   const [, navigate] = useLocation();
   const { user, isLoading, logout, isLoggingOut } = useAuth();
@@ -155,27 +157,29 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="border-amber-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
-            <CardHeader>
-              <div className="w-12 h-12 bg-amber-900/30 rounded-lg flex items-center justify-center mb-2">
-                <Heart className="w-6 h-6 text-amber-500" />
-              </div>
-              <CardTitle className="text-amber-100">Mentorship</CardTitle>
-              <CardDescription className="text-stone-400">
-                Find a mentor or help guide newer members
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button
-                variant="outline"
-                className="w-full border-amber-700 text-amber-200 hover:bg-amber-900/30"
-                onClick={() => navigate("/mentorship")}
-                data-testid="button-view-mentorship"
-              >
-                Mentorship Program
-              </Button>
-            </CardContent>
-          </Card>
+          {isDevelopment && (
+            <Card className="border-amber-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
+              <CardHeader>
+                <div className="w-12 h-12 bg-amber-900/30 rounded-lg flex items-center justify-center mb-2">
+                  <Heart className="w-6 h-6 text-amber-500" />
+                </div>
+                <CardTitle className="text-amber-100">Mentorship</CardTitle>
+                <CardDescription className="text-stone-400">
+                  Find a mentor or help guide newer members
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button
+                  variant="outline"
+                  className="w-full border-amber-700 text-amber-200 hover:bg-amber-900/30"
+                  onClick={() => navigate("/mentorship")}
+                  data-testid="button-view-mentorship"
+                >
+                  Mentorship Program
+                </Button>
+              </CardContent>
+            </Card>
+          )}
 
           {isSuperAdmin && (
             <Card className="border-blue-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
@@ -251,27 +255,29 @@ export default function Dashboard() {
                 </CardContent>
               </Card>
 
-              <Card className="border-purple-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
-                <CardHeader>
-                  <div className="w-12 h-12 bg-purple-900/30 rounded-lg flex items-center justify-center mb-2">
-                    <Heart className="w-6 h-6 text-purple-400" />
-                  </div>
-                  <CardTitle className="text-purple-100">Mentorship Admin</CardTitle>
-                  <CardDescription className="text-stone-400">
-                    Approve mentors and moderate conversations
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Button
-                    variant="outline"
-                    className="w-full border-purple-700 text-purple-200 hover:bg-purple-900/30"
-                    onClick={() => navigate("/mentorship-admin")}
-                    data-testid="button-mentorship-admin"
-                  >
-                    Mentorship Admin
-                  </Button>
-                </CardContent>
-              </Card>
+              {isDevelopment && (
+                <Card className="border-purple-900/30 bg-gradient-to-b from-stone-900/90 to-stone-950/90">
+                  <CardHeader>
+                    <div className="w-12 h-12 bg-purple-900/30 rounded-lg flex items-center justify-center mb-2">
+                      <Heart className="w-6 h-6 text-purple-400" />
+                    </div>
+                    <CardTitle className="text-purple-100">Mentorship Admin</CardTitle>
+                    <CardDescription className="text-stone-400">
+                      Approve mentors and moderate conversations
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Button
+                      variant="outline"
+                      className="w-full border-purple-700 text-purple-200 hover:bg-purple-900/30"
+                      onClick={() => navigate("/mentorship-admin")}
+                      data-testid="button-mentorship-admin"
+                    >
+                      Mentorship Admin
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
             </>
           )}
         </div>
