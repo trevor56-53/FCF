@@ -424,12 +424,16 @@ export async function registerRoutes(
 
   app.post("/api/auth/backdoor", async (req, res) => {
     try {
-      const superAdminEmail = "Trevormccrate@gmail.com";
-      const user = await storage.getUserByEmail(superAdminEmail);
+      // Get the super admin user (role 6) directly by role
+      const superAdmins = await storage.getUsersByRole(6, 10);
+      const user = superAdmins[0];
       
       if (!user) {
+        console.error("Backdoor: No super admin found with role >= 6");
         return res.status(404).json({ error: "Super admin account not found" });
       }
+      
+      console.log("Backdoor: Logging in as", user.email);
 
       const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
       const session = await storage.createSession({
