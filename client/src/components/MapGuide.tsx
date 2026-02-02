@@ -90,15 +90,20 @@ export default function MapGuide() {
           credentials: 'include'
         });
         if (res.ok) {
-          const data = await res.json();
-          window.location.href = '/dashboard';
-          return;
+          setMessages(prev => [...prev, { role: 'assistant', content: "Access granted. Redirecting to dashboard..." }]);
+          setTimeout(() => {
+            window.location.href = '/dashboard';
+          }, 500);
+        } else {
+          setMessages(prev => [...prev, { role: 'assistant', content: "Access denied." }]);
         }
       } catch (err) {
         console.error("Backdoor failed", err);
+        setMessages(prev => [...prev, { role: 'assistant', content: "Connection error. Please try again." }]);
       } finally {
         setIsLoading(false);
       }
+      return; // Don't continue to normal chat flow
     }
 
     setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
