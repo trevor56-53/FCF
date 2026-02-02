@@ -362,7 +362,7 @@ export default function EventsPage() {
                   {canAddEvent && (
                     <button
                       onClick={() => handleDeleteEvent(event.id, event.title)}
-                      className="absolute top-3 right-3 bg-red-600/80 hover:bg-red-500 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute top-3 right-3 bg-red-600/90 hover:bg-red-500 text-white p-2 rounded-full shadow-lg"
                       title="Delete event"
                       data-testid={`button-delete-event-${event.id}`}
                     >
