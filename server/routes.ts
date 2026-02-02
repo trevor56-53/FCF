@@ -1896,10 +1896,13 @@ export async function registerRoutes(
         conversationHistory?: { role: 'user' | 'assistant'; content: string }[];
         userContext?: {
           isLoggedIn: boolean;
+          userName?: string;
           userLevel: number;
+          fcfRank?: string;
           territoryId?: number;
           districtId?: number;
           outpostId?: number;
+          outpostNumber?: string;
         };
       };
 
@@ -1908,9 +1911,12 @@ export async function registerRoutes(
       }
 
       const isLoggedIn = userContext?.isLoggedIn ?? false;
+      const userName = userContext?.userName;
       const userLevel = userContext?.userLevel ?? 1;
+      const fcfRank = userContext?.fcfRank;
       const userTerritoryId = userContext?.territoryId;
       const userDistrictId = userContext?.districtId;
+      const outpostNumber = userContext?.outpostNumber;
       
       // Get role name based on level
       const getRoleName = (level: number): string => {
@@ -1947,14 +1953,41 @@ export async function registerRoutes(
         .slice(0, 10)
         .map(e => ({ title: e.title, startDate: e.startDate, location: e.location }));
 
-      // Build access control section
+      // Get territory name if user has one
+      let userTerritoryName = "";
+      if (userTerritoryId) {
+        const userTerritory = territories.find(t => t.id === userTerritoryId);
+        if (userTerritory) userTerritoryName = userTerritory.name;
+      }
+
+      // Build access control section with personalization
       const accessControlPrompt = `
 ━━━━━━━━━━━━━━━━━━
 CURRENT USER CONTEXT
 ━━━━━━━━━━━━━━━━━━
 user_logged_in: ${isLoggedIn}
+${userName ? `user_name: ${userName}` : ''}
 user_role: ${userRole}
 user_level: ${userLevel}
+${fcfRank ? `fcf_rank: ${fcfRank}` : ''}
+${userTerritoryName ? `territory: ${userTerritoryName}` : ''}
+${outpostNumber ? `outpost: ${outpostNumber}` : ''}
+
+━━━━━━━━━━━━━━━━━━
+PERSONALIZATION
+━━━━━━━━━━━━━━━━━━
+${isLoggedIn && userName ? `
+• Address the user by their first name (${userName.split(' ')[0]}) when appropriate
+• Reference their FCF rank (${fcfRank || 'not yet set'}) when discussing advancement
+• Tailor advice to their current level and progress
+• Be encouraging about their specific FCF journey
+${userTerritoryName ? `• They are part of the ${userTerritoryName} territory` : ''}
+${outpostNumber ? `• They are from Outpost ${outpostNumber}` : ''}
+` : `
+• This is a guest visitor - encourage them to create an account
+• Show them the benefits of joining FCF
+• Guide them to /signup to get started
+`}
 ${userTerritoryId ? `user_territory_id: ${userTerritoryId}` : ''}
 ${userDistrictId ? `user_district_id: ${userDistrictId}` : ''}
 

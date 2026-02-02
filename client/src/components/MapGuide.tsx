@@ -91,10 +91,13 @@ export default function MapGuide() {
           conversationHistory: messages.slice(-10),
           userContext: {
             isLoggedIn: !!user,
+            userName: user?.name,
             userLevel: user?.role ?? 1,
+            fcfRank: user?.fcfRank,
             territoryId: user?.territoryId,
             districtId: user?.districtId,
-            outpostId: user?.outpostId
+            outpostId: user?.outpostId,
+            outpostNumber: user?.outpostNumber
           }
         })
       });
