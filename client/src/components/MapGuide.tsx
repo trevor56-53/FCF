@@ -159,30 +159,30 @@ export default function MapGuide() {
             </Button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-amber-50/50">
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-white">
             {messages.length === 0 && (
               <div className="text-center py-8">
                 <MapGuideIcon className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                <p className="text-gray-600 mb-2">Welcome, Frontiersman!</p>
-                <p className="text-sm text-gray-500">
+                <p className="text-black font-medium mb-2">Welcome, Frontiersman!</p>
+                <p className="text-sm text-black">
                   Ask me anything about FCF or this website. I can help you find pages, learn about territories, trails, and more!
                 </p>
                 <div className="mt-4 space-y-2">
                   <button 
                     onClick={() => setInput("Where can I find the Frontiersman requirements?")}
-                    className="block w-full text-left text-sm px-3 py-2 bg-white rounded-lg border border-amber-200 hover:border-amber-400 transition-colors"
+                    className="block w-full text-left text-sm px-3 py-2 bg-amber-50 text-black rounded-lg border border-amber-200 hover:border-amber-400 transition-colors"
                   >
                     Where can I find the Frontiersman requirements?
                   </button>
                   <button 
                     onClick={() => setInput("What territories are there?")}
-                    className="block w-full text-left text-sm px-3 py-2 bg-white rounded-lg border border-amber-200 hover:border-amber-400 transition-colors"
+                    className="block w-full text-left text-sm px-3 py-2 bg-amber-50 text-black rounded-lg border border-amber-200 hover:border-amber-400 transition-colors"
                   >
                     What territories are there?
                   </button>
                   <button 
                     onClick={() => setInput("How do I track my service hours?")}
-                    className="block w-full text-left text-sm px-3 py-2 bg-white rounded-lg border border-amber-200 hover:border-amber-400 transition-colors"
+                    className="block w-full text-left text-sm px-3 py-2 bg-amber-50 text-black rounded-lg border border-amber-200 hover:border-amber-400 transition-colors"
                   >
                     How do I track my service hours?
                   </button>
@@ -199,10 +199,10 @@ export default function MapGuide() {
                   className={`max-w-[85%] rounded-2xl px-4 py-2 ${
                     msg.role === 'user'
                       ? 'bg-amber-600 text-white rounded-br-sm'
-                      : 'bg-white border border-amber-200 text-gray-800 rounded-bl-sm'
+                      : 'bg-amber-50 border border-amber-200 text-black rounded-bl-sm'
                   }`}
                 >
-                  <p className="text-sm whitespace-pre-wrap">
+                  <p className="text-sm whitespace-pre-wrap text-black">
                     {msg.role === 'assistant' ? renderMessage(msg.content) : msg.content}
                   </p>
                 </div>
