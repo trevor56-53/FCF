@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { X, Send, Loader2, Flame } from "lucide-react";
 import { useLocation } from "wouter";
+import mapGuideBg from "@/assets/images/map-guide-bg.jpg";
 
 interface Message {
   role: 'user' | 'assistant';
@@ -139,13 +140,20 @@ export default function MapGuide() {
       </button>
 
       {isOpen && (
-        <div className="fixed bottom-6 right-6 z-50 w-96 max-w-[calc(100vw-3rem)] h-[500px] max-h-[calc(100vh-6rem)] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-amber-200">
-          <div className="bg-gradient-to-r from-amber-600 to-orange-600 p-4 flex items-center justify-between">
+        <div 
+          className="fixed bottom-6 right-6 z-50 w-96 max-w-[calc(100vw-3rem)] h-[500px] max-h-[calc(100vh-6rem)] rounded-2xl shadow-2xl flex flex-col overflow-hidden border-2 border-amber-400"
+          style={{
+            backgroundImage: `url(${mapGuideBg})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center'
+          }}
+        >
+          <div className="bg-black/60 backdrop-blur-sm p-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <MapGuideIcon className="w-10 h-10" />
               <div>
                 <h3 className="font-bold text-white">Map Guide</h3>
-                <p className="text-xs text-amber-100">Your FCF Navigator</p>
+                <p className="text-xs text-amber-200">Your FCF Navigator</p>
               </div>
             </div>
             <Button
@@ -159,30 +167,30 @@ export default function MapGuide() {
             </Button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-white">
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-black/50 backdrop-blur-sm">
             {messages.length === 0 && (
               <div className="text-center py-8">
                 <MapGuideIcon className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                <p className="text-black font-medium mb-2">Welcome, Frontiersman!</p>
-                <p className="text-sm text-black">
+                <p className="text-white font-medium mb-2">Welcome, Frontiersman!</p>
+                <p className="text-sm text-amber-100">
                   Ask me anything about FCF or this website. I can help you find pages, learn about territories, trails, and more!
                 </p>
                 <div className="mt-4 space-y-2">
                   <button 
                     onClick={() => setInput("Where can I find the Frontiersman requirements?")}
-                    className="block w-full text-left text-sm px-3 py-2 bg-amber-50 text-black rounded-lg border border-amber-200 hover:border-amber-400 transition-colors"
+                    className="block w-full text-left text-sm px-3 py-2 bg-white/90 text-black rounded-lg border border-amber-300 hover:border-amber-500 hover:bg-white transition-colors"
                   >
                     Where can I find the Frontiersman requirements?
                   </button>
                   <button 
                     onClick={() => setInput("What territories are there?")}
-                    className="block w-full text-left text-sm px-3 py-2 bg-amber-50 text-black rounded-lg border border-amber-200 hover:border-amber-400 transition-colors"
+                    className="block w-full text-left text-sm px-3 py-2 bg-white/90 text-black rounded-lg border border-amber-300 hover:border-amber-500 hover:bg-white transition-colors"
                   >
                     What territories are there?
                   </button>
                   <button 
                     onClick={() => setInput("How do I track my service hours?")}
-                    className="block w-full text-left text-sm px-3 py-2 bg-amber-50 text-black rounded-lg border border-amber-200 hover:border-amber-400 transition-colors"
+                    className="block w-full text-left text-sm px-3 py-2 bg-white/90 text-black rounded-lg border border-amber-300 hover:border-amber-500 hover:bg-white transition-colors"
                   >
                     How do I track my service hours?
                   </button>
@@ -199,10 +207,10 @@ export default function MapGuide() {
                   className={`max-w-[85%] rounded-2xl px-4 py-2 ${
                     msg.role === 'user'
                       ? 'bg-amber-600 text-white rounded-br-sm'
-                      : 'bg-amber-50 border border-amber-200 text-black rounded-bl-sm'
+                      : 'bg-white/95 border border-amber-300 text-black rounded-bl-sm'
                   }`}
                 >
-                  <p className="text-sm whitespace-pre-wrap text-black">
+                  <p className={`text-sm whitespace-pre-wrap ${msg.role === 'user' ? 'text-white' : 'text-black'}`}>
                     {msg.role === 'assistant' ? renderMessage(msg.content) : msg.content}
                   </p>
                 </div>
@@ -220,7 +228,7 @@ export default function MapGuide() {
             <div ref={messagesEndRef} />
           </div>
 
-          <form onSubmit={handleSubmit} className="p-3 bg-white border-t border-amber-200">
+          <form onSubmit={handleSubmit} className="p-3 bg-black/60 backdrop-blur-sm border-t border-amber-400">
             <div className="flex gap-2">
               <Input
                 ref={inputRef}
