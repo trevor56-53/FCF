@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { X, Send, Loader2, Flame } from "lucide-react";
 import { useLocation } from "wouter";
+import { useAuth } from "@/hooks/use-auth";
 import mapGuideBg from "@/assets/images/map-guide-bg.jpg";
 import mapGuideIcon from "@/assets/images/map-guide-icon.png";
 
@@ -59,6 +60,7 @@ export default function MapGuide() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [, navigate] = useLocation();
+  const { user } = useAuth();
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -83,9 +85,17 @@ export default function MapGuide() {
       const res = await fetch('/api/map-guide', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
           message: userMessage,
-          conversationHistory: messages.slice(-10)
+          conversationHistory: messages.slice(-10),
+          userContext: {
+            isLoggedIn: !!user,
+            userLevel: user?.role ?? 1,
+            territoryId: user?.territoryId,
+            districtId: user?.districtId,
+            outpostId: user?.outpostId
+          }
         })
       });
 

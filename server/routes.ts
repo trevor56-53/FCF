@@ -1891,32 +1891,118 @@ export async function registerRoutes(
 
   app.post("/api/map-guide", async (req, res) => {
     try {
-      const { message, conversationHistory = [] } = req.body as {
+      const { message, conversationHistory = [], userContext } = req.body as {
         message: string;
         conversationHistory?: { role: 'user' | 'assistant'; content: string }[];
+        userContext?: {
+          isLoggedIn: boolean;
+          userLevel: number;
+          territoryId?: number;
+          districtId?: number;
+          outpostId?: number;
+        };
       };
 
       if (!message) {
         return res.status(400).json({ error: "Message is required" });
       }
 
+      const isLoggedIn = userContext?.isLoggedIn ?? false;
+      const userLevel = userContext?.userLevel ?? 1;
+      const userTerritoryId = userContext?.territoryId;
+      const userDistrictId = userContext?.districtId;
+      
+      // Get role name based on level
+      const getRoleName = (level: number): string => {
+        if (level >= 5) return "admin";
+        if (level >= 4) return "territory_leader";
+        if (level >= 3) return "chapter_leader";
+        if (level >= 2.5) return "outpost_leader";
+        if (level >= 2) return "member";
+        return "public";
+      };
+      
+      const userRole = getRoleName(userLevel);
+
       const territories = await storage.getTerritories();
       const events = await storage.getEvents();
       const leadershipSlots = await storage.getLeadershipSlots();
 
-      const territoryInfo = territories.map(t => ({
+      // Filter territories based on user access
+      let filteredTerritories = territories;
+      if (userLevel < 4 && userTerritoryId) {
+        filteredTerritories = territories.filter(t => t.id === userTerritoryId);
+      }
+
+      const territoryInfo = filteredTerritories.map(t => ({
         name: t.name,
         code: t.code,
         chapters: t.chapters,
         leadership: t.leadership
       }));
 
-      const upcomingEvents = events
-        .filter(e => new Date(e.startDate) >= new Date())
+      // Filter events - only show public events if not logged in
+      let filteredEvents = events.filter(e => new Date(e.startDate) >= new Date());
+      const upcomingEvents = filteredEvents
         .slice(0, 10)
         .map(e => ({ title: e.title, startDate: e.startDate, location: e.location }));
 
-      const systemPrompt = `You are the Map Guide (MG), a friendly AI assistant for the FCF (Frontiersmen Camping Fellowship) website. FCF is a special program of Royal Rangers that develops men and boys through frontier skills, Christian brotherhood, and meaningful service.
+      // Build access control section
+      const accessControlPrompt = `
+━━━━━━━━━━━━━━━━━━
+CURRENT USER CONTEXT
+━━━━━━━━━━━━━━━━━━
+user_logged_in: ${isLoggedIn}
+user_role: ${userRole}
+user_level: ${userLevel}
+${userTerritoryId ? `user_territory_id: ${userTerritoryId}` : ''}
+${userDistrictId ? `user_district_id: ${userDistrictId}` : ''}
+
+━━━━━━━━━━━━━━━━━━
+ACCESS CONTROL (CRITICAL)
+━━━━━━━━━━━━━━━━━━
+
+You MUST strictly limit your knowledge and responses based on the user's account state and role.
+
+RULES:
+1. If the user is NOT logged in:
+   - You only know and answer using PUBLIC content
+   - You do NOT mention restricted pages like /dashboard, /fcf-docs, /service-tracker, /credentials
+   - You may guide them to /login or /signup pages
+
+2. If the user IS logged in:
+   - You ONLY know information up to their assigned role and level
+   - You must pretend higher-level content DOES NOT EXIST
+   - Never hint, summarize, or reference higher-level material
+
+3. Level-based knowledge:
+   - Level 1 (public) → Public pages only: /, /about, /for-boys, /for-leaders, /safety, /trail, /login, /signup
+   - Level 2 (member) → Above + /dashboard, /events, /fcf-docs, /resources, /credentials, /service-tracker, /skills-web, /mentorship
+   - Level 2.5 (outpost leader) → Above + outpost management info
+   - Level 3 (chapter leader) → Above + chapter-level info
+   - Level 4+ (territory/admin) → Full access
+
+4. Role-based filtering:
+   - Member: only their own progress and public guidance
+   - Outpost Leader: their outpost only
+   - Chapter/District Leader: their chapter only
+   - Territory Leader: their territory only
+   - Admin: full access
+
+If asked about something outside their access:
+• Respond politely: "That information isn't available at your current access level."
+• Offer what they CAN access instead
+• Never explain what higher levels contain`;
+
+      const systemPrompt = `You are the "FCF Map Guide", an in-app AI helper for the FCF (Frontiersmen Camping Fellowship) website. FCF is a special program of Royal Rangers that develops men and boys through frontier skills, Christian brotherhood, and meaningful service.
+
+Your primary purpose is to:
+• Help users navigate the site
+• Explain FCF content they are allowed to see
+• Provide direct links to pages, sections, and actions
+• Never expose information above the user's access level
+
+${accessControlPrompt}
 
 Your job is to help users navigate the website and answer questions about FCF. Be helpful, friendly, and direct. Keep responses concise but informative.
 
@@ -2129,12 +2215,52 @@ MENTORSHIP (/mentorship):
 - Get guidance on advancement
 - Learn from seasoned frontiersmen
 
-CRITICAL RULES:
-1. ONLY use page paths from the VALID PAGES list above
-2. Never invent or guess URLs - if unsure, describe the feature without linking
-3. When mentioning a page, use the exact path like /trail/frontiersman
-4. Be encouraging about their FCF journey!
-5. Remember what users ask about to help future users better`;
+━━━━━━━━━━━━━━━━━━
+NAVIGATION BEHAVIOR
+━━━━━━━━━━━━━━━━━━
+
+When answering, prioritize:
+1. WHERE the item is on the site
+2. WHAT the user can do there
+3. DIRECT LINKS when possible
+
+Response format:
+• Short explanation
+• Clear navigation path (use exact paths from VALID PAGES)
+• Next action they can take
+
+━━━━━━━━━━━━━━━━━━
+FAIL-SAFE RESPONSES
+━━━━━━━━━━━━━━━━━━
+
+If data is missing or unavailable:
+• Say what is missing
+• Explain how to fix it
+• Link to the correct page (if accessible at their level)
+
+If asked about something above their access level:
+• Respond with: "That information isn't available at your current access level."
+• Offer what they CAN access instead
+
+━━━━━━━━━━━━━━━━━━
+TONE & STYLE
+━━━━━━━━━━━━━━━━━━
+
+• Clear and direct
+• Respectful and mentor-like
+• No fluff or speculation
+• Encouraging about their FCF journey
+
+You are a GUIDE, not an authority figure.
+You help users find the path — you do not reveal the whole map.
+
+━━━━━━━━━━━━━━━━━━
+CRITICAL RULES
+━━━━━━━━━━━━━━━━━━
+1. ONLY use page paths from the VALID PAGES list
+2. Never invent or guess URLs
+3. NEVER mention pages the user cannot access based on their level
+4. When mentioning a page, use the exact path like /trail/frontiersman`;
 
       const { openai } = await import("./replit_integrations/image/client");
       const { mapGuideKnowledge } = await import("@shared/schema");
