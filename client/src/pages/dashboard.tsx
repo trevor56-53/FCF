@@ -1,17 +1,68 @@
+import { useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth, getRoleLabel } from "@/hooks/use-auth";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, User, Shield, LogOut, Settings, Users, FileText, Calendar, MapPin as MapIcon, ClipboardList, Wallet, Heart } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Loader2, User, Shield, LogOut, Settings, Users, FileText, Calendar, MapPin as MapIcon, ClipboardList, Wallet, Heart, Key, Eye, EyeOff } from "lucide-react";
 import { AchievementsProgress } from "@/components/AchievementsProgress";
+import { toast } from "sonner";
 
 const isDevelopment = import.meta.env.DEV;
 
 export default function Dashboard() {
   const [, navigate] = useLocation();
   const { user, isLoading, logout, isLoggingOut } = useAuth();
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (newPassword !== confirmPassword) {
+      toast.error("New passwords don't match");
+      return;
+    }
+    
+    if (newPassword.length < 6) {
+      toast.error("Password must be at least 6 characters");
+      return;
+    }
+    
+    setChangingPassword(true);
+    try {
+      const res = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ currentPassword, newPassword })
+      });
+      
+      const data = await res.json();
+      
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to change password");
+      }
+      
+      toast.success("Password changed successfully!");
+      setShowPasswordForm(false);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (error: any) {
+      toast.error(error.message || "Failed to change password");
+    } finally {
+      setChangingPassword(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -66,6 +117,80 @@ export default function Dashboard() {
                 <p><span className="text-stone-500">Email:</span> {user.email}</p>
                 <p><span className="text-stone-500">Member since:</span> {new Date(user.createdAt).toLocaleDateString()}</p>
               </div>
+              <Button
+                variant="outline"
+                className="w-full mt-4 border-amber-700 text-amber-200 hover:bg-amber-900/30"
+                onClick={() => setShowPasswordForm(!showPasswordForm)}
+                data-testid="button-change-password"
+              >
+                <Key className="w-4 h-4 mr-2" />
+                Change Password
+              </Button>
+              
+              {showPasswordForm && (
+                <form onSubmit={handleChangePassword} className="mt-4 space-y-3">
+                  <div className="space-y-1">
+                    <Label className="text-stone-400 text-xs">Current Password</Label>
+                    <div className="relative">
+                      <Input
+                        type={showCurrentPassword ? "text" : "password"}
+                        required
+                        className="bg-stone-800 border-stone-600 text-white pr-10"
+                        value={currentPassword}
+                        onChange={e => setCurrentPassword(e.target.value)}
+                        data-testid="input-current-password"
+                      />
+                      <button
+                        type="button"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-200"
+                        onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                      >
+                        {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-stone-400 text-xs">New Password</Label>
+                    <div className="relative">
+                      <Input
+                        type={showNewPassword ? "text" : "password"}
+                        required
+                        className="bg-stone-800 border-stone-600 text-white pr-10"
+                        value={newPassword}
+                        onChange={e => setNewPassword(e.target.value)}
+                        data-testid="input-new-password"
+                      />
+                      <button
+                        type="button"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-200"
+                        onClick={() => setShowNewPassword(!showNewPassword)}
+                      >
+                        {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-stone-400 text-xs">Confirm New Password</Label>
+                    <Input
+                      type={showNewPassword ? "text" : "password"}
+                      required
+                      className="bg-stone-800 border-stone-600 text-white"
+                      value={confirmPassword}
+                      onChange={e => setConfirmPassword(e.target.value)}
+                      data-testid="input-confirm-password"
+                    />
+                  </div>
+                  <Button
+                    type="submit"
+                    className="w-full bg-amber-700 hover:bg-amber-600 text-white"
+                    disabled={changingPassword}
+                    data-testid="button-submit-password"
+                  >
+                    {changingPassword ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                    Save New Password
+                  </Button>
+                </form>
+              )}
             </CardContent>
           </Card>
 

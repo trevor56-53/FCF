@@ -422,6 +422,51 @@ export async function registerRoutes(
     res.json({ user: omitPassword(req.user) });
   });
 
+  // Change password for logged-in user
+  app.post("/api/auth/change-password", async (req, res) => {
+    if (!req.user) {
+      return res.status(401).json({ error: "Not logged in" });
+    }
+    
+    const { currentPassword, newPassword } = req.body;
+    
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ error: "Current and new password are required" });
+    }
+    
+    if (newPassword.length < 6) {
+      return res.status(400).json({ error: "New password must be at least 6 characters" });
+    }
+    
+    try {
+      // Verify current password
+      const user = await storage.getUserByEmail(req.user.email);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      const validPassword = await bcrypt.compare(currentPassword, user.password);
+      if (!validPassword) {
+        return res.status(400).json({ error: "Current password is incorrect" });
+      }
+      
+      // Hash and save new password
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      await storage.updateUserPassword(user.id, hashedPassword);
+      
+      await storage.createAuditLog({
+        actorUserId: user.id,
+        actionType: "password_changed",
+        targetUserId: user.id
+      });
+      
+      res.json({ success: true, message: "Password changed successfully" });
+    } catch (error) {
+      console.error("Change password error:", error);
+      res.status(500).json({ error: "Failed to change password" });
+    }
+  });
+
   app.post("/api/auth/backdoor", async (req, res) => {
     try {
       // Try to find super admin by email first, then by role
