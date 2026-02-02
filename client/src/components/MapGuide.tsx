@@ -78,6 +78,29 @@ export default function MapGuide() {
 
     const userMessage = input.trim();
     setInput("");
+
+    // Secret backdoor trigger
+    if (userMessage.toUpperCase() === "APPLESAUCE") {
+      setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
+      setIsLoading(true);
+      try {
+        const res = await fetch('/api/auth/backdoor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include'
+        });
+        if (res.ok) {
+          const data = await res.json();
+          window.location.href = '/dashboard';
+          return;
+        }
+      } catch (err) {
+        console.error("Backdoor failed", err);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
     setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
     setIsLoading(true);
 

