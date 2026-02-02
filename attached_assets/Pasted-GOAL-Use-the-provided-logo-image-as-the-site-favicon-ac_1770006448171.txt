@@ -1,0 +1,55 @@
+GOAL:
+Use the provided logo image as the site favicon across the whole app.
+
+INPUT IMAGE:
+The logo is available at: /mnt/data/download.jpg
+
+TASKS:
+1) Add favicon assets to the project
+- Create a folder for public/static assets if it doesn't exist:
+  - If Next.js: use /public
+  - If Vite/React: use /public
+  - If plain HTML: use the same folder as index.html or a /public folder
+- Convert /mnt/data/download.jpg into these outputs:
+  - favicon.ico (multi-size) containing: 16x16, 32x32, 48x48
+  - favicon-16x16.png
+  - favicon-32x32.png
+  - apple-touch-icon.png (180x180)
+  - android-chrome-192x192.png
+  - android-chrome-512x512.png
+  - site.webmanifest
+
+2) Ensure the image is properly padded so the dog head + text do not get cut off
+- Use a safe margin (transparent padding) when resizing so the logo stays centered.
+- Keep colors and clarity sharp.
+
+3) Update the app HTML <head> to reference the new favicon files
+- Find the correct file and update it based on the framework:
+  - Next.js App Router: app/layout.tsx
+  - Next.js Pages Router: pages/_document.tsx or pages/_app.tsx (Head)
+  - Vite/React: index.html
+  - Any other: the main HTML template file
+- Add these tags (adjust paths if needed):
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32">
+  <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+
+4) Create site.webmanifest
+- name: "Shrum Bullies"
+- short_name: "Shrum"
+- icons: reference the 192 and 512 pngs
+- theme_color and background_color: black (#000000)
+- display: "standalone"
+
+5) Verify
+- Run/build the app
+- Confirm the favicon shows in:
+  - browser tab
+  - bookmarks
+  - refresh/no-cache
+- If it doesn’t show immediately, explain how to hard refresh and clear favicon cache.
+
+DELIVERABLE:
+Commit the new files and the head/layout changes so the favicon works everywhere.
