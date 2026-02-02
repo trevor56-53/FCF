@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { X, Send, Loader2, Flame } from "lucide-react";
 import { useLocation } from "wouter";
 import mapGuideBg from "@/assets/images/map-guide-bg.jpg";
+import mapGuideIcon from "@/assets/images/map-guide-icon.png";
 
 interface Message {
   role: 'user' | 'assistant';
@@ -132,11 +133,11 @@ export default function MapGuide() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-50 w-16 h-16 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+        className="fixed bottom-6 right-6 z-50 w-20 h-20 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 overflow-hidden"
         aria-label="Open Map Guide"
         data-testid="button-open-map-guide"
       >
-        <MapGuideIcon className="w-full h-full" />
+        <img src={mapGuideIcon} alt="Map Guide" className="w-full h-full object-cover" />
       </button>
 
       {isOpen && (
