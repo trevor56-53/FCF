@@ -2057,17 +2057,106 @@ FCF TERMINOLOGY:
 - Buckskin: Second level of FCF advancement
 - Wilderness: Third/highest level of FCF advancement
 - Trappers Brigade: A service organization for advanced FCF members
+- Scout: Young member learning frontier skills
+- Frontiersman Medal: Award for completing Frontiersman Trail
+- Buckskin Medal: Award for completing Buckskin Trail
+- Wilderness Medal: Award for completing Wilderness Trail
+
+SITE FEATURES IN DETAIL:
+
+HOME PAGE (/):
+- Welcome section with FCF mission
+- Quick links to main areas
+- Recent news and announcements
+
+FOR BOYS (/for-boys):
+- What is FCF and why join
+- Adventure and skill building opportunities
+- How to get started
+
+FOR LEADERS (/for-leaders):
+- How to start FCF in your outpost
+- Leader training resources
+- Chapter connection information
+
+TRAIL SYSTEM:
+- Frontiersman Trail (/trail/frontiersman): First advancement level with requirements in frontier skills, Christian service, and FCF knowledge
+- Buckskin Trail (/trail/buckskin): Second level requiring deeper skills and leadership
+- Wilderness Trail (/trail/wilderness): Highest level for master frontiersmen
+
+SKILL TRAILS (/resources):
+16 individual skill trails with 15 points each:
+- Tribesman: Native American culture and skills
+- Rifleman: Marksmanship and firearm safety
+- Scrivener: Reading, writing, and record keeping
+- Preacher: Spiritual leadership and devotions
+- Trekker: Hiking and wilderness travel
+- Tradesman: Bartering and frontier commerce
+- Soldier: Military history and discipline
+- Skinner: Leather working and tanning
+- Carpenter: Woodworking and construction
+- Musician: Frontier music and instruments
+- Knifeman: Blade safety and throwing
+- Hunter: Tracking and hunting skills
+- Hawkman: Bird watching and falconry
+- Cook: Outdoor cooking and fire starting
+- Blacksmith: Metalworking and forging
+- Archer: Bow skills and arrow making
+
+SKILLS WEB (/skills-web):
+- Interactive constellation-style skill tracker
+- Visual progress tracking
+- Shared requirements across multiple skills
+
+CREDENTIALS WALLET (/credentials):
+- Store membership cards and certificates
+- Take photos with camera
+- AI automatically reads card information
+- No manual data entry needed
+
+SERVICE TRACKER (/service-tracker):
+- Log Trappers Brigade service hours
+- Track community service projects
+- Progress toward service requirements
+
+EVENTS (/events):
+- Upcoming FCF events and rendezvous
+- Event registration links
+- Location and date information
+
+MENTORSHIP (/mentorship):
+- Connect with experienced FCF members
+- Get guidance on advancement
+- Learn from seasoned frontiersmen
 
 CRITICAL RULES:
 1. ONLY use page paths from the VALID PAGES list above
 2. Never invent or guess URLs - if unsure, describe the feature without linking
 3. When mentioning a page, use the exact path like /trail/frontiersman
-4. Be encouraging about their FCF journey!`;
+4. Be encouraging about their FCF journey!
+5. Remember what users ask about to help future users better`;
 
       const { openai } = await import("./replit_integrations/image/client");
+      const { mapGuideKnowledge } = await import("@shared/schema");
+      const { db } = await import("./db");
+      const { desc, sql: sqlFn } = await import("drizzle-orm");
+
+      // Get past learned Q&A to include as context
+      let learnedContext = "";
+      try {
+        const pastKnowledge = await db.select().from(mapGuideKnowledge).orderBy(desc(mapGuideKnowledge.helpfulCount)).limit(10);
+        if (pastKnowledge.length > 0) {
+          learnedContext = "\n\nFREQUENTLY ASKED QUESTIONS FROM PAST USERS:\n" + 
+            pastKnowledge.map(k => `Q: ${k.question}\nA: ${k.answer}`).join("\n\n");
+        }
+      } catch (e) {
+        // Table might not exist yet
+      }
+
+      const fullPrompt = systemPrompt + learnedContext;
 
       const messages: { role: 'system' | 'user' | 'assistant'; content: string }[] = [
-        { role: 'system', content: systemPrompt },
+        { role: 'system', content: fullPrompt },
         ...conversationHistory.slice(-10),
         { role: 'user', content: message }
       ];
@@ -2080,6 +2169,17 @@ CRITICAL RULES:
       });
 
       const reply = response.choices[0]?.message?.content || "I'm sorry, I couldn't process that. Please try again.";
+
+      // Save this Q&A for learning (async, don't wait)
+      try {
+        await db.insert(mapGuideKnowledge).values({
+          question: message,
+          answer: reply,
+          category: "general"
+        });
+      } catch (e) {
+        // Ignore save errors
+      }
 
       res.json({ reply });
 

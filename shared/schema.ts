@@ -530,3 +530,21 @@ export type AiMessage = typeof aiMessages.$inferSelect;
 // Export aliases for compatibility with chat integration
 export { aiConversations as conversations };
 export { aiMessages as chatMessages };
+
+// Map Guide learning system
+export const mapGuideKnowledge = pgTable("map_guide_knowledge", {
+  id: serial("id").primaryKey(),
+  question: text("question").notNull(),
+  answer: text("answer").notNull(),
+  category: text("category"),
+  helpfulCount: integer("helpful_count").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertMapGuideKnowledgeSchema = createInsertSchema(mapGuideKnowledge).omit({
+  id: true,
+  createdAt: true,
+  helpfulCount: true,
+});
+export type InsertMapGuideKnowledge = z.infer<typeof insertMapGuideKnowledgeSchema>;
+export type MapGuideKnowledge = typeof mapGuideKnowledge.$inferSelect;
