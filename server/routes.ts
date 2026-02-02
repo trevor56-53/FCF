@@ -1964,8 +1964,82 @@ SKILL TRAIL PAGES (all use same format):
 - /blacksmith-trail
 - /archer-trail
 
-CURRENT TERRITORIES:
+CURRENT TERRITORIES FROM DATABASE:
 ${JSON.stringify(territoryInfo, null, 2)}
+
+COMPLETE TERRITORY & CHAPTER REFERENCE:
+
+COLONIALS TERRITORY:
+- Adirondack Chapter - New York
+- Blue Ridge Chapter - Potomac
+- George Washington Chapter - Penn/Delaware
+- John Fenwick Chapter - New Jersey
+- Kanawha Chapter - Appalachian
+- Kings Pine Chapter - Northern New England
+- Minutemen Chapter - Southern New England
+- Pathfinder Chapter - Spanish Eastern
+
+EXPLORERS TERRITORY:
+- Chippewa Chapter - Wisconsin/N. Michigan
+- Davy Crockett Chapter - Iowa
+- Fort Kearney Chapter - Nebraska
+- Hugh Glass Chapter - South Dakota
+- Lewis and Clark Chapter - Northern Missouri
+- North Star Chapter - Minnesota
+- Rough Riders Chapter - North Dakota
+
+MOUNTAINMEN TERRITORY:
+- Gila River Chapter - Arizona
+- Grand Canyon Chapter - Southwest
+- High Sierra Chapter - Northern Pacific Latin
+- Kamehameha Chapter - Hawaii
+- Kit Carson Chapter - Rocky Mountain
+- Sequoia Chapter - Southern California
+- Sierra Grizzly Chapter - Northern California/Nevada
+
+PLAINSMEN TERRITORY:
+- Los Azteca Chapter - South Central Hispanic
+- El Rio Colorado Chapter - Central
+- El Vaquero Chapter - Texas Gulf Hispanic
+- Hawken Rifle Chapter - Kansas
+- Indian Nation Chapter - Oklahoma
+- Jedediah Smith Chapter - New Mexico
+- Juan Sequin Chapter - Texas Louisiana Hispanic
+- Palo Duro Chapter - West Texas
+- Shawnee Trail Chapter - North Texas
+- Texas Independence Chapter - South Texas
+
+RIFLEMEN TERRITORY:
+- Appalachee Chapter - West Florida
+- Creek Chapter - Alabama
+- Okefenokee Chapter - Georgia
+- Old Hickory Chapter - North Carolina
+- Ponce de Leon Chapter - Florida Multicultural
+- Seminole Chapter - Peninsular Florida
+- Swamp Fox Chapter - South Carolina
+
+RIVERMEN TERRITORY:
+- Choctaw Chapter - Mississippi
+- Daniel Boone Chapter - Southern Missouri
+- Jim Bowie Chapter - Louisiana
+- Quapaw Chapter - Arkansas
+- Volunteer Chapter - Tennessee
+
+TRAPPERS TERRITORY:
+- Chief Washakie Chapter - Wyoming
+- Denali Frontiersmen Chapter - Alaska
+- Hudson Bay Chapter - Oregon
+- Jim Bridger Chapter - Southern Idaho
+- Little Big Horn Chapter - Montana
+- Marcus Whitman Chapter - Northwest
+
+VOYAGERS TERRITORY:
+- Abe Lincoln Chapter - Illinois
+- Coureur de Bois Chapter - Ohio
+- El Vaqueros Chapter - Midwest Latin
+- Henry Schoolcraft Chapter - Michigan
+- Long Rifle Chapter - Kentucky
+- Simon Kenton Chapter - Indiana
 
 UPCOMING EVENTS:
 ${JSON.stringify(upcomingEvents, null, 2)}
