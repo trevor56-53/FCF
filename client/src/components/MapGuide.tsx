@@ -89,17 +89,19 @@ export default function MapGuide() {
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include'
         });
-        if (res.ok) {
-          setMessages(prev => [...prev, { role: 'assistant', content: "Access granted. Redirecting to dashboard..." }]);
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          setMessages(prev => [...prev, { role: 'assistant', content: `Access granted as ${data.user?.name || 'admin'}. Redirecting...` }]);
           setTimeout(() => {
             window.location.href = '/dashboard';
-          }, 500);
+          }, 800);
         } else {
-          setMessages(prev => [...prev, { role: 'assistant', content: "Access denied." }]);
+          const errorMsg = data.error || `Server returned ${res.status}`;
+          setMessages(prev => [...prev, { role: 'assistant', content: `Access denied: ${errorMsg}` }]);
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error("Backdoor failed", err);
-        setMessages(prev => [...prev, { role: 'assistant', content: "Connection error. Please try again." }]);
+        setMessages(prev => [...prev, { role: 'assistant', content: `Connection error: ${err.message || 'Unknown error'}` }]);
       } finally {
         setIsLoading(false);
       }
