@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { canAccess, ROLE_NAMES, ROLE_LEVELS } from "@shared/permissions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import MapGuide from "@/components/MapGuide";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -318,6 +319,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           © {new Date().getFullYear()} Frontiersmen Camping Fellowship. All rights reserved.
         </div>
       </footer>
+      <MapGuide />
     </div>
   );
 }

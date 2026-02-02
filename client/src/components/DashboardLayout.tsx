@@ -23,6 +23,7 @@ import {
   UserCog,
 } from "lucide-react";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
+import MapGuide from "@/components/MapGuide";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -304,6 +305,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       >
         {children}
       </main>
+      <MapGuide />
     </div>
   );
 }

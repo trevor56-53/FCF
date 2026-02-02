@@ -1889,6 +1889,112 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/map-guide", async (req, res) => {
+    try {
+      const { message, conversationHistory = [] } = req.body as {
+        message: string;
+        conversationHistory?: { role: 'user' | 'assistant'; content: string }[];
+      };
+
+      if (!message) {
+        return res.status(400).json({ error: "Message is required" });
+      }
+
+      const territories = await storage.getTerritories();
+      const events = await storage.getEvents();
+      const leadershipSlots = await storage.getLeadershipSlots();
+
+      const territoryInfo = territories.map(t => ({
+        name: t.name,
+        code: t.code,
+        chapters: t.chapters,
+        leadership: t.leadership
+      }));
+
+      const upcomingEvents = events
+        .filter(e => new Date(e.startDate) >= new Date())
+        .slice(0, 10)
+        .map(e => ({ title: e.title, startDate: e.startDate, location: e.location }));
+
+      const systemPrompt = `You are the Map Guide (MG), a friendly AI assistant for the FCF (Frontiersmen Camping Fellowship) website. FCF is a special program of Royal Rangers that develops men and boys through frontier skills, Christian brotherhood, and meaningful service.
+
+Your job is to help users navigate the website and answer questions about FCF. Be helpful, friendly, and direct. Keep responses concise but informative.
+
+WEBSITE NAVIGATION - Direct users to these pages:
+- Home: / - Main landing page
+- About FCF: /about - Learn about FCF history and mission
+- For Boys: /for-boys - Information for young members
+- For Leaders: /for-leaders - Resources for adult leaders
+- Safety: /safety - Safety guidelines and policies
+
+TRAILS & ADVANCEMENT:
+- Trail Overview: /trail - Main advancement page
+- Frontiersman Trail: /trail/frontiersman - First level requirements
+- Buckskin Trail: /trail/buckskin - Second level requirements  
+- Wilderness Trail: /trail/wilderness - Third level requirements
+- Skill Trails: /tribesman-trail, /rifleman-trail, /scrivener-trail, etc. - Individual skill progression
+- Skills Web: /skills-web - Interactive skill constellation tracker
+
+MEMBER FEATURES (requires login):
+- Dashboard: /dashboard - Personal member dashboard
+- Events: /events - Upcoming FCF events and registration
+- FCF Documents: /fcf-docs - Official documents, applications, workbooks
+- Service Tracker: /service-tracker - Log Trappers Brigade service hours
+- Credentials Wallet: /credentials - Store membership cards and certificates
+- Resources: /resources - Skill trails and member resources
+
+ORGANIZATION:
+- Leadership: /leadership - National and territory leadership
+- Chapters: /chapters - View territories and chapters on the map
+- Event Ideas: /event-ideas - Submit ideas for FCF events
+
+CURRENT TERRITORIES:
+${JSON.stringify(territoryInfo, null, 2)}
+
+UPCOMING EVENTS:
+${JSON.stringify(upcomingEvents, null, 2)}
+
+NATIONAL LEADERSHIP:
+${JSON.stringify(leadershipSlots.filter(s => s.level === 'national'), null, 2)}
+
+FCF TERMINOLOGY:
+- Trace: A local FCF outpost chapter
+- Rendezvous: An FCF gathering or event
+- Outpost: A Royal Rangers group
+- Chapter: A regional FCF organization within a territory
+- Territory: A large regional FCF organization covering multiple states
+- Frontiersman: First level of FCF advancement
+- Buckskin: Second level of FCF advancement
+- Wilderness: Third/highest level of FCF advancement
+- Trappers Brigade: A service organization for advanced FCF members
+
+If you don't know something specific, suggest checking the relevant page or contacting FCF leadership. Always be encouraging about their FCF journey!`;
+
+      const { openai } = await import("./replit_integrations/image/client");
+
+      const messages: { role: 'system' | 'user' | 'assistant'; content: string }[] = [
+        { role: 'system', content: systemPrompt },
+        ...conversationHistory.slice(-10),
+        { role: 'user', content: message }
+      ];
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages,
+        max_tokens: 500,
+        temperature: 0.7
+      });
+
+      const reply = response.choices[0]?.message?.content || "I'm sorry, I couldn't process that. Please try again.";
+
+      res.json({ reply });
+
+    } catch (error) {
+      console.error("Map Guide error:", error);
+      res.status(500).json({ error: "Failed to get response from Map Guide" });
+    }
+  });
+
   app.post("/api/event-ideas", requireRole(ROLE_LEVELS.MEMBER), async (req, res) => {
     try {
       const currentUser = req.user as User;
