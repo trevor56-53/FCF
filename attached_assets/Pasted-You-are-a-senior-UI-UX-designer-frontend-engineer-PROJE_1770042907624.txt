@@ -1,0 +1,97 @@
+You are a senior UI/UX designer + frontend engineer.
+
+PROJECT:
+FCF website “Map Guide” AI popup (chat-style modal). Current UI feels boxy, heavy, and cheesy. I want it to feel premium, rugged, and “forged / campfire counsel” — like a field journal at a council fire.
+
+GOAL:
+Refine the Map Guide popup UI and the response formatting so it looks cleaner, more modern, and less like a generic chatbot modal.
+
+HARD RULES:
+- Keep the amber/fire theme, but use it with discipline (accent only).
+- Remove the “white blog post” look.
+- Reduce boxiness: softer corners, lighter borders, less glow.
+- Reduce “marketing / AI” tone in responses: shorter, confident, mentor-like.
+- The UI must work well on mobile (iPhone) and desktop.
+
+DELIVERABLES:
+1) Update the Map Guide modal layout/styling (CSS + small HTML tweaks).
+2) Update the message formatting (how assistant answers render).
+3) Update the input bar (placeholder text, spacing, style).
+4) Provide final code changes (components + CSS) ready to paste into my project.
+
+UI CHANGES (DO THESE):
+A) Modal Container
+- Reduce border thickness by ~40% (1.5–2px).
+- Increase corner radius to 12–16px.
+- Reduce “glow everywhere”; keep glow subtle and mostly on the top edge or corners.
+- Add depth using shadow + background blur (glass/soot effect), not bright borders.
+- Add gentle internal padding and consistent spacing.
+
+B) Header
+- Simplify text: only show “Map Guide” as the main title.
+- If there is a subtitle like “Your FCF Navigator”, hide it by default (only show on first open or remove entirely).
+- Make MG icon slightly smaller; align with title cleanly.
+- Close button should be cleaner: smaller, closer to edge, subtle hover/focus state.
+- Header should feel calm, tool-like, not marketing.
+
+C) Assistant Response Card (BIG CHANGE)
+- Remove the large white rectangle style.
+- Use a dark parchment / soft charcoal background for responses:
+  - background: rgba(10–15–20, ~0.7–0.85) or a dark parchment tone
+  - subtle texture/noise optional at 5–8% opacity
+- White text, not black.
+- Limit line length and padding so it reads like a guide, not a blog.
+- Add a subtle fade-out at the bottom when content is scrollable (improves polish).
+
+D) Response Formatting (Tone + Structure)
+- Break answers into short sections and bullet steps, not long paragraphs.
+- Use icons or simple bullets (•) for steps.
+- Remove “AI filler” phrases:
+  - Avoid “typically”, “here’s how you can get started”, “if you’re interested”
+- Target voice: calm, confident, mentor-like.
+
+Example formatting template:
+Title line (optional):
+“Joining FCF”
+
+Then:
+One short sentence.
+Bullets:
+• Find a local outpost
+• Join events/activities
+• Start advancement with a mentor
+
+E) Input Bar
+- Replace placeholder text “Also” with:
+  “Ask about maps, events, or requirements…”
+- Round corners more than the modal (feels modern).
+- Use subtle border and focus ring in amber.
+- Send button should be a simple icon button with quiet hover effect (darken/brighten slightly, not big glow).
+
+F) Color Discipline
+- Amber/orange ONLY for accents:
+  - focus ring
+  - active button
+  - small highlights
+- Don’t use full bright orange as large background blocks.
+- Secondary accents should be 30–40% opacity.
+
+G) Micro-polish
+- Smooth transitions (150–220ms) for hover/focus/open.
+- Better spacing rhythm (8px grid).
+- Scrollbar minimal or hidden; add subtle scroll indicator.
+
+TECH NOTES:
+- Use CSS variables for theme colors.
+- Must support dark mode (default).
+- Do not add heavy libraries; keep it lightweight.
+
+OUTPUT FORMAT:
+1) Explain what you changed (short checklist).
+2) Provide the final updated code:
+   - Updated component markup (if needed)
+   - Updated CSS (or Tailwind classes if project uses Tailwind)
+   - Any helper functions for message formatting (markdown/structured rendering)
+3) Include “Before/After” summary in plain English.
+
+Start now and produce the final code changes.

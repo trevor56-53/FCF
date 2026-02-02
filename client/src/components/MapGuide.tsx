@@ -1,7 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { X, Send, Loader2, Flame } from "lucide-react";
+import { X, Send, Loader2 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import mapGuideBg from "@/assets/images/map-guide-bg.jpg";
@@ -22,29 +20,22 @@ function MapGuideIcon({ className = "" }: { className?: string }) {
             <stop offset="50%" stopColor="#ef4444" />
             <stop offset="100%" stopColor="#fbbf24" />
           </linearGradient>
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
-            <feMerge>
-              <feMergeNode in="coloredBlur"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
         </defs>
-        <circle cx="50" cy="50" r="45" fill="#1a1a2e" stroke="#fbbf24" strokeWidth="3"/>
+        <circle cx="50" cy="50" r="45" fill="#1a1512" stroke="#b45309" strokeWidth="2" opacity="0.9"/>
         <path 
-          d="M50 15 C55 25, 70 35, 70 55 C70 70, 60 80, 50 85 C40 80, 30 70, 30 55 C30 35, 45 25, 50 15"
+          d="M50 18 C55 26, 68 36, 68 53 C68 68, 59 77, 50 82 C41 77, 32 68, 32 53 C32 36, 45 26, 50 18"
           fill="url(#fireGradient)"
-          filter="url(#glow)"
+          opacity="0.9"
         >
           <animate attributeName="d" 
-            values="M50 15 C55 25, 70 35, 70 55 C70 70, 60 80, 50 85 C40 80, 30 70, 30 55 C30 35, 45 25, 50 15;
-                    M50 12 C58 24, 72 36, 72 54 C72 72, 61 82, 50 87 C39 82, 28 72, 28 54 C28 36, 42 24, 50 12;
-                    M50 15 C55 25, 70 35, 70 55 C70 70, 60 80, 50 85 C40 80, 30 70, 30 55 C30 35, 45 25, 50 15"
-            dur="2s" 
+            values="M50 18 C55 26, 68 36, 68 53 C68 68, 59 77, 50 82 C41 77, 32 68, 32 53 C32 36, 45 26, 50 18;
+                    M50 15 C57 25, 70 37, 70 52 C70 70, 60 80, 50 84 C40 80, 30 70, 30 52 C30 37, 43 25, 50 15;
+                    M50 18 C55 26, 68 36, 68 53 C68 68, 59 77, 50 82 C41 77, 32 68, 32 53 C32 36, 45 26, 50 18"
+            dur="2.5s" 
             repeatCount="indefinite"
           />
         </path>
-        <text x="50" y="62" textAnchor="middle" fill="white" fontSize="22" fontWeight="bold" fontFamily="serif">
+        <text x="50" y="60" textAnchor="middle" fill="white" fontSize="20" fontWeight="600" fontFamily="serif" opacity="0.95">
           MG
         </text>
       </svg>
@@ -68,7 +59,7 @@ export default function MapGuide() {
 
   useEffect(() => {
     if (isOpen && inputRef.current) {
-      inputRef.current.focus();
+      setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [isOpen]);
 
@@ -91,21 +82,19 @@ export default function MapGuide() {
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success) {
-          setMessages(prev => [...prev, { role: 'assistant', content: `Access granted as ${data.user?.name || 'admin'}. Redirecting...` }]);
+          setMessages(prev => [...prev, { role: 'assistant', content: `Access granted. Redirecting...` }]);
           setTimeout(() => {
             window.location.href = '/dashboard';
-          }, 800);
+          }, 600);
         } else {
-          const errorMsg = data.error || `Server returned ${res.status}`;
-          setMessages(prev => [...prev, { role: 'assistant', content: `Access denied: ${errorMsg}` }]);
+          setMessages(prev => [...prev, { role: 'assistant', content: `Access denied.` }]);
         }
       } catch (err: any) {
-        console.error("Backdoor failed", err);
-        setMessages(prev => [...prev, { role: 'assistant', content: `Connection error: ${err.message || 'Unknown error'}` }]);
+        setMessages(prev => [...prev, { role: 'assistant', content: `Connection error.` }]);
       } finally {
         setIsLoading(false);
       }
-      return; // Don't continue to normal chat flow
+      return;
     }
 
     setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
@@ -139,7 +128,7 @@ export default function MapGuide() {
     } catch (error) {
       setMessages(prev => [...prev, { 
         role: 'assistant', 
-        content: "Sorry, I'm having trouble connecting. Please try again in a moment." 
+        content: "Connection issue. Try again." 
       }]);
     } finally {
       setIsLoading(false);
@@ -162,7 +151,7 @@ export default function MapGuide() {
         {links[i] && (
           <button
             onClick={() => handleLinkClick(links[i])}
-            className="text-amber-600 hover:text-amber-700 underline font-medium"
+            className="text-amber-400 hover:text-amber-300 underline underline-offset-2 transition-colors duration-150"
             data-testid={`link-${links[i].replace(/\//g, '-')}`}
           >
             {links[i]}
@@ -174,102 +163,113 @@ export default function MapGuide() {
 
   return (
     <>
+      {/* Floating Button */}
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-50 w-20 h-20 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 overflow-hidden border-4 border-amber-600"
+        className="fixed bottom-5 right-5 z-50 w-16 h-16 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:ring-offset-2 focus:ring-offset-stone-900 overflow-hidden border-2 border-amber-700/80"
         aria-label="Open Map Guide"
         data-testid="button-open-map-guide"
       >
         <div className="relative w-full h-full">
           <img src={mapGuideIcon} alt="Map Guide" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-white text-2xl font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">MG</span>
+          <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+            <span className="text-white text-lg font-semibold drop-shadow-md">MG</span>
           </div>
         </div>
       </button>
 
+      {/* Modal */}
       {isOpen && (
         <div 
-          className="fixed bottom-6 right-6 z-50 w-96 max-w-[calc(100vw-3rem)] h-[500px] max-h-[calc(100vh-6rem)] rounded-2xl shadow-2xl flex flex-col overflow-hidden border-2 border-amber-400"
+          className="fixed bottom-5 right-5 z-50 w-[360px] max-w-[calc(100vw-2.5rem)] h-[480px] max-h-[calc(100vh-5rem)] flex flex-col overflow-hidden transition-all duration-200"
           style={{
-            backgroundImage: `url(${mapGuideBg})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center'
+            borderRadius: '16px',
+            border: '1.5px solid rgba(180, 83, 9, 0.4)',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+            background: `linear-gradient(to bottom, rgba(15, 12, 10, 0.95), rgba(20, 16, 12, 0.98))`,
           }}
         >
-          <div className="bg-black/60 backdrop-blur-sm p-4 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <MapGuideIcon className="w-10 h-10" />
-              <div>
-                <h3 className="font-bold text-white">Map Guide</h3>
-                <p className="text-xs text-amber-200">Your FCF Navigator</p>
-              </div>
+          {/* Background Image Layer */}
+          <div 
+            className="absolute inset-0 opacity-15 pointer-events-none"
+            style={{
+              backgroundImage: `url(${mapGuideBg})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              borderRadius: '16px',
+            }}
+          />
+
+          {/* Header */}
+          <div className="relative z-10 px-4 py-3 flex items-center justify-between border-b border-amber-900/30">
+            <div className="flex items-center gap-2.5">
+              <MapGuideIcon className="w-8 h-8" />
+              <h3 className="font-semibold text-stone-100 text-sm tracking-wide">Map Guide</h3>
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
+            <button
               onClick={() => setIsOpen(false)}
-              className="text-white hover:bg-white/20"
+              className="w-7 h-7 flex items-center justify-center rounded-md text-stone-400 hover:text-stone-200 hover:bg-stone-800/50 transition-colors duration-150"
               data-testid="button-close-map-guide"
             >
-              <X className="w-5 h-5" />
-            </Button>
+              <X className="w-4 h-4" />
+            </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-black/50 backdrop-blur-sm">
+          {/* Messages Area */}
+          <div className="relative z-10 flex-1 overflow-y-auto px-4 py-3 space-y-3 scrollbar-thin scrollbar-thumb-stone-700 scrollbar-track-transparent">
+            {/* Welcome State */}
             {messages.length === 0 && (
-              <div className="text-center py-8">
-                <MapGuideIcon className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                <p className="text-white font-medium mb-2">Welcome, Frontiersman!</p>
-                <p className="text-sm text-amber-100">
-                  Ask me anything about FCF or this website. I can help you find pages, learn about territories, trails, and more!
+              <div className="py-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <MapGuideIcon className="w-6 h-6 opacity-60" />
+                  <p className="text-stone-300 text-sm font-medium">Welcome, Frontiersman.</p>
+                </div>
+                <p className="text-stone-500 text-xs mb-4 leading-relaxed">
+                  Ask about trails, events, requirements, or navigation.
                 </p>
-                <div className="mt-4 space-y-2">
-                  <button 
-                    onClick={() => setInput("Where can I find the Frontiersman requirements?")}
-                    className="block w-full text-left text-sm px-3 py-2 bg-white/90 text-black rounded-lg border border-amber-300 hover:border-amber-500 hover:bg-white transition-colors"
-                  >
-                    Where can I find the Frontiersman requirements?
-                  </button>
-                  <button 
-                    onClick={() => setInput("What territories are there?")}
-                    className="block w-full text-left text-sm px-3 py-2 bg-white/90 text-black rounded-lg border border-amber-300 hover:border-amber-500 hover:bg-white transition-colors"
-                  >
-                    What territories are there?
-                  </button>
-                  <button 
-                    onClick={() => setInput("How do I track my service hours?")}
-                    className="block w-full text-left text-sm px-3 py-2 bg-white/90 text-black rounded-lg border border-amber-300 hover:border-amber-500 hover:bg-white transition-colors"
-                  >
-                    How do I track my service hours?
-                  </button>
+                <div className="space-y-2">
+                  {[
+                    "Where are the Frontiersman requirements?",
+                    "What territories exist?",
+                    "How do I track service hours?"
+                  ].map((q, i) => (
+                    <button 
+                      key={i}
+                      onClick={() => setInput(q)}
+                      className="block w-full text-left text-xs px-3 py-2.5 bg-stone-800/60 text-stone-300 rounded-lg border border-stone-700/50 hover:border-amber-700/40 hover:bg-stone-800/80 transition-all duration-150"
+                    >
+                      {q}
+                    </button>
+                  ))}
                 </div>
               </div>
             )}
 
+            {/* Messages */}
             {messages.map((msg, i) => (
               <div
                 key={i}
                 className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-4 py-2 ${
+                  className={`max-w-[88%] px-3 py-2 ${
                     msg.role === 'user'
-                      ? 'bg-amber-600 text-white rounded-br-sm'
-                      : 'bg-white/95 border border-amber-300 text-black rounded-bl-sm'
+                      ? 'bg-amber-700/80 text-white rounded-xl rounded-br-sm'
+                      : 'bg-stone-800/70 border border-stone-700/40 text-stone-200 rounded-xl rounded-bl-sm'
                   }`}
                 >
-                  <p className={`text-sm whitespace-pre-wrap ${msg.role === 'user' ? 'text-white' : 'text-black'}`}>
+                  <p className="text-[13px] leading-relaxed whitespace-pre-wrap">
                     {msg.role === 'assistant' ? renderMessage(msg.content) : msg.content}
                   </p>
                 </div>
               </div>
             ))}
 
+            {/* Loading */}
             {isLoading && (
               <div className="flex justify-start">
-                <div className="bg-white border border-amber-200 rounded-2xl rounded-bl-sm px-4 py-3">
-                  <Loader2 className="w-5 h-5 animate-spin text-amber-600" />
+                <div className="bg-stone-800/70 border border-stone-700/40 rounded-xl rounded-bl-sm px-3 py-2.5">
+                  <Loader2 className="w-4 h-4 animate-spin text-amber-500/70" />
                 </div>
               </div>
             )}
@@ -277,25 +277,29 @@ export default function MapGuide() {
             <div ref={messagesEndRef} />
           </div>
 
-          <form onSubmit={handleSubmit} className="p-3 bg-black/60 backdrop-blur-sm border-t border-amber-400">
+          {/* Scroll Fade */}
+          <div className="absolute bottom-14 left-0 right-0 h-6 bg-gradient-to-t from-stone-900/90 to-transparent pointer-events-none z-10" />
+
+          {/* Input */}
+          <form onSubmit={handleSubmit} className="relative z-10 px-3 py-3 border-t border-stone-800/50">
             <div className="flex gap-2">
-              <Input
+              <input
                 ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask me anything..."
-                className="flex-1 border-amber-300 focus:border-amber-500"
+                placeholder="Ask about maps, events, requirements…"
+                className="flex-1 bg-stone-800/60 border border-stone-700/50 rounded-xl px-3.5 py-2.5 text-sm text-stone-200 placeholder:text-stone-500 focus:outline-none focus:border-amber-700/60 focus:ring-1 focus:ring-amber-700/30 transition-all duration-150"
                 disabled={isLoading}
                 data-testid="input-map-guide-message"
               />
-              <Button
+              <button
                 type="submit"
                 disabled={isLoading || !input.trim()}
-                className="bg-amber-600 hover:bg-amber-700"
+                className="w-10 h-10 flex items-center justify-center bg-amber-700/80 hover:bg-amber-600/80 disabled:bg-stone-700/50 disabled:text-stone-500 text-white rounded-xl transition-colors duration-150"
                 data-testid="button-send-map-guide"
               >
                 <Send className="w-4 h-4" />
-              </Button>
+              </button>
             </div>
           </form>
         </div>
