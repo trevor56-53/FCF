@@ -354,16 +354,16 @@ export async function registerRoutes(
 
       const user = await storage.getUserByEmail(email);
       if (!user) {
-        return res.status(401).json({ error: "Invalid credentials" });
+        return res.status(401).json({ error: "No account found with that email address. Please check your email or create a new account." });
       }
 
       if (user.status !== "active") {
-        return res.status(403).json({ error: "Account is not active" });
+        return res.status(403).json({ error: "Your account is not active. Please contact an administrator for assistance." });
       }
 
       const isValid = await bcrypt.compare(password, user.password);
       if (!isValid) {
-        return res.status(401).json({ error: "Invalid credentials" });
+        return res.status(401).json({ error: "Incorrect password. Please try again or reset your password." });
       }
 
       await storage.updateUserLastLogin(user.id);
