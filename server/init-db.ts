@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { authTerritories, authDistricts, users } from "@shared/schema";
+import { authTerritories, authChapters, users } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
@@ -15,14 +15,68 @@ const FCF_TERRITORIES = [
 ];
 
 const TERRITORY_CHAPTERS: Record<string, string[]> = {
-  "Colonials": ["Appalachian", "Atlantic", "Carolina", "Chesapeake", "Florida", "Georgia", "Gulf", "Ohio Valley", "Tennessee Valley"],
-  "Explorers": ["Badger", "Great Lakes", "Hawkeye", "Land of Lincoln", "North Star", "Northwoods"],
-  "Mountainmen": ["Arizona", "Colorado", "New Mexico", "Rocky Mountain", "Utah"],
-  "Plainsmen": ["Heartland", "Kansas", "Nebraska", "Oklahoma", "South Plains", "Texas North", "Texas South"],
-  "Riflemen": ["Blue Grass", "Gateway", "Heart of America", "Ozark", "Show-Me"],
-  "Rivermen": ["Alabama", "Arkansas", "Bayou", "Delta", "Mississippi", "Pelican"],
-  "Trappers": ["Alaska", "Cascade", "Inland Empire", "Montana", "Oregon Trail", "Pacific Northwest"],
-  "Voyagers": ["Golden State North", "Golden State South", "Hawaii", "Nevada", "Pacific Southwest"],
+  "Colonials": [
+    "Adirondack",
+    "Blue Ridge",
+    "George Washington",
+    "John Fenwick",
+    "Kanawha",
+    "Kings Pine",
+    "Minutemen",
+    "Pathfinder"
+  ],
+  "Explorers": [
+    "Chippewa",
+    "Davy Crockett",
+    "Fort Kearney",
+    "Hugh Glass",
+    "Lewis and Clark",
+    "North Star",
+    "Rough Riders"
+  ],
+  "Mountainmen": [
+    "El Dorado",
+    "Gila River",
+    "Grand Canyon",
+    "High Sierra",
+    "Kamehameha",
+    "Kit Carson",
+    "Sequoia",
+    "Sierra Grizzly"
+  ],
+  "Plainsmen": [
+    "Los Azteca",
+    "El Rio Colorado",
+    "El Vaquero",
+    "Hawken Rifle",
+    "Indian Nation",
+    "Jedediah Smith",
+    "Juan Sequin",
+    "Palo Duro",
+    "Shawnee Trail",
+    "Texas Independence"
+  ],
+  "Riflemen": [
+    "Agueybana",
+    "Appalachee",
+    "Creek",
+    "Cheroqui",
+    "Okefenokee",
+    "Old Hickory",
+    "Ponce de Leon",
+    "Seminole",
+    "Swamp Fox"
+  ],
+  "Rivermen": [],
+  "Trappers": [
+    "Chief Washakie",
+    "Denali Frontiersmen",
+    "Hudson Bay",
+    "Jim Bridger",
+    "Little Big Horn",
+    "Marcus Whitman"
+  ],
+  "Voyagers": [],
 };
 
 export async function initializeDatabase() {
@@ -39,7 +93,7 @@ export async function initializeDatabase() {
       
       const chapters = TERRITORY_CHAPTERS[territory.name] || [];
       for (const chapterName of chapters) {
-        await db.insert(authDistricts).values({
+        await db.insert(authChapters).values({
           name: chapterName,
           territoryId: inserted.id,
         });
@@ -49,10 +103,28 @@ export async function initializeDatabase() {
     
     console.log("Database seeding complete!");
   } else {
-    console.log(`Found ${existingTerritories.length} territories. Skipping seed.`);
+    console.log(`Found ${existingTerritories.length} territories.`);
+    
+    const existingChapters = await db.select().from(authChapters);
+    if (existingChapters.length === 0) {
+      console.log("No chapters found. Seeding chapters for existing territories...");
+      
+      for (const territory of existingTerritories) {
+        const chapters = TERRITORY_CHAPTERS[territory.name] || [];
+        for (const chapterName of chapters) {
+          await db.insert(authChapters).values({
+            name: chapterName,
+            territoryId: territory.id,
+          });
+        }
+        console.log(`  Added ${chapters.length} chapters to ${territory.name}`);
+      }
+      console.log("Chapter seeding complete!");
+    } else {
+      console.log(`Found ${existingChapters.length} chapters. Skipping chapter seed.`);
+    }
   }
   
-  // Ensure super admin account exists (for APPLESAUCE backdoor)
   const superAdminEmail = "Trevormccrate@gmail.com";
   const existingAdmin = await db.select().from(users).where(eq(users.email, superAdminEmail));
   
@@ -67,7 +139,6 @@ export async function initializeDatabase() {
       role: 6,
       status: "active",
       territoryId: 4,
-      districtId: 33,
     });
     console.log("Super admin account created.");
   }

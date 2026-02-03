@@ -77,4 +77,69 @@ export const TERRITORY_DATA: EntityData[] = [
   }
 ];
 
+export const TERRITORY_CHAPTERS: Record<string, string[]> = {
+  "Colonials": [
+    "Adirondack",
+    "Blue Ridge",
+    "George Washington",
+    "John Fenwick",
+    "Kanawha",
+    "Kings Pine",
+    "Minutemen",
+    "Pathfinder"
+  ],
+  "Explorers": [
+    "Chippewa",
+    "Davy Crockett",
+    "Fort Kearney",
+    "Hugh Glass",
+    "Lewis and Clark",
+    "North Star",
+    "Rough Riders"
+  ],
+  "Mountainmen": [
+    "El Dorado",
+    "Gila River",
+    "Grand Canyon",
+    "High Sierra",
+    "Kamehameha",
+    "Kit Carson",
+    "Sequoia",
+    "Sierra Grizzly"
+  ],
+  "Plainsmen": [
+    "Los Azteca",
+    "El Rio Colorado",
+    "El Vaquero",
+    "Hawken Rifle",
+    "Indian Nation",
+    "Jedediah Smith",
+    "Juan Sequin",
+    "Palo Duro",
+    "Shawnee Trail",
+    "Texas Independence"
+  ],
+  "Riflemen": [
+    "Agueybana",
+    "Appalachee",
+    "Creek",
+    "Cheroqui",
+    "Okefenokee",
+    "Old Hickory",
+    "Ponce de Leon",
+    "Seminole",
+    "Swamp Fox"
+  ],
+  "Rivermen": [],
+  "Trappers": [
+    "Chief Washakie",
+    "Denali Frontiersmen",
+    "Hudson Bay",
+    "Jim Bridger",
+    "Little Big Horn",
+    "Marcus Whitman"
+  ],
+  "Voyagers": []
+};
+
 export const CHAPTER_DATA: EntityData[] = [];

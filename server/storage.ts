@@ -8,6 +8,7 @@ import {
   siteSettings, type SiteSettings, type InsertSiteSettings,
   sessions, type Session, type InsertSession,
   authTerritories, type AuthTerritory, type InsertAuthTerritory,
+  authChapters, type AuthChapter, type InsertAuthChapter,
   authDistricts, type AuthDistrict, type InsertAuthDistrict,
   authOutposts, type AuthOutpost, type InsertAuthOutpost,
   changeRequests, type ChangeRequest, type InsertChangeRequest,
@@ -66,6 +67,11 @@ export interface IStorage {
   getAuthTerritories(): Promise<AuthTerritory[]>;
   getAuthTerritory(id: number): Promise<AuthTerritory | undefined>;
   createAuthTerritory(territory: InsertAuthTerritory): Promise<AuthTerritory>;
+  
+  getAuthChapters(): Promise<AuthChapter[]>;
+  getAuthChaptersByTerritory(territoryId: number): Promise<AuthChapter[]>;
+  getAuthChapter(id: number): Promise<AuthChapter | undefined>;
+  createAuthChapter(chapter: InsertAuthChapter): Promise<AuthChapter>;
   
   getAuthDistricts(): Promise<AuthDistrict[]>;
   getAuthDistrictsByTerritory(territoryId: number): Promise<AuthDistrict[]>;
@@ -311,6 +317,24 @@ export class DatabaseStorage implements IStorage {
 
   async createAuthTerritory(territory: InsertAuthTerritory): Promise<AuthTerritory> {
     const [created] = await db.insert(authTerritories).values(territory).returning();
+    return created;
+  }
+
+  async getAuthChapters(): Promise<AuthChapter[]> {
+    return db.select().from(authChapters);
+  }
+
+  async getAuthChaptersByTerritory(territoryId: number): Promise<AuthChapter[]> {
+    return db.select().from(authChapters).where(eq(authChapters.territoryId, territoryId));
+  }
+
+  async getAuthChapter(id: number): Promise<AuthChapter | undefined> {
+    const [chapter] = await db.select().from(authChapters).where(eq(authChapters.id, id));
+    return chapter || undefined;
+  }
+
+  async createAuthChapter(chapter: InsertAuthChapter): Promise<AuthChapter> {
+    const [created] = await db.insert(authChapters).values(chapter).returning();
     return created;
   }
 

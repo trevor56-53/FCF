@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, UserPlus } from "lucide-react";
-import type { AuthTerritory, AuthDistrict } from "@shared/schema";
+import type { AuthTerritory, AuthChapter } from "@shared/schema";
 
 export default function SignupPage() {
   const [, navigate] = useLocation();
@@ -39,14 +39,14 @@ export default function SignupPage() {
     },
   });
 
-  const { data: districts = [] } = useQuery<AuthDistrict[]>({
-    queryKey: ["auth", "districts", selectedTerritoryId],
+  const { data: chapters = [] } = useQuery<AuthChapter[]>({
+    queryKey: ["auth", "chapters", selectedTerritoryId],
     queryFn: async () => {
       const url = selectedTerritoryId 
-        ? `/api/auth/districts?territoryId=${selectedTerritoryId}`
-        : "/api/auth/districts";
+        ? `/api/auth/chapters?territoryId=${selectedTerritoryId}`
+        : "/api/auth/chapters";
       const res = await fetch(url);
-      if (!res.ok) throw new Error("Failed to fetch districts");
+      if (!res.ok) throw new Error("Failed to fetch chapters");
       return res.json();
     },
     enabled: !!selectedTerritoryId,
@@ -248,19 +248,19 @@ export default function SignupPage() {
                 </div>
 
                 <div className="space-y-2 mt-4">
-                  <Label htmlFor="district" className="text-stone-300">Chapter <span className="text-red-400">*</span></Label>
+                  <Label htmlFor="chapter" className="text-stone-300">Chapter <span className="text-red-400">*</span></Label>
                   <Select value={selectedDistrictId} onValueChange={setSelectedDistrictId}>
-                    <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100 h-11" data-testid="select-district">
+                    <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100 h-11" data-testid="select-chapter">
                       <SelectValue placeholder="Select Chapter" />
                     </SelectTrigger>
                     <SelectContent className="bg-stone-800 border-stone-700 max-h-[300px]">
-                      {districts.map((district) => (
+                      {chapters.map((chapter) => (
                         <SelectItem 
-                          key={district.id} 
-                          value={district.id.toString()}
+                          key={chapter.id} 
+                          value={chapter.id.toString()}
                           className="text-stone-100"
                         >
-                          {district.name}
+                          {chapter.name}
                         </SelectItem>
                       ))}
                     </SelectContent>

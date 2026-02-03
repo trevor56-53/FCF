@@ -515,6 +515,22 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/auth/chapters", async (req, res) => {
+    try {
+      const territoryId = req.query.territoryId ? parseInt(req.query.territoryId as string) : undefined;
+      if (territoryId) {
+        const chapters = await storage.getAuthChaptersByTerritory(territoryId);
+        res.json(chapters);
+      } else {
+        const chapters = await storage.getAuthChapters();
+        res.json(chapters);
+      }
+    } catch (error) {
+      console.error("Error fetching auth chapters:", error);
+      res.status(500).json({ error: "Failed to fetch chapters" });
+    }
+  });
+
   app.get("/api/auth/districts", async (req, res) => {
     try {
       const territoryId = req.query.territoryId ? parseInt(req.query.territoryId as string) : undefined;
@@ -2192,13 +2208,14 @@ EXPLORERS TERRITORY:
 - Rough Riders Chapter - North Dakota
 
 MOUNTAINMEN TERRITORY:
-- Gila River Chapter - Arizona
-- Grand Canyon Chapter - Southwest
-- High Sierra Chapter - Northern Pacific Latin
-- Kamehameha Chapter - Hawaii
-- Kit Carson Chapter - Rocky Mountain
-- Sequoia Chapter - Southern California
-- Sierra Grizzly Chapter - Northern California/Nevada
+- El Dorado Chapter
+- Gila River Chapter
+- Grand Canyon Chapter
+- High Sierra Chapter
+- Kamehameha Chapter
+- Kit Carson Chapter
+- Sequoia Chapter
+- Sierra Grizzly Chapter
 
 PLAINSMEN TERRITORY:
 - Los Azteca Chapter - South Central Hispanic
@@ -2213,13 +2230,15 @@ PLAINSMEN TERRITORY:
 - Texas Independence Chapter - South Texas
 
 RIFLEMEN TERRITORY:
-- Appalachee Chapter - West Florida
-- Creek Chapter - Alabama
-- Okefenokee Chapter - Georgia
-- Old Hickory Chapter - North Carolina
-- Ponce de Leon Chapter - Florida Multicultural
-- Seminole Chapter - Peninsular Florida
-- Swamp Fox Chapter - South Carolina
+- Agueybana Chapter
+- Appalachee Chapter
+- Cheroqui Chapter
+- Creek Chapter
+- Okefenokee Chapter
+- Old Hickory Chapter
+- Ponce de Leon Chapter
+- Seminole Chapter
+- Swamp Fox Chapter
 
 RIVERMEN TERRITORY:
 - Choctaw Chapter - Mississippi

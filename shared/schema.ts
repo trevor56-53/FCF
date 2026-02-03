@@ -13,6 +13,17 @@ export const insertAuthTerritorySchema = createInsertSchema(authTerritories).omi
 export type InsertAuthTerritory = z.infer<typeof insertAuthTerritorySchema>;
 export type AuthTerritory = typeof authTerritories.$inferSelect;
 
+export const authChapters = pgTable("auth_chapters", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  territoryId: integer("territory_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertAuthChapterSchema = createInsertSchema(authChapters).omit({ id: true, createdAt: true });
+export type InsertAuthChapter = z.infer<typeof insertAuthChapterSchema>;
+export type AuthChapter = typeof authChapters.$inferSelect;
+
 export const authDistricts = pgTable("auth_districts", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
