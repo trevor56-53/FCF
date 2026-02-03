@@ -1,6 +1,6 @@
 import { db } from "./db";
-import { authTerritories, authChapters, users } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { authTerritories, authChapters, users, trailProgress } from "@shared/schema";
+import { eq, and, isNotNull, ne } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
 const FCF_TERRITORIES = [
@@ -142,4 +142,48 @@ export async function initializeDatabase() {
     });
     console.log("Super admin account created.");
   }
+
+  // Sync trail progress for users with FCF rank
+  await syncTrailProgressForRanks();
+}
+
+async function syncTrailProgressForRanks() {
+  console.log("Syncing trail progress for users with FCF ranks...");
+  
+  const usersWithRank = await db.select().from(users).where(
+    and(isNotNull(users.fcfRank), ne(users.fcfRank, ""))
+  );
+  
+  if (usersWithRank.length === 0) {
+    console.log("No users with FCF rank to sync.");
+    return;
+  }
+
+  const frontiersmanItems = ["f1", "f2", "f3", "f4", "f5"];
+  const buckskinItems = ["b1", "b2", "b3", "b4", "b5"];
+  const wildernessItems = ["w1", "w2", "w3", "w4", "w5"];
+
+  for (const user of usersWithRank) {
+    // Check if user already has trail progress
+    const existingProgress = await db.select().from(trailProgress).where(eq(trailProgress.userId, user.id));
+    
+    if (existingProgress.length > 0) {
+      continue; // Skip users who already have progress
+    }
+
+    console.log(`  Setting trail progress for ${user.name} (${user.fcfRank})`);
+
+    if (user.fcfRank === "Frontiersman") {
+      await db.insert(trailProgress).values({ userId: user.id, mapKey: "frontiersman", completedSubItems: frontiersmanItems });
+    } else if (user.fcfRank === "Buckskin") {
+      await db.insert(trailProgress).values({ userId: user.id, mapKey: "frontiersman", completedSubItems: frontiersmanItems });
+      await db.insert(trailProgress).values({ userId: user.id, mapKey: "buckskin", completedSubItems: buckskinItems });
+    } else if (user.fcfRank === "Wilderness") {
+      await db.insert(trailProgress).values({ userId: user.id, mapKey: "frontiersman", completedSubItems: frontiersmanItems });
+      await db.insert(trailProgress).values({ userId: user.id, mapKey: "buckskin", completedSubItems: buckskinItems });
+      await db.insert(trailProgress).values({ userId: user.id, mapKey: "wilderness", completedSubItems: wildernessItems });
+    }
+  }
+
+  console.log(`Trail progress sync complete for ${usersWithRank.length} users.`);
 }
