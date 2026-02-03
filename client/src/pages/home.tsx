@@ -150,7 +150,7 @@ export default function Home() {
                 <div className="w-16 h-16 bg-amber-900/50 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
                   <Star className="w-8 h-8 text-amber-400" />
                 </div>
-                <h3 className="text-xl font-display font-bold text-white mb-2">Boys Start Here</h3>
+                <h3 className="text-xl font-display font-bold text-white mb-2">Young Bucks Start Here</h3>
                 <p className="text-sm text-stone-400">Adventure, skills, and brotherhood await</p>
               </div>
             </Link>
@@ -159,7 +159,7 @@ export default function Home() {
                 <div className="w-16 h-16 bg-stone-800 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
                   <Award className="w-8 h-8 text-amber-400" />
                 </div>
-                <h3 className="text-xl font-display font-bold text-white mb-2">Leaders Start Here</h3>
+                <h3 className="text-xl font-display font-bold text-white mb-2">Old-Timers Start Here</h3>
                 <p className="text-sm text-stone-400">Tools and responsibilities for mentors</p>
               </div>
             </Link>
