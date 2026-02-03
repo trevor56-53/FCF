@@ -39,6 +39,7 @@ export interface IStorage {
   getUsersByRole(minRole: number, maxRole: number): Promise<User[]>;
   getUsersByTerritory(territoryId: number): Promise<User[]>;
   getUsersByDistrict(districtId: number): Promise<User[]>;
+  getUsersByOutpost(districtId: number, outpostNumber: string): Promise<User[]>;
   updateUserPassword(id: string, hashedPassword: string): Promise<void>;
   updateUserRole(id: string, role: number): Promise<void>;
   updateUser(id: string, data: { name?: string; status?: string; territoryId?: number | null; districtId?: number | null; outpostNumber?: string | null }): Promise<void>;
@@ -222,6 +223,15 @@ export class DatabaseStorage implements IStorage {
 
   async getUsersByDistrict(districtId: number): Promise<User[]> {
     return db.select().from(users).where(eq(users.districtId, districtId));
+  }
+
+  async getUsersByOutpost(districtId: number, outpostNumber: string): Promise<User[]> {
+    return db.select().from(users).where(
+      and(
+        eq(users.districtId, districtId),
+        eq(users.outpostNumber, outpostNumber)
+      )
+    );
   }
 
   async updateUserPassword(id: string, hashedPassword: string): Promise<void> {

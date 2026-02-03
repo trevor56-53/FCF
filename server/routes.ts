@@ -812,9 +812,9 @@ export async function registerRoutes(
         users = await storage.getUsersByTerritory(currentUser.territoryId);
       } else if (currentUser.role >= ROLE_LEVELS.CHAPTER_LEADER && currentUser.districtId) {
         users = await storage.getUsersByDistrict(currentUser.districtId);
-      } else if (currentUser.role >= ROLE_LEVELS.OUTPOST_COORDINATOR && currentUser.districtId) {
-        users = await storage.getUsersByDistrict(currentUser.districtId);
-        users = users.filter(u => u.outpostNumber === currentUser.outpostNumber);
+      } else if (currentUser.role >= ROLE_LEVELS.OUTPOST_COORDINATOR && currentUser.districtId && currentUser.outpostNumber) {
+        // Outpost coordinators can only see members in their specific outpost
+        users = await storage.getUsersByOutpost(currentUser.districtId, currentUser.outpostNumber);
       }
 
       res.json(users.map(omitPassword));
