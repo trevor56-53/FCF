@@ -262,7 +262,8 @@ export async function registerRoutes(
     password: z.string().min(6),
     territoryId: z.number({ required_error: "Territory is required" }),
     districtId: z.number({ required_error: "Chapter is required" }),
-    outpostNumber: z.string().optional()
+    outpostNumber: z.string().optional(),
+    fcfRank: z.enum(["Frontiersman", "Buckskin", "Wilderness"]).optional()
   });
 
   app.post("/api/auth/signup", async (req, res) => {
@@ -311,8 +312,30 @@ export async function registerRoutes(
         territoryId,
         districtId,
         outpostId,
-        outpostNumber: parsed.outpostNumber
+        outpostNumber: parsed.outpostNumber,
+        fcfRank: parsed.fcfRank
       });
+
+      // Set trail progress based on FCF rank selection
+      if (parsed.fcfRank) {
+        const frontiersmanItems = ["f1", "f2", "f3", "f4", "f5"];
+        const buckskinItems = ["b1", "b2", "b3", "b4", "b5"];
+        const wildernessItems = ["w1", "w2", "w3", "w4", "w5"];
+
+        if (parsed.fcfRank === "Frontiersman") {
+          // Complete frontiersman trail
+          await storage.upsertTrailProgress(user.id, "frontiersman", frontiersmanItems);
+        } else if (parsed.fcfRank === "Buckskin") {
+          // Complete frontiersman and buckskin trails
+          await storage.upsertTrailProgress(user.id, "frontiersman", frontiersmanItems);
+          await storage.upsertTrailProgress(user.id, "buckskin", buckskinItems);
+        } else if (parsed.fcfRank === "Wilderness") {
+          // Complete all three trails
+          await storage.upsertTrailProgress(user.id, "frontiersman", frontiersmanItems);
+          await storage.upsertTrailProgress(user.id, "buckskin", buckskinItems);
+          await storage.upsertTrailProgress(user.id, "wilderness", wildernessItems);
+        }
+      }
 
       const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
       const session = await storage.createSession({
