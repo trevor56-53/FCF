@@ -282,14 +282,15 @@ export async function registerRoutes(
       let outpostId: number | undefined;
       
       if (districtId) {
-        const district = await storage.getAuthDistrict(districtId);
-        if (!district) {
-          return res.status(400).json({ error: "Invalid district selected" });
+        // Validate against chapters table (districtId stores the selected chapter)
+        const chapter = await storage.getAuthChapter(districtId);
+        if (!chapter) {
+          return res.status(400).json({ error: "Invalid chapter selected" });
         }
-        if (territoryId && district.territoryId !== territoryId) {
-          return res.status(400).json({ error: "District does not belong to selected territory" });
+        if (territoryId && chapter.territoryId !== territoryId) {
+          return res.status(400).json({ error: "Chapter does not belong to selected territory" });
         }
-        territoryId = district.territoryId;
+        territoryId = chapter.territoryId;
       }
 
       if (parsed.outpostNumber) {
