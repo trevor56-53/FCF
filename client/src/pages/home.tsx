@@ -115,7 +115,7 @@ export default function Home() {
             <h1 className="text-5xl md:text-7xl lg:text-8xl font-display font-bold text-white leading-tight drop-shadow-2xl pt-4">
               Keep the <span className="text-primary">Spirit</span> of the Frontier <span className="italic font-serif font-normal text-white/80">Alive</span>
             </h1>
-            <p className="text-xl md:text-2xl text-gray-200 font-serif max-w-2xl mx-auto leading-relaxed shadow-black drop-shadow-md pt-24">
+            <p className="text-xl md:text-2xl text-gray-200 font-serif max-w-2xl mx-auto leading-relaxed shadow-black drop-shadow-md pt-32">
               Brotherhood. Skills. Service.
             </p>
             <p className="text-gray-300 max-w-xl mx-auto hidden md:block pb-6 pt-4">
