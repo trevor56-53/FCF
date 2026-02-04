@@ -29,19 +29,19 @@ export default function About() {
       title: "Who It's For",
       icon: <Users className="w-8 h-8 text-primary" />,
       bullets: [
-        { label: "Boys", text: "adventure, skill-building, faith, brotherhood" },
-        { label: "Leaders", text: "clear tools to mentor boys through milestones" }
+        { label: "BOYS", text: "Adventure, skill-building, faith, and brotherhood" },
+        { label: "LEADERS", text: "Clear tools to mentor boys through milestones" }
       ]
     },
     {
       title: "What Boys Actually Do",
       icon: <Compass className="w-8 h-8 text-primary" />,
       list: [
-        "Campouts & Frontier Skills",
-        "Fire-building & Navigation",
-        "Service Hours & Teamwork",
-        "Devotionals & Faith Building",
-        "Events like Traces & Rendezvous"
+        "Campouts and frontier skills",
+        "Fire-building and navigation",
+        "Service hours and teamwork",
+        "Devotionals and faith building",
+        "Events like Traces and Rendezvous"
       ]
     }
   ];

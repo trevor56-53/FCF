@@ -109,15 +109,16 @@ export default function Home() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
+            className="space-y-6"
           >
-            <h2 className="text-primary font-bold tracking-[0.2em] uppercase text-sm mb-4">Frontiersmen Camping Fellowship</h2>
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-display font-bold text-white mb-6 leading-[0.9] drop-shadow-2xl">
+            <h2 className="text-primary font-bold tracking-[0.2em] uppercase text-sm">Frontiersmen Camping Fellowship</h2>
+            <h1 className="text-5xl md:text-7xl lg:text-8xl font-display font-bold text-white leading-tight drop-shadow-2xl pt-4">
               Keep the <span className="text-primary">Spirit</span> of the Frontier <span className="italic font-serif font-normal text-white/80">Alive</span>
             </h1>
-            <p className="text-xl md:text-2xl text-gray-200 mb-10 font-serif max-w-2xl mx-auto leading-relaxed shadow-black drop-shadow-md">
+            <p className="text-xl md:text-2xl text-gray-200 font-serif max-w-2xl mx-auto leading-relaxed shadow-black drop-shadow-md pt-4">
               Brotherhood. Skills. Service.
             </p>
-            <p className="text-gray-300 mb-12 max-w-xl mx-auto hidden md:block">
+            <p className="text-gray-300 max-w-xl mx-auto hidden md:block pb-6">
               A special program of Royal Rangers that develops men and boys through frontier skills, Christian brotherhood, and meaningful service.
             </p>
             

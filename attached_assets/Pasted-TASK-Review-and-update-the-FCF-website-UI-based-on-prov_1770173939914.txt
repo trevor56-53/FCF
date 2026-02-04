@@ -1,0 +1,84 @@
+TASK: Review and update the FCF website UI based on provided visual feedback screenshots.
+
+GOAL: Improve text readability, spacing, and formatting consistency without changing branding or content meaning.
+
+---
+
+SECTION 1: HERO BANNER TEXT OVERLAP FIX
+
+ISSUE:
+- White overlay text overlaps with the background banner text ("Frontiersmen").
+- Reduced readability due to insufficient spacing and contrast.
+
+REQUIREMENTS:
+- Add vertical spacing (padding or margin) between:
+  - Banner headline text
+  - Subheadline/description text
+- Ensure overlay text does NOT visually intersect background typography.
+- Maintain existing font family, colors, and hierarchy.
+- Adjust line-height if needed for readability.
+- Do NOT resize the background image unless absolutely necessary.
+
+IMPLEMENTATION NOTES:
+- Prefer CSS padding/margin adjustments.
+- If using absolute positioning, add safe spacing offsets.
+- Test at common breakpoints (mobile + desktop).
+
+---
+
+SECTION 2: DESCRIPTION CONTENT UPDATE (WHAT FCF STANDS FOR)
+
+ISSUE:
+- Description text needs content clarification and consistency.
+
+REQUIREMENTS:
+- Update text to clearly state:
+  "FCF stands for Frontiersmen Camping Fellowship — the adventure and camping fellowship inside Royal Rangers."
+- Maintain existing card layout and styling.
+- Preserve serif/small-caps heading style.
+- Ensure paragraph spacing is consistent with other cards.
+
+DO NOT:
+- Change card size
+- Change background textures
+- Change font colors
+
+---
+
+SECTION 3: FORMATTING CONSISTENCY (UPPERCASE / LOWERCASE)
+
+ISSUE:
+- Inconsistent capitalization across section headers and labels.
+- Examples include:
+  - "Who It’s For"
+  - "WHAT BOYS ACTUALLY DO"
+  - Mixed-case role labels (Boys / Leaders)
+
+REQUIREMENTS:
+- Standardize formatting rules:
+  - Section headers: Title Case
+  - Role labels (BOYS, LEADERS): Uppercase
+  - Bullet descriptions: Sentence case
+- Apply rules consistently across all related cards.
+- Ensure icon alignment and spacing remains unchanged.
+
+---
+
+SECTION 4: GENERAL UI QUALITY CHECK
+
+REQUIREMENTS:
+- Confirm no text overlaps background elements.
+- Ensure readable contrast (especially white text on dark textures).
+- Maintain consistent spacing between headings, lists, and icons.
+- No new animations or layout restructuring.
+
+---
+
+OUTPUT EXPECTATIONS:
+- Visual layout matches original design intent.
+- Improved clarity and polish.
+- Changes are minimal, intentional, and reversible.
+- No new features added.
+
+CONFIRMATION:
+- Agent should briefly list what was changed per section before finalizing.
