@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useLocation, Link } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import AppLayout from "@/components/AppLayout";
-import ProtectedPage from "@/components/ProtectedPage";
+
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 import { Requirement, RequirementStatus, tribesmanRequirements } from "@/data/frontierTribesman";
@@ -161,7 +161,8 @@ const RequirementModal = ({
   onClose, 
   status, 
   onUpdateStatus,
-  currentTrailTitle
+  currentTrailTitle,
+  isGuest
 }: { 
   req: Requirement | null; 
   isOpen: boolean; 
@@ -169,6 +170,7 @@ const RequirementModal = ({
   status: RequirementStatus;
   onUpdateStatus: (status: RequirementStatus) => void;
   currentTrailTitle: string;
+  isGuest: boolean;
 }) => {
   if (!req) return null;
 
@@ -261,39 +263,53 @@ const RequirementModal = ({
         </div>
 
         <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:justify-between border-t border-white/10 pt-4 mt-2">
-          <div className="flex gap-2 w-full">
-             <Button 
-                variant="outline" 
-                className={`flex-1 border-white/20 hover:bg-white/10 ${status === 'not_started' ? 'bg-white/10 text-white' : 'text-gray-400'}`}
-                onClick={() => onUpdateStatus('not_started')}
-              >
-                Not Started
-              </Button>
-              <Button 
-                variant="outline" 
-                className={`flex-1 border-accent/20 hover:bg-accent/10 hover:text-accent ${status === 'in_progress' ? 'bg-accent/20 text-accent border-accent' : 'text-gray-400'}`}
-                onClick={() => onUpdateStatus('in_progress')}
-              >
-                In Progress
-              </Button>
-              <Button 
-                className={`flex-1 ${status === 'completed' ? 'bg-primary hover:bg-primary/90' : 'bg-white/5 hover:bg-primary/50 text-gray-300 hover:text-white'}`}
-                onClick={() => {
-                  onUpdateStatus('completed');
-                  if (status !== 'completed') {
-                    confetti({
-                      particleCount: 50,
-                      spread: 60,
-                      origin: { y: 0.7 },
-                      colors: ['#ea580c', '#ffffff']
-                    });
-                  }
-                  onClose();
-                }}
-              >
-                Completed
-              </Button>
-          </div>
+          {isGuest ? (
+            <div className="w-full text-center py-2">
+              <div className="flex items-center justify-center gap-2 text-gray-400 mb-2">
+                <Lock className="w-4 h-4" />
+                <span className="text-sm font-serif">Login to track your progress</span>
+              </div>
+              <Link href="/login">
+                <Button size="sm" className="bg-primary hover:bg-primary/90 text-white font-bold tracking-widest uppercase text-xs">
+                  Login
+                </Button>
+              </Link>
+            </div>
+          ) : (
+            <div className="flex gap-2 w-full">
+               <Button 
+                  variant="outline" 
+                  className={`flex-1 border-white/20 hover:bg-white/10 ${status === 'not_started' ? 'bg-white/10 text-white' : 'text-gray-400'}`}
+                  onClick={() => onUpdateStatus('not_started')}
+                >
+                  Not Started
+                </Button>
+                <Button 
+                  variant="outline" 
+                  className={`flex-1 border-accent/20 hover:bg-accent/10 hover:text-accent ${status === 'in_progress' ? 'bg-accent/20 text-accent border-accent' : 'text-gray-400'}`}
+                  onClick={() => onUpdateStatus('in_progress')}
+                >
+                  In Progress
+                </Button>
+                <Button 
+                  className={`flex-1 ${status === 'completed' ? 'bg-primary hover:bg-primary/90' : 'bg-white/5 hover:bg-primary/50 text-gray-300 hover:text-white'}`}
+                  onClick={() => {
+                    onUpdateStatus('completed');
+                    if (status !== 'completed') {
+                      confetti({
+                        particleCount: 50,
+                        spread: 60,
+                        origin: { y: 0.7 },
+                        colors: ['#ea580c', '#ffffff']
+                      });
+                    }
+                    onClose();
+                  }}
+                >
+                  Completed
+                </Button>
+            </div>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -419,6 +435,7 @@ export default function TribesmanTrail() {
 
   // Save progress and sync shared requirements
   const updateProgress = (id: string, status: RequirementStatus) => {
+    if (!user) return;
     const newProgress = { ...progress, [id]: status };
     setProgress(newProgress);
     localStorage.setItem(`frontierProgress_${trailKey}`, JSON.stringify(newProgress));
@@ -765,7 +782,6 @@ export default function TribesmanTrail() {
   };
 
   return (
-    <ProtectedPage title="Trail Access Required" description="Login to track your advancement on this merit trail.">
     <AppLayout>
       <div className="min-h-screen bg-background relative overflow-hidden">
          <div 
@@ -790,25 +806,39 @@ export default function TribesmanTrail() {
               
               <ProgressBar current={pointsEarned} total={TARGET_POINTS} />
 
-              <div className="flex justify-center gap-4 flex-wrap">
-                <Button 
-                  size="sm" 
-                  onClick={handleSaveAndReturn}
-                  className="bg-primary hover:bg-primary/90 text-white text-xs uppercase tracking-widest"
-                  data-testid="button-save-return"
-                >
-                  <Save className="w-3 h-3 mr-2" /> Save & Return
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={handleReset}
-                  className="text-gray-500 hover:text-red-400 border-white/5 hover:border-red-500/30 text-xs uppercase tracking-widest"
-                >
-                  <RefreshCw className="w-3 h-3 mr-2" /> Reset Trail
-                </Button>
-              </div>
-              {isComplete && !hasSubmitted && (
+              {!user && (
+                <div className="bg-amber-900/20 border border-amber-700/30 rounded-lg px-4 py-3 mb-4 max-w-md mx-auto flex items-center justify-center gap-3">
+                  <Lock className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span className="text-sm text-amber-300 font-serif">Login to track your progress</span>
+                  <Link href="/login">
+                    <Button size="sm" variant="outline" className="border-amber-500/50 text-amber-400 hover:bg-amber-500/10 text-xs uppercase tracking-widest ml-2">
+                      Login
+                    </Button>
+                  </Link>
+                </div>
+              )}
+
+              {user && (
+                <div className="flex justify-center gap-4 flex-wrap">
+                  <Button 
+                    size="sm" 
+                    onClick={handleSaveAndReturn}
+                    className="bg-primary hover:bg-primary/90 text-white text-xs uppercase tracking-widest"
+                    data-testid="button-save-return"
+                  >
+                    <Save className="w-3 h-3 mr-2" /> Save & Return
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={handleReset}
+                    className="text-gray-500 hover:text-red-400 border-white/5 hover:border-red-500/30 text-xs uppercase tracking-widest"
+                  >
+                    <RefreshCw className="w-3 h-3 mr-2" /> Reset Trail
+                  </Button>
+                </div>
+              )}
+              {isComplete && !hasSubmitted && user && (
                 <p className="text-green-400 text-sm mt-4">
                   Trail complete! Click "Save & Return" to submit for approval.
                 </p>
@@ -898,8 +928,8 @@ export default function TribesmanTrail() {
           if (selectedReq) updateProgress(selectedReq.id, status);
         }}
         currentTrailTitle={currentTrail.title}
+        isGuest={!user}
       />
     </AppLayout>
-    </ProtectedPage>
   );
 }

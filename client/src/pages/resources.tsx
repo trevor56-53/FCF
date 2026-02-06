@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import AppLayout from "@/components/AppLayout";
-import ProtectedPage from "@/components/ProtectedPage";
+
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -81,7 +81,6 @@ export default function Resources() {
   })).filter(cat => cat.items.length > 0);
 
   return (
-    <ProtectedPage title="Resources Access" description="Login to access the resource library and merit requirements.">
     <AppLayout>
       <section className="relative py-20 bg-background overflow-hidden border-b border-white/5">
         <div 
@@ -211,6 +210,5 @@ export default function Resources() {
           </>
       </section>
     </AppLayout>
-    </ProtectedPage>
   );
 }
