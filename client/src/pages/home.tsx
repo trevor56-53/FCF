@@ -128,6 +128,11 @@ export default function Home() {
                   About FCF
                 </Button>
               </Link>
+              <Link href="/resources">
+                <Button size="lg" variant="outline" className="border-primary text-primary hover:bg-primary/10 font-bold tracking-wider uppercase px-8 py-6 text-lg rounded-sm" data-testid="button-skills">
+                  Skills
+                </Button>
+              </Link>
               <Link href={user ? "/trail" : "/trail?preview=true"}>
                 <Button size="lg" className="bg-primary hover:bg-primary/90 text-white font-bold tracking-wider uppercase px-8 py-6 text-lg rounded-sm shadow-[0_0_20px_rgba(234,88,12,0.3)] border border-white/20" data-testid="button-start-trail">
                   {user ? "Start the Trail" : "Explore the Trail"}
