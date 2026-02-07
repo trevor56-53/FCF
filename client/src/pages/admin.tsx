@@ -10,7 +10,8 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Save, RefreshCw, ChevronDown, ChevronRight, Plus, Trash2, Loader2, ShieldAlert, LogIn, Upload, FileText, Check, AlertCircle } from "lucide-react";
+import { Save, RefreshCw, ChevronDown, ChevronRight, Plus, Trash2, Loader2, ShieldAlert, LogIn, Upload, FileText, Check, AlertCircle, Sparkles, MessageSquare, CheckCircle, XCircle } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
 import { DEFAULT_LEADERSHIP_SLOTS, Slot } from "@/data/chapterLeadershipDefaults";
 import { TERRITORY_META, TerritoryMeta } from "@/data/fcfMapData";
@@ -35,6 +36,9 @@ export default function AdminDashboard() {
   const [territories, setTerritories] = useState<Record<string, TerritoryMeta>>(TERRITORY_META);
   const [events, setEvents] = useState<Event[]>(DEFAULT_EVENTS);
   const [contact, setContact] = useState<ContactInfo>(DEFAULT_CONTACT);
+  
+  const [selectedIdea, setSelectedIdea] = useState<any>(null);
+  const [adminNotes, setAdminNotes] = useState("");
 
   const { data: leadershipData, isLoading: leadershipLoading } = useQuery({
     queryKey: ["/api/leadership"],
@@ -69,6 +73,30 @@ export default function AdminDashboard() {
       const res = await fetch("/api/settings");
       if (!res.ok) return null;
       return res.json();
+    }
+  });
+
+  const { data: ideasData, isLoading: ideasLoading } = useQuery({
+    queryKey: ["/api/event-ideas"],
+    queryFn: async () => {
+      const res = await fetch("/api/event-ideas");
+      if (!res.ok) return [];
+      return res.json();
+    }
+  });
+
+  const ideaStatusMutation = useMutation({
+    mutationFn: async ({ id, status, notes }: { id: number, status: string, notes: string }) => {
+      const res = await apiRequest("PATCH", `/api/event-ideas/${id}`, { status, adminNotes: notes });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/event-ideas"] });
+      toast.success("Idea status updated");
+      setSelectedIdea(null);
+    },
+    onError: (err: Error) => {
+      toast.error("Failed to update: " + err.message);
     }
   });
 
@@ -340,6 +368,7 @@ export default function AdminDashboard() {
               <TabsTrigger value="national" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Territorial Leadership</TabsTrigger>
               <TabsTrigger value="territories" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Territory Management</TabsTrigger>
               <TabsTrigger value="events" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Events</TabsTrigger>
+              <TabsTrigger value="ideas" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Request Portal</TabsTrigger>
               <TabsTrigger value="contact" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Contact Info</TabsTrigger>
               <TabsTrigger value="tools" className="text-gray-300 data-[state=active]:bg-[#5c4033] data-[state=active]:text-[#d4b483]">Admin Tools</TabsTrigger>
             </TabsList>
@@ -356,6 +385,74 @@ export default function AdminDashboard() {
               <EventsEditor events={events} setEvents={setEvents} />
             </TabsContent>
 
+            <TabsContent value="ideas">
+              <div className="space-y-6">
+                <div className="flex justify-between items-center mb-6">
+                  <h2 className="text-xl font-display font-bold text-[#d4b483] uppercase flex items-center gap-2">
+                    <MessageSquare className="w-5 h-5" /> Pending Requests
+                  </h2>
+                </div>
+                
+                {ideasLoading ? (
+                  <div className="text-center py-12">
+                    <Loader2 className="w-8 h-8 animate-spin mx-auto text-primary" />
+                  </div>
+                ) : !ideasData || ideasData.length === 0 ? (
+                  <Card className="bg-[#2a1e16] border border-[#5c4033] p-12 text-center text-gray-400">
+                    <p>No active requests found</p>
+                  </Card>
+                ) : (
+                  <div className="grid gap-4">
+                    {ideasData.filter((i: any) => i.status === "pending").map((idea: any) => (
+                      <Card 
+                        key={idea.id} 
+                        className="bg-[#2a1e16] border border-[#5c4033] hover:border-primary/50 cursor-pointer transition-colors overflow-hidden group"
+                        onClick={() => {
+                          setSelectedIdea(idea);
+                          setAdminNotes(idea.adminNotes || "");
+                        }}
+                      >
+                        <CardContent className="p-0">
+                          <div className="flex">
+                            <div className="w-1.5 bg-yellow-600 group-hover:bg-primary transition-colors" />
+                            <div className="p-6 flex-grow flex items-center justify-between">
+                              <div className="space-y-1">
+                                <h4 className="text-lg font-display font-bold text-white uppercase tracking-wider">{idea.title}</h4>
+                                <div className="flex items-center gap-4 text-xs text-gray-500 font-bold uppercase tracking-widest">
+                                  <span>{idea.eventType}</span>
+                                  <span>•</span>
+                                  <span>By {idea.userName}</span>
+                                  <span>•</span>
+                                  <span>{new Date(idea.createdAt).toLocaleDateString()}</span>
+                                </div>
+                              </div>
+                              <ChevronRight className="w-5 h-5 text-gray-600 group-hover:text-primary transition-colors" />
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                    
+                    {ideasData.filter((i: any) => i.status !== "pending").length > 0 && (
+                      <div className="mt-12 pt-8 border-t border-[#5c4033]/30">
+                        <h3 className="text-sm font-bold text-gray-500 uppercase tracking-widest mb-4">Past Decisions</h3>
+                        <div className="grid gap-2 opacity-60">
+                          {ideasData.filter((i: any) => i.status !== "pending").slice(0, 5).map((idea: any) => (
+                            <div key={idea.id} className="flex items-center justify-between bg-black/20 p-3 rounded border border-[#5c4033]/20 text-sm">
+                              <span className="text-white font-medium">{idea.title}</span>
+                              <Badge className={`${idea.status === 'approved' ? 'bg-green-900/40 text-green-400' : 'bg-red-900/40 text-red-400'} border-none text-[10px]`}>
+                                {idea.status.toUpperCase()}
+                              </Badge>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+
             <TabsContent value="contact">
               <ContactEditor contact={contact} setContact={setContact} />
             </TabsContent>
@@ -366,9 +463,72 @@ export default function AdminDashboard() {
           </Tabs>
         </div>
       </div>
+
+      <Dialog open={!!selectedIdea} onOpenChange={(open) => !open && setSelectedIdea(null)}>
+        <DialogContent className="bg-[#1a1410] border-[#5c4033] text-white sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-display font-bold text-primary uppercase tracking-widest">
+              {selectedIdea?.title}
+            </DialogTitle>
+            <DialogDescription className="text-gray-400 font-serif">
+              Reviewing submission from {selectedIdea?.userName} ({selectedIdea?.userEmail})
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-6 my-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-black/20 p-3 rounded border border-[#5c4033]/30">
+                <Label className="text-primary text-[10px] uppercase font-bold tracking-widest block mb-1">Type</Label>
+                <p className="text-sm text-white font-medium">{selectedIdea?.eventType}</p>
+              </div>
+              <div className="bg-black/20 p-3 rounded border border-[#5c4033]/30">
+                <Label className="text-primary text-[10px] uppercase font-bold tracking-widest block mb-1">Target</Label>
+                <p className="text-sm text-white font-medium">{selectedIdea?.targetAudience}</p>
+              </div>
+            </div>
+            
+            <div className="bg-black/20 p-4 rounded border border-[#5c4033]/30 space-y-2">
+              <Label className="text-primary text-[10px] uppercase font-bold tracking-widest block">Description</Label>
+              <p className="text-sm text-gray-200 leading-relaxed font-serif italic">
+                "{selectedIdea?.description}"
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-primary text-[10px] uppercase font-bold tracking-widest block">Admin Notes / Feedback</Label>
+              <Textarea 
+                className="bg-black/40 border-[#5c4033]/50 text-white min-h-[100px] focus:border-primary"
+                placeholder="Add notes about why this was approved or denied..."
+                value={adminNotes}
+                onChange={(e) => setAdminNotes(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button 
+              variant="outline" 
+              className="border-red-900/50 text-red-500 hover:bg-red-900/20"
+              onClick={() => ideaStatusMutation.mutate({ id: selectedIdea.id, status: "rejected", notes: adminNotes })}
+              disabled={ideaStatusMutation.isPending}
+            >
+              <XCircle className="w-4 h-4 mr-2" /> Deny
+            </Button>
+            <Button 
+              className="bg-green-700 hover:bg-green-600 text-white"
+              onClick={() => ideaStatusMutation.mutate({ id: selectedIdea.id, status: "approved", notes: adminNotes })}
+              disabled={ideaStatusMutation.isPending}
+            >
+              <CheckCircle className="w-4 h-4 mr-2" /> Approve
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AppLayout>
   );
 }
+
+// ... rest of file (Subcomponents) remains the same
 
 // --- Subcomponents ---
 

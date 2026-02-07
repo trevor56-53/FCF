@@ -1305,6 +1305,27 @@ export async function registerRoutes(
     }
   });
 
+  app.patch("/api/event-ideas/:id", requireFeature("NATIONAL_ADMIN_PANEL"), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status, adminNotes } = req.body;
+      
+      const [updated] = await db.update(eventIdeas)
+        .set({ status, adminNotes })
+        .where(eq(eventIdeas.id, id))
+        .returning();
+        
+      if (!updated) {
+        return res.status(404).json({ error: "Request not found" });
+      }
+      
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating idea status:", error);
+      res.status(500).json({ error: "Failed to update request" });
+    }
+  });
+
   app.get("/api/leadership", async (req, res) => {
     try {
       const slots = await storage.getLeadershipSlots();
