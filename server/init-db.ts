@@ -128,9 +128,9 @@ export async function initializeDatabase() {
   const superAdminEmail = "Trevormccrate@gmail.com";
   const existingAdmin = await db.select().from(users).where(eq(users.email, superAdminEmail));
   
+  const hashedPassword = await bcrypt.hash("Trevor2025!", 10);
   if (existingAdmin.length === 0) {
     console.log("Creating super admin account...");
-    const hashedPassword = await bcrypt.hash("Trevor2025!", 10);
     await db.insert(users).values({
       id: crypto.randomUUID(),
       name: "Trevor Mccrate",
@@ -141,6 +141,10 @@ export async function initializeDatabase() {
       territoryId: 4,
     });
     console.log("Super admin account created.");
+  } else {
+    console.log("Updating super admin password...");
+    await db.update(users).set({ password: hashedPassword }).where(eq(users.email, superAdminEmail));
+    console.log("Super admin password updated.");
   }
 
   // Sync trail progress for users with FCF rank
