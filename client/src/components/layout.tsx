@@ -65,7 +65,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     ] : []),
     { href: "/events", label: "Events", icon: <Calendar className="w-5 h-5" /> },
     { href: "/fcf-docs", label: "Scoring Sheets, Judging Guides, Membership Sign-up Sheets", icon: <BookOpen className="w-5 h-5" /> },
-    { href: "/resources", label: "Achievements", icon: <BookOpen className="w-5 h-5" /> },
+    { href: "/resources", label: "Skills", icon: <BookOpen className="w-5 h-5" /> },
     { href: "/leadership", label: "Leadership", icon: <Users className="w-5 h-5" /> },
     { href: "/trail", label: "Trail of the Grizzly", icon: <MapIcon className="w-5 h-5" /> },
     { href: "/about", label: "About FCF", icon: <Flame className="w-5 h-5" /> },
