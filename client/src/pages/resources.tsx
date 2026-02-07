@@ -309,8 +309,3 @@ export default function Resources() {
     </AppLayout>
   );
 }
-
-      </section>
-    </AppLayout>
-  );
-}

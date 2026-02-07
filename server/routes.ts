@@ -18,7 +18,8 @@ import {
   insertServiceEntrySchema,
   insertCredentialSchema,
   type User,
-  mentorProfiles
+  mentorProfiles,
+  eventIdeas
 } from "@shared/schema";
 import { ROLE_LEVELS, FEATURE_PERMISSIONS, canAccess, type FeatureKey, ROLE_NAMES } from "@shared/permissions";
 import { z } from "zod";
