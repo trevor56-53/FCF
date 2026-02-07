@@ -88,7 +88,7 @@ export default function Home() {
         imageUrl: e.imageUrl,
         joiningTerritories: e.joiningTerritories
       }))
-    : DEFAULT_EVENTS;
+    : [];
 
   return (
     <AppLayout>

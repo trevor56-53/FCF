@@ -10,33 +10,7 @@ export interface Event {
   registrationLink?: string;
 }
 
-export const DEFAULT_EVENTS: Event[] = [
-  { 
-    id: "e1", 
-    title: "National Trace", 
-    date: "Oct 12-14, 2026", 
-    type: "Trace", 
-    location: "Eagle Rock Outpost", 
-    price: "$45.00" 
-  },
-  { 
-    id: "e2", 
-    title: "Regional Rendezvous", 
-    date: "Nov 05-07, 2026", 
-    type: "Rendezvous", 
-    location: "Timberline Ridge", 
-    price: "$35.00" 
-  },
-  { 
-    id: "e3", 
-    title: "Western Joint Territorial", 
-    date: "Jan 15-17, 2027", 
-    type: "Joint Territorial", 
-    location: "Canyon River Camp", 
-    price: "$60.00",
-    joiningTerritories: ["Explorers", "Plainsmen", "Trappers"]
-  }
-];
+export const DEFAULT_EVENTS: Event[] = [];
 
 export interface ContactInfo {
   email: string;
