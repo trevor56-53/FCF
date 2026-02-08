@@ -78,7 +78,7 @@ export default function RequestsPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ status: action })
+        body: JSON.stringify({ decision: action })
       });
       if (!res.ok) throw new Error("Failed to verify service entry");
       return res.json();
