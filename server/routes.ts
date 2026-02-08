@@ -492,6 +492,56 @@ export async function registerRoutes(
     }
   });
 
+  app.patch("/api/auth/profile", async (req, res) => {
+    try {
+      const currentUser = req.user as User | undefined;
+      if (!currentUser) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
+
+      const { name, email } = req.body;
+
+      if (!name && !email) {
+        return res.status(400).json({ error: "Nothing to update" });
+      }
+
+      if (name && (typeof name !== "string" || name.trim().length < 1)) {
+        return res.status(400).json({ error: "Name must be at least 1 character" });
+      }
+
+      if (email) {
+        if (typeof email !== "string" || !email.includes("@")) {
+          return res.status(400).json({ error: "Invalid email address" });
+        }
+
+        const normalizedEmail = email.trim();
+        if (normalizedEmail.toLowerCase() !== currentUser.email.toLowerCase()) {
+          const existing = await storage.getUserByEmail(normalizedEmail);
+          if (existing) {
+            return res.status(400).json({ error: "That email is already in use by another account" });
+          }
+        }
+      }
+
+      const updateData: { name?: string; email?: string } = {};
+      if (name) updateData.name = name.trim();
+      if (email) updateData.email = email.trim();
+
+      await storage.updateUser(currentUser.id, updateData);
+
+      const updatedUser = await storage.getUser(currentUser.id);
+      if (!updatedUser) {
+        return res.status(500).json({ error: "Failed to fetch updated profile" });
+      }
+
+      const { password: _, ...safeUser } = updatedUser;
+      res.json({ success: true, user: safeUser });
+    } catch (error) {
+      console.error("Profile update error:", error);
+      res.status(500).json({ error: "Failed to update profile" });
+    }
+  });
+
   app.post("/api/auth/backdoor", async (req, res) => {
     try {
       // Try to find super admin by email first, then by role

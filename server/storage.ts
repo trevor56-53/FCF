@@ -42,7 +42,7 @@ export interface IStorage {
   getUsersByOutpost(districtId: number, outpostNumber: string): Promise<User[]>;
   updateUserPassword(id: string, hashedPassword: string): Promise<void>;
   updateUserRole(id: string, role: number): Promise<void>;
-  updateUser(id: string, data: { name?: string; status?: string; territoryId?: number | null; districtId?: number | null; outpostNumber?: string | null }): Promise<void>;
+  updateUser(id: string, data: { name?: string; email?: string; status?: string; territoryId?: number | null; districtId?: number | null; outpostNumber?: string | null }): Promise<void>;
   deleteUser(id: string): Promise<void>;
   getAllUsersWithDetails(): Promise<{
     id: string;
@@ -242,9 +242,10 @@ export class DatabaseStorage implements IStorage {
     await db.update(users).set({ role }).where(eq(users.id, id));
   }
 
-  async updateUser(id: string, data: { name?: string; status?: string; territoryId?: number | null; districtId?: number | null; outpostNumber?: string | null }): Promise<void> {
-    const updateData: Partial<{ name: string; status: string; territoryId: number | null; districtId: number | null; outpostNumber: string | null }> = {};
+  async updateUser(id: string, data: { name?: string; email?: string; status?: string; territoryId?: number | null; districtId?: number | null; outpostNumber?: string | null }): Promise<void> {
+    const updateData: Partial<{ name: string; email: string; status: string; territoryId: number | null; districtId: number | null; outpostNumber: string | null }> = {};
     if (data.name) updateData.name = data.name;
+    if (data.email) updateData.email = data.email;
     if (data.status) updateData.status = data.status;
     if (data.territoryId !== undefined) updateData.territoryId = data.territoryId;
     if (data.districtId !== undefined) updateData.districtId = data.districtId;

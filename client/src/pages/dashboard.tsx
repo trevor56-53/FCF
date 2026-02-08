@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth, getRoleLabel } from "@/hooks/use-auth";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, User, Shield, LogOut, Settings, Users, FileText, Calendar, MapPin as MapIcon, ClipboardList, Wallet, Heart, Key, Eye, EyeOff } from "lucide-react";
+import { Loader2, User, Shield, LogOut, Settings, Users, FileText, Calendar, MapPin as MapIcon, ClipboardList, Wallet, Heart, Key, Eye, EyeOff, Pencil, Save, X } from "lucide-react";
 import { AchievementsProgress } from "@/components/AchievementsProgress";
 import { toast } from "sonner";
 
@@ -15,6 +16,7 @@ const isDevelopment = import.meta.env.DEV;
 
 export default function Dashboard() {
   const [, navigate] = useLocation();
+  const queryClient = useQueryClient();
   const { user, isLoading, logout, isLoggingOut } = useAuth();
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -23,6 +25,53 @@ export default function Dashboard() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editEmail, setEditEmail] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  const handleStartEditing = () => {
+    if (user) {
+      setEditName(user.name);
+      setEditEmail(user.email);
+      setEditingProfile(true);
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    if (!editName.trim()) {
+      toast.error("Name cannot be empty");
+      return;
+    }
+    if (!editEmail.trim() || !editEmail.includes("@")) {
+      toast.error("Please enter a valid email address");
+      return;
+    }
+
+    setSavingProfile(true);
+    try {
+      const res = await fetch("/api/auth/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ name: editName.trim(), email: editEmail.trim() })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to update profile");
+      }
+
+      queryClient.setQueryData(["auth", "me"], { user: data.user });
+      toast.success("Profile updated successfully!");
+      setEditingProfile(false);
+    } catch (error: any) {
+      toast.error(error.message || "Failed to update profile");
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,13 +162,69 @@ export default function Dashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-2 text-sm text-stone-300">
-                <p><span className="text-stone-500">Email:</span> {user.email}</p>
-                <p><span className="text-stone-500">Member since:</span> {new Date(user.createdAt).toLocaleDateString()}</p>
-              </div>
+              {editingProfile ? (
+                <div className="space-y-3">
+                  <div className="space-y-1">
+                    <Label className="text-stone-400 text-xs">Name</Label>
+                    <Input
+                      className="bg-stone-800 border-stone-600 text-white"
+                      value={editName}
+                      onChange={e => setEditName(e.target.value)}
+                      data-testid="input-edit-name"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-stone-400 text-xs">Email</Label>
+                    <Input
+                      type="email"
+                      className="bg-stone-800 border-stone-600 text-white"
+                      value={editEmail}
+                      onChange={e => setEditEmail(e.target.value)}
+                      data-testid="input-edit-email"
+                    />
+                  </div>
+                  <div className="flex gap-2 mt-2">
+                    <Button
+                      className="flex-1 bg-amber-700 hover:bg-amber-600 text-white"
+                      onClick={handleSaveProfile}
+                      disabled={savingProfile}
+                      data-testid="button-save-profile"
+                    >
+                      {savingProfile ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
+                      Save
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="border-stone-600 text-stone-300 hover:bg-stone-800"
+                      onClick={() => setEditingProfile(false)}
+                      disabled={savingProfile}
+                      data-testid="button-cancel-edit"
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-2 text-sm text-stone-300">
+                    <p><span className="text-stone-500">Name:</span> {user.name}</p>
+                    <p><span className="text-stone-500">Email:</span> {user.email}</p>
+                    <p><span className="text-stone-500">Member since:</span> {new Date(user.createdAt).toLocaleDateString()}</p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    className="w-full mt-4 border-amber-700 text-amber-200 hover:bg-amber-900/30"
+                    onClick={handleStartEditing}
+                    data-testid="button-edit-profile"
+                  >
+                    <Pencil className="w-4 h-4 mr-2" />
+                    Edit Profile
+                  </Button>
+                </>
+              )}
               <Button
                 variant="outline"
-                className="w-full mt-4 border-amber-700 text-amber-200 hover:bg-amber-900/30"
+                className="w-full mt-3 border-amber-700 text-amber-200 hover:bg-amber-900/30"
                 onClick={() => setShowPasswordForm(!showPasswordForm)}
                 data-testid="button-change-password"
               >
