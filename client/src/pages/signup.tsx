@@ -230,14 +230,14 @@ export default function SignupPage() {
                   <Label htmlFor="territory" className="text-stone-300">Territory <span className="text-red-400">*</span></Label>
                   <Select value={selectedTerritoryId} onValueChange={setSelectedTerritoryId}>
                     <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100 h-11" data-testid="select-territory">
-                      <SelectValue placeholder="Select Territory" />
+                      <SelectValue placeholder="-- Choose your territory --" />
                     </SelectTrigger>
-                    <SelectContent className="bg-stone-800 border-stone-700 max-h-[300px]">
+                    <SelectContent className="bg-stone-800 border-stone-700">
                       {territories.map((territory) => (
                         <SelectItem 
                           key={territory.id} 
                           value={territory.id.toString()}
-                          className="text-stone-100"
+                          className="text-stone-100 hover:bg-stone-700 cursor-pointer py-2"
                         >
                           {territory.name}
                         </SelectItem>
@@ -249,22 +249,35 @@ export default function SignupPage() {
 
                 <div className="space-y-2 mt-4">
                   <Label htmlFor="chapter" className="text-stone-300">Chapter <span className="text-red-400">*</span></Label>
-                  <Select value={selectedDistrictId} onValueChange={setSelectedDistrictId}>
+                  <Select 
+                    value={selectedDistrictId} 
+                    onValueChange={setSelectedDistrictId}
+                    disabled={!selectedTerritoryId}
+                  >
                     <SelectTrigger className="bg-stone-800/50 border-stone-700 text-stone-100 h-11" data-testid="select-chapter">
-                      <SelectValue placeholder="Select Chapter" />
+                      <SelectValue placeholder={selectedTerritoryId ? "-- Choose your chapter --" : "Select a territory first"} />
                     </SelectTrigger>
-                    <SelectContent className="bg-stone-800 border-stone-700 max-h-[300px]">
-                      {chapters.map((chapter) => (
-                        <SelectItem 
-                          key={chapter.id} 
-                          value={chapter.id.toString()}
-                          className="text-stone-100"
-                        >
-                          {chapter.name}
-                        </SelectItem>
-                      ))}
+                    <SelectContent className="bg-stone-800 border-stone-700">
+                      {chapters.length === 0 ? (
+                        <div className="text-stone-400 text-sm px-3 py-2" data-testid="text-no-chapters">No chapters found</div>
+                      ) : (
+                        chapters.map((chapter) => (
+                          <SelectItem 
+                            key={chapter.id} 
+                            value={chapter.id.toString()}
+                            className="text-stone-100 hover:bg-stone-700 cursor-pointer py-2"
+                          >
+                            {chapter.name}
+                          </SelectItem>
+                        ))
+                      )}
                     </SelectContent>
                   </Select>
+                  {selectedTerritoryId && (
+                    <p className="text-[10px] text-stone-500 mt-1" data-testid="text-chapter-count">
+                      {chapters.length} chapter{chapters.length !== 1 ? 's' : ''} available — scroll to see all
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-2 mt-4">

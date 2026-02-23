@@ -29,7 +29,7 @@ import {
   libraryDocuments, type LibraryDocument, type InsertLibraryDocument
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, gte, lte, or, desc, inArray } from "drizzle-orm";
+import { eq, and, gte, lte, or, desc, inArray, sql } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -200,7 +200,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.email, email));
+    const [user] = await db.select().from(users).where(sql`lower(${users.email}) = lower(${email})`);
     return user || undefined;
   }
 
