@@ -8,7 +8,7 @@ export function BuckskinOrientation() {
       step: 1,
       title: "Begin",
       items: [
-        "Pray and find a mentor — Find a \"Paul\" to guide you",
+        "Ask for help / choose a mentor",
         "As a Torchbearer: share your testimony and the gospel with others"
       ]
     },

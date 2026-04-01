@@ -21,6 +21,16 @@ export function AdvancementMapPage({ mapKey }: Props) {
 
   const [selectedStep, setSelectedStep] = useState<MapStep | null>(null);
   const [expandedSteps, setExpandedSteps] = useState<string[]>([]);
+  const [paulDropdowns, setPaulDropdowns] = useState<Set<string>>(new Set());
+
+  const togglePaulDropdown = (key: string) => {
+    setPaulDropdowns(prev => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
 
   const hasServiceGates = mapConfig.steps.some(s => s.subItems.some(sub => sub.type === "serviceGate"));
 
@@ -315,10 +325,27 @@ export function AdvancementMapPage({ mapKey }: Props) {
                                 </Link>
                               )}
                               {subItem.type === "mentorLink" && !isComplete && (
-                                <Link href="/mentorship" className="flex items-center gap-1 mt-1 text-amber-500 hover:text-amber-400">
-                                  <Heart className="w-3 h-3" />
-                                  <span className="text-[10px] underline">Request a mentor</span>
-                                </Link>
+                                <div className="mt-1 space-y-1">
+                                  <button
+                                    onClick={() => togglePaulDropdown(`inline-${subItem.id}`)}
+                                    className="flex items-center gap-1 text-amber-400 hover:text-amber-300 transition-colors"
+                                    data-testid={`paul-toggle-inline-${subItem.id}`}
+                                  >
+                                    <Heart className="w-3 h-3" />
+                                    <span className="text-[10px]">Find a "Paul"</span>
+                                    {paulDropdowns.has(`inline-${subItem.id}`)
+                                      ? <ChevronUp className="w-3 h-3" />
+                                      : <ChevronDown className="w-3 h-3" />}
+                                  </button>
+                                  {paulDropdowns.has(`inline-${subItem.id}`) && (
+                                    <div className="text-[10px] text-stone-400 bg-amber-900/20 border border-amber-700/30 rounded p-2 leading-relaxed" data-testid="paul-dropdown-text">
+                                      Find a "Paul". What an interesting life the apostle Paul lived. He experienced so many life-changing experiences and moments.
+                                    </div>
+                                  )}
+                                  <Link href="/mentorship" className="flex items-center gap-1 text-amber-500 hover:text-amber-400">
+                                    <span className="text-[10px] underline">Request a mentor</span>
+                                  </Link>
+                                </div>
                               )}
                             </div>
                           </div>
@@ -402,10 +429,27 @@ export function AdvancementMapPage({ mapKey }: Props) {
                           </Link>
                         )}
                         {subItem.type === "mentorLink" && !isComplete && (
-                          <Link href="/mentorship" className="flex items-center gap-1 mt-1 text-amber-500 hover:text-amber-400">
-                            <Heart className="w-3 h-3" />
-                            <span className="text-[10px] underline">Request a mentor</span>
-                          </Link>
+                          <div className="mt-1 space-y-1">
+                            <button
+                              onClick={() => togglePaulDropdown(`modal-${subItem.id}`)}
+                              className="flex items-center gap-1 text-amber-400 hover:text-amber-300 transition-colors"
+                              data-testid={`paul-toggle-modal-${subItem.id}`}
+                            >
+                              <Heart className="w-3 h-3" />
+                              <span className="text-[10px]">Find a "Paul"</span>
+                              {paulDropdowns.has(`modal-${subItem.id}`)
+                                ? <ChevronUp className="w-3 h-3" />
+                                : <ChevronDown className="w-3 h-3" />}
+                            </button>
+                            {paulDropdowns.has(`modal-${subItem.id}`) && (
+                              <div className="text-[10px] text-stone-400 bg-amber-900/20 border border-amber-700/30 rounded p-2 leading-relaxed" data-testid="paul-dropdown-modal-text">
+                                Find a "Paul". What an interesting life the apostle Paul lived. He experienced so many life-changing experiences and moments.
+                              </div>
+                            )}
+                            <Link href="/mentorship" className="flex items-center gap-1 text-amber-500 hover:text-amber-400">
+                              <span className="text-[10px] underline">Request a mentor</span>
+                            </Link>
+                          </div>
                         )}
                       </div>
                     </div>

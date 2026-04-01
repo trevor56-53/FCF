@@ -47,7 +47,7 @@ export const advancementMaps: Record<string, AdvancementMap> = {
         subItems: [
           { id: "age_grade", label: "See if you qualify (11+ and 5th grade graduate)", type: "check" },
           { id: "get_workbook", label: "Get the Frontiersman workbook", type: "check" },
-          { id: "get_mentor", label: "Find a \"Paul\" — choose a mentor to walk alongside you", type: "mentorLink" }
+          { id: "get_mentor", label: "Ask for help / choose a mentor", type: "mentorLink" }
         ]
       },
       {
@@ -111,7 +111,7 @@ export const advancementMaps: Record<string, AdvancementMap> = {
         label: "Begin",
         description: "Get started on your Buckskin journey",
         subItems: [
-          { id: "get_mentor", label: "Pray and find a mentor — Find a \"Paul\" to guide you", type: "mentorLink" },
+          { id: "get_mentor", label: "Ask for help / choose a mentor", type: "mentorLink" },
           { id: "torchbearer_witness", label: "As a Torchbearer: share your testimony and the gospel with others", type: "check" }
         ]
       },

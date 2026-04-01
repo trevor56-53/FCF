@@ -10,7 +10,7 @@ export function FrontiersmanOrientation() {
       items: [
         "See if you qualify (11+ and 5th grade graduate)",
         "Get the Frontiersman workbook",
-        "Find a \"Paul\" — choose a mentor to walk alongside you"
+        "Ask for help / choose a mentor"
       ]
     },
     {
