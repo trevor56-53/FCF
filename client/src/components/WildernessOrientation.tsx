@@ -7,27 +7,54 @@ export function WildernessOrientation() {
     {
       step: 1,
       title: "Begin",
-      items: ["Get the Wilderness workbook", "Verify you meet Buckskin requirements", "Connect with a Wilderness mentor"]
+      items: [
+        "Submit the Wilderness application to your FCF leadership",
+        "Wear the given Wilderness pouch two months before the vigil",
+        "Complete the Wilderness workbook"
+      ]
     },
     {
       step: 2,
       title: "Prepare",
-      items: ["Complete the workbook thoroughly", "Learn Wilderness expectations", "Practice advanced skills before testing"]
+      items: [
+        "Be an active FCF member for two years",
+        "Assist in conducting an additional Frontier Adventure",
+        "Assist a boy in completing FCF membership requirements",
+        "Earn Adventure Silver / E2 Award (Boys) or Advanced OLAL (Adults)",
+        "Learn Primitive Navigation",
+        "Assemble a frontier outfit and create a trade item",
+        "Gain knowledge in frontier cooking and shelters",
+        "Learn about common American frontiersmen's outfits",
+        "Prepare for a personal encounter"
+      ]
     },
     {
       step: 3,
       title: "Train",
-      items: ["Learn and practice required skills", "Be evaluated informally by your mentor"]
+      items: [
+        "Flint steel / fire starting",
+        "Muzzle loading or primitive archery",
+        "Scripture memorization and recitation",
+        "Achieve Bourgeois Trapper Status — Trappers Brigade"
+      ]
     },
     {
       step: 4,
       title: "Test",
-      items: ["Sign up for Wilderness testing", "Take the official Wilderness test"]
+      items: [
+        "Sign up for Wilderness testing",
+        "Complete the Wilderness vigil"
+      ]
     },
     {
       step: 5,
       title: "Belong",
-      items: ["Become a recognized Wilderness member", "Take responsibility for leading and mentoring others"]
+      items: [
+        "Become the Warrior per the workbook",
+        "Continue to mentor others",
+        "Model \"to give and to serve\" with your personal testimony",
+        "Master your wilderness skills"
+      ]
     }
   ];
 

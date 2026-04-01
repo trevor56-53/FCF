@@ -7,27 +7,55 @@ export function BuckskinOrientation() {
     {
       step: 1,
       title: "Begin",
-      items: ["Get the Buckskin workbook", "Verify you meet Frontiersman requirements", "Connect with a Buckskin mentor"]
+      items: [
+        "Pray and find a mentor — Find a \"Paul\" to guide you",
+        "As a Torchbearer: share your testimony and the gospel with others"
+      ]
     },
     {
       step: 2,
       title: "Prepare",
-      items: ["Complete the workbook thoroughly", "Learn Buckskin expectations", "Practice skills before testing"]
+      items: [
+        "Learn Buckskin requirements",
+        "Develop an FCF outfit of your own",
+        "Choose a Frontier name and pray about a scripture reference",
+        "Develop a totem and ID Staff",
+        "Memorize the FCF Pledge and the meaning of the FCF symbol",
+        "Memorize the Great Commandment Scripture, Matthew 28:19-20",
+        "Read God's Armor Bearer Vol. 1 by Terry Nance",
+        "Complete two mentoring meetings with your mentor"
+      ]
     },
     {
       step: 3,
       title: "Train",
-      items: ["Learn and practice required skills", "Be evaluated informally by your mentor"]
+      items: [
+        "Select a trade skill and present a sample of your work",
+        "Sharpen your ability to throw a tomahawk",
+        "Sharpen your ability to throw a knife",
+        "Sharpen your ability to start a fire with flint and steel",
+        "Participate in at least one Frontier Adventure"
+      ]
     },
     {
       step: 4,
       title: "Test",
-      items: ["Sign up for Buckskin testing", "Take the official Buckskin test"]
+      items: [
+        "Submit the Buckskin Challenge application",
+        "Flint & Steel, Primitive Fire, Knife & Hawk Throwing",
+        "Frontier Outfit, Trade Item, FCF Memorization",
+        "Workbook Completion, Personal Totem, ID Necklace"
+      ]
     },
     {
       step: 5,
       title: "Belong",
-      items: ["Become a recognized Buckskin member", "Take responsibility for mentoring Frontiersmen"]
+      items: [
+        "Refine your skills and outfit with period-correct accessories",
+        "Become an Armorbearer — Memorize Matthew 28:19-20",
+        "Identify opportunities to advance in the Trappers Brigade",
+        "Complete required Trappers Brigade service hours"
+      ]
     }
   ];
 

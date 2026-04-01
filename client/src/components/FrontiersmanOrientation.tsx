@@ -7,27 +7,52 @@ export function FrontiersmanOrientation() {
     {
       step: 1,
       title: "Begin",
-      items: ["Get the workbook", "See if you qualify", "Ask for help / get a mentor"]
+      items: [
+        "See if you qualify (11+ and 5th grade graduate)",
+        "Get the Frontiersman workbook",
+        "Find a \"Paul\" — choose a mentor to walk alongside you"
+      ]
     },
     {
       step: 2,
       title: "Prepare",
-      items: ["Complete the workbook", "Learn expectations", "Practice before testing"]
+      items: [
+        "Complete the Frontiersman workbook",
+        "Learn the meaning of the FCF Symbol",
+        "Learn the FCF Pledge",
+        "Memorize Matthew 22:37-40 and John 13:35",
+        "Earn the Camping and First Aid / CPR merits",
+        "Submit application to your FCF leadership team"
+      ]
     },
     {
       step: 3,
       title: "Train",
-      items: ["Learn and practice required skills", "Be evaluated informally"]
+      items: [
+        "Practice fire starting with flint & steel",
+        "Practice throwing and sticking your knife and hawk",
+        "Be evaluated informally by your mentor"
+      ]
     },
     {
       step: 4,
       title: "Test",
-      items: ["Sign up", "Take the official test"]
+      items: [
+        "Sign up for Frontiersman testing",
+        "Attend a Frontier Adventure event",
+        "Receive your Frontiersman membership"
+      ]
     },
     {
       step: 5,
       title: "Belong",
-      items: ["Become a recognized member", "Take responsibility for others"]
+      items: [
+        "Sharpen your skills",
+        "Begin to gather items for your Outfit",
+        "Become a Torchbearer — Memorize Matthew 28:19-20",
+        "Identify opportunities for Trappers Brigade hours",
+        "Begin to pray about your FCF Name — think about using your name to witness to others"
+      ]
     }
   ];
 
