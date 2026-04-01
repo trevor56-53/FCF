@@ -207,7 +207,7 @@ export default function LoginPage() {
                 {forgotStep === "done" && "Password Updated!"}
               </CardTitle>
               <CardDescription className="text-stone-400">
-                {forgotStep === "lookup" && "Enter your name and we'll find your account"}
+                {forgotStep === "lookup" && "Enter your name or email and we'll find your account"}
                 {forgotStep === "reset" && `Hi ${foundUserName}! Choose a new password`}
                 {forgotStep === "done" && "You can now sign in with your new password"}
               </CardDescription>
@@ -217,18 +217,18 @@ export default function LoginPage() {
               <form onSubmit={handleLookup}>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="forgot-name" className="text-stone-300">Your Full Name</Label>
+                    <Label htmlFor="forgot-name" className="text-stone-300">Your Name or Email</Label>
                     <Input
                       id="forgot-name"
                       type="text"
-                      placeholder="Enter your name exactly as registered"
+                      placeholder="e.g. John Smith or john@email.com"
                       value={forgotName}
                       onChange={(e) => setForgotName(e.target.value)}
                       required
                       className="bg-stone-800/50 border-stone-700 text-stone-100"
                       data-testid="input-forgot-name"
                     />
-                    <p className="text-xs text-stone-500">Enter the name you used when signing up</p>
+                    <p className="text-xs text-stone-500">Enter either your name or the email you signed up with</p>
                   </div>
                 </CardContent>
                 <CardFooter className="flex flex-col gap-3">

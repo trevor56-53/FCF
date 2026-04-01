@@ -451,12 +451,16 @@ export async function registerRoutes(
   app.post("/api/auth/forgot-password/lookup", async (req, res) => {
     const { name } = req.body;
     if (!name || typeof name !== "string" || name.trim().length < 2) {
-      return res.status(400).json({ error: "Please enter your full name" });
+      return res.status(400).json({ error: "Please enter your name or email" });
     }
     try {
-      const user = await storage.getUserByName(name.trim());
+      const input = name.trim();
+      const isEmail = input.includes("@");
+      const user = isEmail
+        ? await storage.getUserByEmail(input)
+        : await storage.getUserByName(input);
       if (!user) {
-        return res.status(404).json({ error: "No account found with that name. Please check your spelling." });
+        return res.status(404).json({ error: "No account found. Please check your spelling." });
       }
       res.json({ found: true, userId: user.id, name: user.name });
     } catch (error) {
