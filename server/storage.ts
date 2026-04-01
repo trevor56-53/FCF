@@ -34,6 +34,7 @@ import { eq, and, gte, lte, or, desc, inArray, sql } from "drizzle-orm";
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByName(name: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUserLastLogin(id: string): Promise<void>;
   getUsersByRole(minRole: number, maxRole: number): Promise<User[]>;
@@ -201,6 +202,11 @@ export class DatabaseStorage implements IStorage {
 
   async getUserByEmail(email: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(sql`lower(${users.email}) = lower(${email})`);
+    return user || undefined;
+  }
+
+  async getUserByName(name: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(sql`lower(${users.name}) = lower(${name})`);
     return user || undefined;
   }
 
