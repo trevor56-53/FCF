@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Map as MapIcon, Calendar, BookOpen, Menu, X, Lock, Users, LogIn, LogOut, UserCog, Shield, LayoutDashboard, ClipboardList, Flame } from "lucide-react";
+import { Map as MapIcon, Calendar, BookOpen, Menu, X, Lock, Users, LogIn, LogOut, UserCog, Shield, LayoutDashboard, ClipboardList, Flame, Gamepad2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import woodTexture from "@assets/generated_images/dark_rustic_wood_texture.png";
@@ -123,11 +123,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-4">
-            <Link href="/chapters">
-              <div className="hidden sm:flex bg-white/10 hover:bg-white/20 text-white font-bold py-2 px-6 rounded-sm uppercase tracking-wider transition-all border border-white/20 items-center gap-2 cursor-pointer">
-                <MapIcon className="w-4 h-4" /> Map
-              </div>
-            </Link>
+            <a
+              href="https://skill-board-showcase.replit.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:flex bg-white/10 hover:bg-white/20 text-white font-bold py-2 px-6 rounded-sm uppercase tracking-wider transition-all border border-white/20 items-center gap-2 cursor-pointer"
+              data-testid="button-games-nav"
+            >
+              <Gamepad2 className="w-4 h-4" /> Games
+            </a>
             
             {user ? (
               <Button
@@ -214,14 +218,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="mt-12 space-y-4">
-              <Link href="/chapters">
-                <div 
-                  className="md:hidden w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold py-4 rounded-sm uppercase tracking-wider transition-all border border-white/20 cursor-pointer"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <MapIcon className="w-5 h-5" /> Find a Chapter
-                </div>
-              </Link>
+              <a
+                href="https://skill-board-showcase.replit.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="md:hidden w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold py-4 rounded-sm uppercase tracking-wider transition-all border border-white/20 cursor-pointer"
+                onClick={() => setMobileMenuOpen(false)}
+                data-testid="button-games-mobile"
+              >
+                <Gamepad2 className="w-5 h-5" /> Games
+              </a>
               <Link href="/trail">
                 <div 
                   className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-sm uppercase tracking-wider transition-all shadow-lg shadow-primary/20 cursor-pointer"
