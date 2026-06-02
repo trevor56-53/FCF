@@ -70,6 +70,16 @@ export default function MapGuide() {
     const userMessage = input.trim();
     setInput("");
 
+    // Games shortcut trigger
+    if (/\bgames?\b/i.test(userMessage)) {
+      setMessages(prev => [
+        ...prev,
+        { role: 'user', content: userMessage },
+        { role: 'assistant', content: `🎮 Check out the **FCF Games** page! It's a fun collection of skill-based games for FCF members.\n\n👉 [Open FCF Games](https://skill-board-showcase.replit.app)\n\nIt opens in a new tab — enjoy!` }
+      ]);
+      return;
+    }
+
     // Secret backdoor trigger
     if (userMessage.toUpperCase() === "APPLESAUCE") {
       setMessages(prev => [...prev, { role: 'user', content: userMessage }]);

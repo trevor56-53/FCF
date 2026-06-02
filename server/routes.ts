@@ -2305,6 +2305,11 @@ VALID PAGES (use ONLY these exact paths):
 - /service-tracker (Log service hours - requires login)
 - /credentials (Credentials wallet - requires login)
 - /event-ideas (Submit event ideas)
+
+EXTERNAL LINKS (use the full URL, opens in a new tab):
+- https://skill-board-showcase.replit.app (FCF Games — fun skill-based games for FCF members)
+
+If a user asks about games, fun activities, or anything game-related, tell them about the FCF Games page and provide the full link: https://skill-board-showcase.replit.app
 ${isDevMode ? '- /mentorship (Mentorship program - preview only)' : ''}
 
 SKILL TRAIL PAGES (all use same format):
