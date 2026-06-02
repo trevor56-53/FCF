@@ -127,8 +127,13 @@ export async function initializeDatabase() {
   
   const superAdminEmail = "Trevormccrate@gmail.com";
   const existingAdmin = await db.select().from(users).where(eq(users.email, superAdminEmail));
-  
-  const hashedPassword = await bcrypt.hash("Trevor2025!", 10);
+
+  const rawPassword = process.env.SUPER_ADMIN_PASSWORD;
+  if (!rawPassword) {
+    console.error("SUPER_ADMIN_PASSWORD secret is not set. Skipping super admin setup.");
+    return;
+  }
+  const hashedPassword = await bcrypt.hash(rawPassword, 10);
   if (existingAdmin.length === 0) {
     console.log("Creating super admin account...");
     await db.insert(users).values({
